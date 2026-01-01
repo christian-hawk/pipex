@@ -1,0 +1,41 @@
+name: Branch merge policy
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    branches:
+      - dev
+      - main
+
+jobs:
+  enforce-branch-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce bugfix/* -> dev only, hotfix/* -> main only
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          HEAD_REF="${{ github.head_ref }}"
+          BASE_REF="${{ github.base_ref }}"
+
+          echo "Head: $HEAD_REF"
+          echo "Base: $BASE_REF"
+
+          # bugfix/* may only target dev
+          if [[ "$HEAD_REF" == bugfix/* ]]; then
+            if [[ "$BASE_REF" != "dev" ]]; then
+              echo "::error::bugfix/* branches may only be merged into dev (this PR targets '$BASE_REF')."
+              exit 1
+            fi
+          fi
+
+          # hotfix/* may only target main
+          if [[ "$HEAD_REF" == hotfix/* ]]; then
+            if [[ "$BASE_REF" != "main" ]]; then
+              echo "::error::hotfix/* branches may only be merged into main (this PR targets '$BASE_REF')."
+              exit 1
+            fi
+          fi
+
+          echo "Branch policy OK."
