@@ -324,8 +324,7 @@ module "ecs" {
   containers = [
     {
       name   = "api"
-      # image  = "${data.aws_caller_identity.current.account_id}.dkr.ecr.${var.region}.amazonaws.com/evexia/api:latest"
-      image = "nginx:latest"  # Temporary for testing ALB setup
+      image  = "${data.aws_caller_identity.current.account_id}.dkr.ecr.${var.region}.amazonaws.com/evexia/api:latest"
       cpu    = 512
       memory = 1024
       port   = 80
