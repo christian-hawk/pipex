@@ -347,6 +347,24 @@ module "ecs" {
       enable_load_balancer = true
       desired_count        = 1
     },
+    {
+      name   = "app"
+      image  = "${data.aws_caller_identity.current.account_id}.dkr.ecr.${var.region}.amazonaws.com/evexia/app:latest"
+      cpu    = 256
+      memory = 512
+      port   = 80
+      environment = []
+      port_mapping = [
+        {
+          containerPort = 80
+          hostPort      = 80
+        }
+      ]
+      log_stream_name      = "app"
+      health_check_path    = "/"
+      enable_load_balancer = true
+      desired_count        = 1
+    },
  ]
   additional_tags = var.additional_tags
 }
