@@ -425,3 +425,37 @@ module "sqs" {
     }
   }
 }
+
+module "api_gateway_serverless" {
+  source = "../../modules/apigw_serverless"
+
+  name        = var.name
+  environment = var.environment
+
+  custom_domain_name = "${var.environment}-${var.name}-gw.onteammateai.com"
+  certificate_arn    = module.acm.certificate_arn
+  route53_zone_id    = "Z103878220CSPR27K8YKB"
+
+  routes = {
+    get_hello = {
+      path               = "/hello"
+      method             = "GET"
+      lambda_source_path = "${path.root}/../../../lambdas/get_hello/lambda_function.py"
+      environment_variables = {
+        ROUTE_NAME = "get_hello"
+        LOG_LEVEL  = "info"
+      }
+    }
+    post_hello = {
+      path               = "/hello"
+      method             = "POST"
+      lambda_source_path = "${path.root}/../../../lambdas/post_hello/lambda_function.py"
+      environment_variables = {
+        ROUTE_NAME = "post_hello"
+        LOG_LEVEL  = "info"
+      }
+    }
+  }
+
+  additional_tags = var.additional_tags
+}
