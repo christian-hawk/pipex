@@ -1,0 +1,63 @@
+# Angular build and environment files
+/dist/
+/tmp/
+/out-tsc/
+
+# Node modules
+/node_modules/
+
+# IDE and editor folders
+/.idea/
+/.vscode/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Compiled output
+*.js
+*.js.map
+*.tsbuildinfo
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files
+.env
+.env.*
+
+# Angular specific
+/app/public/
+/app/coverage/
+/app/.angular/cache/
+/app/.angular/config.json
+
+# Misc
+.sass-cache/
+connect.lock
+coverage/
+lcov-report/
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# Optional stylelint cache
+.stylelintcache
+
+# VSCode settings
+.webstorm*
+
+# Output of 'ng build' and 'ng test'
+/app/dist/
+/app/tmp/
+/app/out-tsc/
+/app/coverage/
+
+# Ignore environment files
+/app/src/environments/environment.*.ts
+!app/src/environments/environment.ts
