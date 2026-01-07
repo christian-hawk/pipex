@@ -1,0 +1,10 @@
+import { iEnv } from "./interface";
+
+export const environment: iEnv = {
+	envName: "dev",
+	dev: true,
+	production: true,
+	debug: true,
+	api: "http://localhost:8080",
+	title: "Evexia",
+};

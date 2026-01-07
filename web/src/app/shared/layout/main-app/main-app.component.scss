@@ -1,0 +1,45 @@
+@use "vars";
+@use "mixins";
+
+
+.layout {
+	display: flex;
+	height: 100vh;
+
+	.main-right {
+		flex: 1 1 auto;
+		display: flex;
+		flex-direction: column;
+		height: 100vh;
+		background-color: var(--background-color);
+		transition: margin-left 0.3s ease-in-out;
+		&.menu-static {
+			margin-left: vars.$menu-width;
+			width: calc(100vw - vars.$menu-width);
+		}
+		&.menu-icons {
+			margin-left: vars.$menu-width-onlyicons;
+			width: calc(100vw - vars.$menu-width-onlyicons);
+		}
+	}
+
+	.content {
+		padding: 2rem;
+		overflow-y: auto;
+		overflow-x: hidden;
+		margin-top: vars.$top-height;
+		height: calc(100vh - vars.$top-height);
+		width: 100%;
+		transition: margin-left 0.3s ease-in-out;
+	}
+
+}
+
+app-sidebar {
+	position: fixed;
+	left: 0;
+	top: 0;
+	height: 100vh;
+	z-index: 100;
+}
+
