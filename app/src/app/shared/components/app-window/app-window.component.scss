@@ -5,6 +5,11 @@ p-panel {
 	display: block;
 	.p-panel-header {
 		gap: 10px;
+		fa-icon {
+			&.t-blue {
+				color: rgb(45, 45, 202);
+			}
+		}
 		.title {
 			flex-grow: 1;
 			font-weight: bold;

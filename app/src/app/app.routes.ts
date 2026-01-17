@@ -13,7 +13,7 @@ export const routes: Routes = [
 		// canActivate: [IsLogged],
 		children: [
 			{ path: "home", component: Home, },
+			{ path: "compass", loadChildren: () => import("./features/compass/compass-module").then(m => m.CompassModule), },
 		],
 	},
-
 ];

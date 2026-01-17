@@ -2,18 +2,23 @@ import { definePreset } from '@primeuix/themes';
 import Material from '@primeuix/themes/material';
 import { ButtonTokenSections } from '@primeuix/themes/types/button';
 
-const primaryColors = {
+const colors = {
 	primary: {
 		background: 'var(--primary)',
 		color: 'var(--primary-contrast-color)',
+	},
+	secondary: {
+		background: 'var(--secondary)',
+		color: 'var(--secondary-contrast-color)',
 	}
-};
+}
 
 const panelColors = {
 	background: 'var(--surface-card)',
 	color: 'var(--text-color)',
 	border: '1px solid var(--surface-border)',
 };
+
 const inputColors = {
 	background: 'var(--surface-card)',
 	borderColor: 'var(--surface-border)',
@@ -27,12 +32,16 @@ const inputColors = {
 		shadow: '0 0 0 1px var(--primary)'
 	}
 };
+
 const buttonColors: ButtonTokenSections.Root = {
 	primary: {
-		...primaryColors.primary,
+		...colors.primary,
 		hoverBackground: 'var(--primary-hover-color)',
 		hoverColor: 'var(--primary-contrast-color)',
-	},	
+	},
+	secondary: {
+		...colors.secondary,
+	},
 };
 
 
@@ -56,6 +65,59 @@ export const EvexiaTheme = definePreset(Material, {
 		},
 	},
 	components: {
+		button: {
+			colorScheme: {
+				light: { root: buttonColors },
+				dark: { root: buttonColors },
+			},
+			root: {
+				paddingX: "0.2rem",
+				paddingY: "0.5rem",
+			},
+		},
+		card: {
+			root: panelColors,
+		},
+		dialog: {
+			root: panelColors,
+		},
+		dropdown: {
+			root: {
+				borderColor: 'var(--surface-border)',
+				color: 'var(--text-color)'
+			},
+			list: {
+				background: 'var(--surface-card)',
+				borderColor: 'var(--surface-border)',
+				color: 'var(--text-color)',
+			},
+			item: {
+				color: 'var(--text-color)',
+				hover: {
+					background: 'var(--surface-hover)',
+					color: 'var(--text-color)',
+				},
+				selected: {
+					background: 'var(--primary)',
+					color: 'var(--primary-contrast-color)',
+				}
+			}
+		},
+		fileupload: {
+			root: {
+				...inputColors,
+			},
+		},
+		floatlabel: {
+			on: {
+				active: {
+					background: panelColors.background,
+				},
+			},
+			root: {
+                
+			}
+		},
 		input: inputColors,
 		inputtext: {
 			root: {
@@ -64,13 +126,29 @@ export const EvexiaTheme = definePreset(Material, {
 				disabledColor: 'var(--primary-contrast-color)',
 			},
 		},
-		fileupload: {
+		menu: {
+			root: panelColors,
+			item: {
+				color: 'var(--menu-font-color)',
+				focusBackground: 'var(--menu-hover-color)',
+				icon: {
+					color: 'var(--menu-font-color)',
+					focusColor: 'var(--menu-hover-color)',
+				}
+			}
+		},
+		panel: {
 			root: {
-				...inputColors,
+				...panelColors,
+				borderRadius: '10px',
+			},
+			header: {
+				...panelColors,
+				borderRadius: '10px',
 			},
 		},
-		textarea: {
-			root: inputColors,
+		paginator: {
+			root: panelColors,
 		},
 		select: {
 			root: {
@@ -89,52 +167,21 @@ export const EvexiaTheme = definePreset(Material, {
 			optionGroup: inputColors,
 			overlay: inputColors,
 		},
-		button: {
-			colorScheme: {
-				light: { root: buttonColors },
-				dark: { root: buttonColors },
-			},
-			root: {
-				paddingX: "0.2rem",
-				paddingY: "0.5rem",
-			},
-		},
-		floatlabel: {
-			on: {
-				active: {
-					background: panelColors.background,
-				},
-			},
-			root: {
-				
-			}
-		},
-		menu: {
-			root: panelColors,
-			item: {
-				color: 'var(--menu-font-color)',
-				focusBackground: 'var(--menu-hover-color)',
-				icon: {
-					color: 'var(--menu-font-color)',
-					focusColor: 'var(--menu-hover-color)',
-				}
-			}
-		},
-		panel: {
-			root: panelColors,
-			header: panelColors,
-		},
-		card: {
-			root: panelColors,
-		},
-		dialog: {
-			root: panelColors,
-		},
 		sidebar: {
 			root: panelColors,
 		},
-		paginator: {
-			root: panelColors,
+		stepper: {
+			steppanel: panelColors,
+			stepNumber: {
+				background: 'var(--background-color)',
+				borderColor: 'var(--surface-border)',
+				activeBorderColor: 'var(--primary)',
+				activeBackground: 'var(--background-color)',
+			},
+			stepTitle: {
+				color: 'var(--surface-border)',
+				activeColor: 'var(--primary)',
+			},
 		},
 		table: {
 			root: panelColors,
@@ -162,34 +209,10 @@ export const EvexiaTheme = definePreset(Material, {
 				}
 			}
 		},
-		dropdown: {
-			root: {
-				borderColor: 'var(--surface-border)',
-				color: 'var(--text-color)'
-			},
-			list: {
-				background: 'var(--surface-card)',
-				borderColor: 'var(--surface-border)',
-				color: 'var(--text-color)',
-			},
-			item: {
-				color: 'var(--text-color)',
-				hover: {
-					background: 'var(--surface-hover)',
-					color: 'var(--text-color)',
-				},
-				selected: {
-					background: 'var(--primary)',
-					color: 'var(--primary-contrast-color)',
-				}
-			}
+		textarea: {
+			root: inputColors,
 		},
-		stepper: {
-			steppanel: panelColors,
-		}
-	}
+	},
 });
 
-console.log("theme",
-	EvexiaTheme.components?.button
-);
+console.log("theme", EvexiaTheme.components?.stepper );

@@ -2,7 +2,7 @@
 	<p-panel [toggleable]="collapsable" [collapsed]="hideContent">
 		<ng-template pTemplate="header">
 			@if(icon) {
-				<fa-icon [icon]="icon" />
+				<fa-icon [icon]="icon" class="t-{{iconColor}}" />
 			}
 			<span class="title">{{ title }}</span>
 			@if (loading) {
