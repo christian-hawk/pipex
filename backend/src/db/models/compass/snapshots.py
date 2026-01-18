@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, DateTime, Index
+from sqlalchemy import Column, String, DateTime, Index, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.sql import text
 
@@ -14,14 +14,30 @@ class CompassSnapshot(Base):
     )
 
     report_id = Column(UUID(as_uuid=True), primary_key=True)
-    meeting_id = Column(UUID(as_uuid=True), nullable=False)
+    meeting_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey("external_data.meetings.meeting_id"),
+        nullable=False,
+    )
 
     trigger_type = Column(String, nullable=False)
     status = Column(String, nullable=False)
 
-    created_by = Column(UUID(as_uuid=True))
-    last_edited_by = Column(UUID(as_uuid=True))
-    finalized_by = Column(UUID(as_uuid=True))
+    created_by = Column(
+        UUID(as_uuid=True),
+        ForeignKey("auth.users.user_id"),
+        nullable=True,
+    )
+    last_edited_by = Column(
+        UUID(as_uuid=True),
+        ForeignKey("auth.users.user_id"),
+        nullable=True,
+    )
+    finalized_by = Column(
+        UUID(as_uuid=True),
+        ForeignKey("auth.users.user_id"),
+        nullable=True,
+    )
     finalized_at = Column(DateTime(timezone=True))
 
     pdf_url = Column(String)

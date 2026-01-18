@@ -1,5 +1,4 @@
-from src.db.models.compass_snapshot import CompassSnapshot
-from src.db.models.export_history import ExportHistory
-from src.db.models.user import User
+from src.db.models.auth import User
+from src.db.models.compass import CompassSnapshot, ExportHistory
 
-__all__ = ["CompassSnapshot", "ExportHistory", "User"]
+__all__ = ["User", "CompassSnapshot", "ExportHistory"]
