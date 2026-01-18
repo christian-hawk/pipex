@@ -22,7 +22,23 @@ build-backend = "poetry.core.masonry.api"
 [tool.pylint.main]
 init-hook = "import sys; sys.path.insert(0, '.')"
 
+[tool.pylint.messages_control]
+disable = ["C0114", "C0115", "C0116"]  # missing docstrings
+
+[tool.pylint.MASTER]
+ignore-paths = ["migrations/"]
+
 [tool.pyright]
 venvPath = "."
 venv = ".venv"
 pythonVersion = "3.13"
+extraPaths = ["."]
+
+[tool.ruff.lint.per-file-ignores]
+"migrations/env.py" = ["F401", "E501"]
+"src/db/models/*/__init__.py" = ["F401"]
+
+[dependency-groups]
+dev = [
+    "pylint (>=4.0.4,<5.0.0)"
+]
