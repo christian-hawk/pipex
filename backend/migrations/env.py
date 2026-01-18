@@ -6,9 +6,9 @@ from sqlalchemy import pool
 from alembic import context
 
 from src.db.base import Base
-from src.db.models.compass_snapshot import CompassSnapshot
-from src.db.models.export_history import ExportHistory
-from src.db.models.user import User
+from src.db.models.auth.users import User
+from src.db.models.compass.snapshots import CompassSnapshot
+from src.db.models.compass.export_history import ExportHistory
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
