@@ -6,9 +6,7 @@ from sqlalchemy import pool
 from alembic import context
 
 from src.db.base import Base
-from src.db.models.auth.users import User
-from src.db.models.compass.snapshots import CompassSnapshot
-from src.db.models.compass.export_history import ExportHistory
+import src.db.models  # noqa: F401 - registers all models in Base.metadata
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
