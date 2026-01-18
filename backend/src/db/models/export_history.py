@@ -2,7 +2,7 @@ from sqlalchemy import Column, String, DateTime
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.sql import text
 
-from db.base import Base
+from src.db.base import Base
 
 
 class ExportHistory(Base):
