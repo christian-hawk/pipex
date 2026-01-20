@@ -102,13 +102,13 @@ module "security_groups" {
           cidr_blocks = [var.vpc_cidr] # VPC cidr
         },
         {
-          from_port   = 5432
-          to_port     = 5432
-          protocol    = "tcp"
+          from_port = 5432
+          to_port   = 5432
+          protocol  = "tcp"
           cidr_blocks = [
-            "98.84.212.204/32",       #old vpn ip
-            "98.94.122.2/32"          #new vpn ip
-            ]
+            "98.84.212.204/32", #old vpn ip
+            "98.94.122.2/32"    #new vpn ip
+          ]
         },
       ]
       egress_rules = [
@@ -348,11 +348,11 @@ module "ecs" {
       desired_count        = 1
     },
     {
-      name   = "app"
-      image  = "${data.aws_caller_identity.current.account_id}.dkr.ecr.${var.region}.amazonaws.com/evexia/app:latest"
-      cpu    = 256
-      memory = 512
-      port   = 80
+      name        = "app"
+      image       = "${data.aws_caller_identity.current.account_id}.dkr.ecr.${var.region}.amazonaws.com/evexia/app:latest"
+      cpu         = 256
+      memory      = 512
+      port        = 80
       environment = []
       port_mapping = [
         {
@@ -365,7 +365,7 @@ module "ecs" {
       enable_load_balancer = true
       desired_count        = 1
     },
- ]
+  ]
   additional_tags = var.additional_tags
 }
 
@@ -377,13 +377,13 @@ module "shutdown_lambda" {
 
   environment_variables = {
     ENVIRONMENT_NAME = var.environment
-    SHUTDOWN_ECS  = "true"
-    SHUTDOWN_RDS  = "true"
-    SHUTDOWN_EC2  = "true"
-    SHUTDOWN_EIPS = "true"
-    SHUTDOWN_NAT  = "true"
-    SHUTDOWN_VPN  = "false"
-    SHUTDOWN_ALB  = "true"
+    SHUTDOWN_ECS     = "true"
+    SHUTDOWN_RDS     = "true"
+    SHUTDOWN_EC2     = "true"
+    SHUTDOWN_EIPS    = "true"
+    SHUTDOWN_NAT     = "true"
+    SHUTDOWN_VPN     = "false"
+    SHUTDOWN_ALB     = "true"
 
     R53_ZONE_ID        = "Z103878220CSPR27K8YKB"
     ECS_CLUSTER        = module.ecs.ecs_cluster_arn
@@ -456,6 +456,28 @@ module "api_gateway_serverless" {
       }
     }
   }
+
+  api_key_required = true
+  api_key_value    = local.secrets["APIGW_API_KEY"]
+
+  usage_plan_throttle_rate_limit  = 10
+  usage_plan_throttle_burst_limit = 20
+  method_throttling_rate_limit    = 10
+  method_throttling_burst_limit   = 20
+
+  cors_enabled       = true
+  cors_allow_origins = ["*"]
+  cors_allow_headers = [
+    "Content-Type",
+    "X-Amz-Date",
+    "Authorization",
+    "X-Api-Key",
+    "X-Amz-Security-Token",
+  ]
+
+  logging_level      = "INFO"
+  data_trace_enabled = true
+  metrics_enabled    = true
 
   additional_tags = var.additional_tags
 }

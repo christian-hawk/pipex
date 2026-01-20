@@ -80,6 +80,187 @@ variable "stage_name" {
   default     = "v1"
 }
 
+variable "api_key_required" {
+  description = "Whether API key authentication is required for all routes."
+  type        = bool
+  default     = false
+}
+
+variable "api_key_value" {
+  description = "API key value to provision in API Gateway (leave empty to skip creation)."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "api_key_name" {
+  description = "Name for the API Gateway API key."
+  type        = string
+  default     = ""
+}
+
+variable "api_key_header_name" {
+  description = "Header name clients must use when sending the API key."
+  type        = string
+  default     = "x-api-key"
+}
+
+variable "usage_plan_name" {
+  description = "Name for the API Gateway usage plan."
+  type        = string
+  default     = ""
+}
+
+variable "usage_plan_throttle_rate_limit" {
+  description = "Steady-state requests per second for the usage plan (set with burst)."
+  type        = number
+  default     = null
+  validation {
+    condition = (
+      (var.usage_plan_throttle_burst_limit == null && var.usage_plan_throttle_rate_limit == null) ||
+      (var.usage_plan_throttle_burst_limit != null && var.usage_plan_throttle_rate_limit != null)
+    )
+    error_message = "usage_plan_throttle_burst_limit and usage_plan_throttle_rate_limit must be set together."
+  }
+}
+
+variable "usage_plan_throttle_burst_limit" {
+  description = "Burst requests allowed for the usage plan (set with rate)."
+  type        = number
+  default     = null
+}
+
+variable "usage_plan_quota_limit" {
+  description = "Maximum requests per quota period for the usage plan."
+  type        = number
+  default     = null
+  validation {
+    condition     = var.usage_plan_quota_limit == null || var.usage_plan_quota_period != null
+    error_message = "usage_plan_quota_period must be set when usage_plan_quota_limit is provided."
+  }
+}
+
+variable "usage_plan_quota_offset" {
+  description = "Offset for the usage plan quota counter."
+  type        = number
+  default     = null
+}
+
+variable "usage_plan_quota_period" {
+  description = "Quota period for the usage plan (DAY, WEEK, or MONTH)."
+  type        = string
+  default     = null
+}
+
+variable "cors_enabled" {
+  description = "Enable CORS preflight responses for all routes."
+  type        = bool
+  default     = false
+}
+
+variable "cors_allow_origins" {
+  description = "Allowed origins for CORS."
+  type        = list(string)
+  default     = ["*"]
+}
+
+variable "cors_allow_headers" {
+  description = "Allowed headers for CORS."
+  type        = list(string)
+  default     = [
+    "Content-Type",
+    "X-Amz-Date",
+    "Authorization",
+    "X-Api-Key",
+    "X-Amz-Security-Token",
+  ]
+}
+
+variable "cors_allow_methods" {
+  description = "Allowed methods for CORS (leave empty to derive from routes)."
+  type        = list(string)
+  default     = []
+}
+
+variable "cors_expose_headers" {
+  description = "Exposed headers for CORS."
+  type        = list(string)
+  default     = []
+}
+
+variable "cors_max_age" {
+  description = "CORS max age in seconds."
+  type        = number
+  default     = 0
+}
+
+variable "cors_allow_credentials" {
+  description = "Whether CORS allows credentials."
+  type        = bool
+  default     = false
+}
+
+variable "enable_cloudwatch_logs" {
+  description = "Enable CloudWatch logging for the API Gateway stage."
+  type        = bool
+  default     = true
+}
+
+variable "enable_access_logs" {
+  description = "Enable access logging for the API Gateway stage."
+  type        = bool
+  default     = true
+}
+
+variable "access_log_retention_in_days" {
+  description = "Retention for API Gateway access logs."
+  type        = number
+  default     = 14
+}
+
+variable "access_log_format" {
+  description = "Access log format for API Gateway stage."
+  type        = string
+  default     = "{\"requestId\":\"$context.requestId\",\"ip\":\"$context.identity.sourceIp\",\"requestTime\":\"$context.requestTime\",\"httpMethod\":\"$context.httpMethod\",\"resourcePath\":\"$context.resourcePath\",\"status\":\"$context.status\",\"responseLength\":\"$context.responseLength\",\"integrationLatency\":\"$context.integrationLatency\"}"
+}
+
+variable "metrics_enabled" {
+  description = "Enable CloudWatch metrics for API Gateway methods."
+  type        = bool
+  default     = true
+}
+
+variable "logging_level" {
+  description = "Execution logging level for API Gateway methods (OFF, ERROR, INFO)."
+  type        = string
+  default     = "INFO"
+}
+
+variable "data_trace_enabled" {
+  description = "Enable full request/response data logging."
+  type        = bool
+  default     = false
+}
+
+variable "method_throttling_rate_limit" {
+  description = "Steady-state requests per second for method throttling."
+  type        = number
+  default     = null
+  validation {
+    condition = (
+      (var.method_throttling_burst_limit == null && var.method_throttling_rate_limit == null) ||
+      (var.method_throttling_burst_limit != null && var.method_throttling_rate_limit != null)
+    )
+    error_message = "method_throttling_burst_limit and method_throttling_rate_limit must be set together."
+  }
+}
+
+variable "method_throttling_burst_limit" {
+  description = "Burst requests allowed for method throttling."
+  type        = number
+  default     = null
+}
+
 variable "lambda_policy_arns" {
   description = "Additional IAM policy ARNs to attach to the Lambda execution role."
   type        = list(string)
