@@ -89,15 +89,6 @@ export class RequestBuilder {
 export class BaseApi {
 	protected ApiService = inject(ApiService);
 	protected base: string = "";
-	/**
-	 * A default RxJS operator to map API responses.
-	 * It assumes a standard response format `{ success: boolean, data: any, code: string }`.
-	 * If `success` is true, it returns the `data` property; otherwise, it throws an error with the `code`.
-	 */
-	protected defaultMap: OperatorFunction<any, any> = map((rs: any) => {
-		if (rs.success) return rs.data;
-		else throw new Error(rs.code);
-	});
 
 	constructor(
 	) {

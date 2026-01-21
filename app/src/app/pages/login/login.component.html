@@ -1,40 +1,32 @@
 <p-toast key="login-toast" position="top-center"></p-toast>
 
-<div
-	class="login-bg px-6 py-20 md:px-20 lg:px-80 flex items-center justify-center backdrop-blur-3xl bg-cover! bg-center! bg-no-repeat!">
-	<div class="login-box flex flex-col items-center gap-12 w-full backdrop-blur-2xl rounded-2xl bg-white/10 border border-white/10 relative">
+<div class="login-bg">
+	<div class="login-box">
 		@if(loading) {
-			<div class="absolute top-0 left-0 w-full h-full bg-black/50 flex flex-col items-center justify-center z-10 rounded-2xl gap-12">
+			<div>
 				<app-loading extraClass="large"></app-loading>
 			</div>
 		}
-		<form
-			[formGroup]="form!"
-			class="flex flex-col items-center gap-12 w-full p-8"
-		>
-			<div class="flex flex-col items-center gap-4 w-full">
-				<div class="flex flex-col gap-2 w-full">
-					LOGO
-				</div>
+		<form [formGroup]="form!">
+			<div class="login-title">
+				EVEXIA
 			</div>
-			<div class="flex flex-col items-center gap-8 w-full">
-				<div class="flex flex-col gap-6 w-full">
-					<app-input
-						formControlName="email"
-						label="e-mail:"
-					></app-input>
-					<app-input
-						formControlName="password"
-						type="password"
-						label="password:"
-						autocomplete="current-password"
-					></app-input>
-					<app-button
-						caption="Entrar"
-						icon="monument"
-						[loading]="loading"
-					></app-button>
-				</div>
+			<div class="login-form">
+				<app-input
+					formControlName="email"
+					label="e-mail:"
+				/>
+				<app-input
+					formControlName="password"
+					type="password"
+					label="password:"
+					autocomplete="current-password"
+				/>
+				<app-button
+					caption="Entrar"
+					icon="monument"
+					[loading]="loading"
+				/>
 			</div>
 		</form>
 	</div>

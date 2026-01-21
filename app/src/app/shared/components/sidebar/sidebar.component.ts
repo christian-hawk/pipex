@@ -3,6 +3,8 @@ import { MenuComponent } from '../menu/menu.component';
 import { LayoutService, MenuMode } from '@app/services/layout/layout.service';
 import { CommonModule } from '@angular/common';
 import { SharedModule } from '@app/shared/shared.module';
+import { BaseAppComponent } from '../base-app.component';
+import { Router } from '@angular/router';
 
 @Component({
 	selector: 'app-sidebar',
@@ -16,19 +18,23 @@ import { SharedModule } from '@app/shared/shared.module';
 	styleUrl: 'sidebar.component.scss',
 	templateUrl: 'sidebar.component.html',
 })
-export class SidebarComponent implements OnInit {
+export class SidebarComponent extends BaseAppComponent implements OnInit {
 	public onlyIcons: boolean = false;
 
 	constructor(
-		public cdr: ChangeDetectorRef,
 		public layoutService: LayoutService,
-	) { }
+		public route: Router,
+	) { super(); }
 
 	ngOnInit(): void {
 		this.layoutService.menuModeChange.subscribe((mode: MenuMode) => {
 			this.onlyIcons = (mode == "icons");
-			this.cdr.markForCheck();
+			this.refresh();
 		});
+	}
+
+	public compassClick() {
+		this.route.navigate(["app", "compass", "new"]);
 	}
 
 	public toggleIcons() {

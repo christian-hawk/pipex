@@ -42,6 +42,7 @@ export class AppWindowComponent {
 	 * The icon class (e.g., from Font Awesome) to be displayed next to the title.
 	 */
 	@Input() icon: IconProp|undefined = undefined;
+	@Input() iconColor: "none" | "blue" | "green" | "red" | "yellow" | "purple" | "moss" = "none";
 	/**
 	 * If true, the window behaves like a modal. The `close()` method's behavior
 	 * might change based on this.
@@ -59,7 +60,7 @@ export class AppWindowComponent {
 	/**
 	 * If true, the window's content can be collapsed and expanded.
 	 */
-	@Input() collapsable: boolean = true;
+	@Input() collapsable: boolean = false;
 	/**
 	 * If true, a loading indicator is displayed over the window's content.
 	 */

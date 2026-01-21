@@ -5,6 +5,14 @@ p-panel {
 	display: block;
 	.p-panel-header {
 		gap: 10px;
+		fa-icon {
+			&.t-blue { color: rgb(45, 45, 202); }
+			&.t-green { color: rgb(7, 126, 47); }
+			&.t-red { color: rgb(196, 61, 61); }
+			&.t-yellow { color: rgb(187, 184, 22); }
+			&.t-purple { color: rgb(95, 12, 88); }
+			&.t-moss { color: rgb(102, 136, 113); }
+		}
 		.title {
 			flex-grow: 1;
 			font-weight: bold;

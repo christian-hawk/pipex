@@ -12,8 +12,10 @@ export const routes: Routes = [
 		component: MainAppComponent,
 		// canActivate: [IsLogged],
 		children: [
-			{ path: "home", component: Home, },
+			{ path: "", redirectTo: "home", pathMatch: "full" },
+			{ path: "home", component: Home, title: "Home" },
+			{ path: "compass", loadChildren: () => import("./features/compass/compass-module").then(m => m.CompassModule), title: "Compass" },
+			{ path: "clients", loadChildren: () => import("./features/clients/clients-module").then(m => m.ClientsModule), title: "Clients" },
 		],
 	},
-
 ];

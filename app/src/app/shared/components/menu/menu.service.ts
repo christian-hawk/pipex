@@ -10,7 +10,7 @@ export class MenuService {
 	) { }
 
 	public static menuBuilder = async (
-		router: Router,
+		route: Router,
 	): Promise<MenuItem[]> => {
 
 		return [
@@ -22,7 +22,7 @@ export class MenuService {
 			{
 				label: "Clients",
 				icon: "users",
-				command: () => {},
+				command: () => route.navigate(["app", "clients"]),
 			},
 			{
 				label: "Meetings",

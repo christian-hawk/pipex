@@ -34,8 +34,8 @@ For a complete list of available schematics (such as `components`, `directives`,
 ng generate --help
 ```
 
-
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+
 
 ### Running unit tests
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:

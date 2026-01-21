@@ -27,7 +27,6 @@
 		padding: 2rem;
 		overflow-y: auto;
 		overflow-x: hidden;
-		margin-top: vars.$top-height;
 		height: calc(100vh - vars.$top-height);
 		width: 100%;
 		transition: margin-left 0.3s ease-in-out;

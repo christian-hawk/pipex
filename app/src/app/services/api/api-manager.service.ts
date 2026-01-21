@@ -57,14 +57,6 @@ export class ApiManager {
 
 	private ResponseManage(response: any): boolean {
 		if(!response || response == undefined) return false;
-		if(!response.success) {
-			let data = response.data || {};
-			if(typeof data != 'object') data = {};
-			if(!data || !data.message) data.message = response.message;
-			let code = response.code ?? data.code ?? null;
-			this.ErrorCodeManager(code, data);
-			return false;
-		}
 		return true;
 	}
 

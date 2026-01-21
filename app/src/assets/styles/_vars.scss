@@ -6,9 +6,11 @@ $primary-color: #0D78AA;
 $primary-color-border: #000;
 $primary-color-hover: color.adjust($primary-color, $lightness: 10%);
 $primary-color-contrast: rgb(218, 224, 231);
-$secondary-color: #b6daeb;
+$secondary-color: #f1f6f8;
+$secondary-color-hover: color.adjust($secondary-color, $lightness: 10%);
+$secondary-color-contrast: #000;
 
-$background-color: #83827b;
+$background-color: #F9FAFB;
 $background-hover: color.adjust($background-color, $lightness: -20% );
 
 $menu-color: #1F2937;
@@ -17,10 +19,12 @@ $menu-font-color: rgb(218, 224, 231);
 
 $surface-color: #FFF;
 $surface-hover: #CCC;
-$surface-deatil: #AAA;
+$surface-detail: #AAA;
+$surface-border: #AAA;
 
 $text-color: #000;
 $text-negative: #dfe6f1;
+$text-clear-color: #666;
 
 $error-color: red;
 $warning-color: yellow;
@@ -46,16 +50,18 @@ $login-gradient: linear-gradient(42deg, color.adjust($secondary-color, $lightnes
 	--primary-hover-color: #{$primary-color-hover};
 	--primary-contrast-color: #{$primary-color-contrast};
 	--secondary: #{$secondary-color};
+	--secondary-color-contrast: #{$secondary-color-contrast};
+	--secondary-color-hover: #{$secondary-color-hover};
 
 	--background-color: #{$background-color};
 	--background-hover: #{$background-hover};
 	--text-color: #{$text-color};
 
 	--surface-color: #{$surface-color};
-	--surface-border: var(--primary);
-	--surface-card: var(--surface-color);
+	--surface-border: #{$surface-border};
+	--surface-card: #{$surface-color};
 	--surface-hover: #{$surface-hover};
-	--surface-overlay: var(--secondary);
+	--surface-overlay: #{$secondary-color};
 
 	--menu-color: #{$menu-color};
 	--menu-hover-color: #{$menu-hover-color};
@@ -80,12 +86,5 @@ $login-gradient: linear-gradient(42deg, color.adjust($secondary-color, $lightnes
 	--focus-ring-color: var(--p-focus-ring-color);
 	--focus-ring-offset: var(--p-focus-ring-offset);
 	--focus-ring-shadow: var(--p-focus-ring-shadow);
-}
-@media (prefers-color-scheme: dark) {
-	:root {
-		--primary: #{$primary-color};
-		--primary-contrast-color: #{$primary-color-contrast};
-		--secondary: #{$secondary-color};
-	}
 }
 
