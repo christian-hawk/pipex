@@ -1,0 +1,70 @@
+@use 'mixins' as *;
+@use 'vars';
+
+.layout-sidebar {
+	width: vars.$menu-width;
+	height: 100vh;
+	z-index: 999;
+	overflow-y: auto;
+	overflow-x: hidden;
+	user-select: none;
+	top: vars.$top-height;
+	left: 0;
+	transition:
+		transform var(--layout-section-transition-duration),
+		left var(--layout-section-transition-duration);
+	background-color: vars.$menu-color;
+	border-radius: 0;
+	padding: 0;
+	transform: translateX(0);
+	transition: transform 0.3s ease-in-out, width 0.3s ease-in-out; // Add width transition
+	padding-top: 20px;
+
+	.top-button {
+		padding: 5px 10px;
+	}
+
+	.sidebar-menu {
+		fa-icon {
+			margin-left: 5px;
+			padding-left: 0;
+		}
+	}
+
+	&.only-icons {
+		width: vars.$menu-width-onlyicons;
+		transform: translateX(0); // Ensure proper positioning
+
+		.p-menu .p-menu-list li span {
+			display: none;
+		}
+	}
+
+	&.overlay {
+		width: 100vw;
+		transform: translateX(0); // Ensure proper positioning
+	}
+
+	&.hide {
+		transform: translateX(-100%);
+	}
+
+	&.menu-static {
+		width: vars.$menu-width;
+		transition: width 0.3s ease-in-out;
+	}
+
+	&.menu-icons {
+		width: vars.$menu-width-onlyicons;
+		transition: width 0.3s ease-in-out;
+	}
+
+	.toggle {
+		position: fixed;
+		bottom: 20px;
+		right: 20px;
+		color: vars.$primary-color-contrast;
+		cursor: pointer;
+	}
+
+}

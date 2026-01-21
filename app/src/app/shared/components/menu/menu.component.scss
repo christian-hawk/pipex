@@ -1,0 +1,32 @@
+$menu-item-height: 40px;
+
+p-menu .p-menu {
+	border: 0;
+	border-radius: 0;
+	background-color: inherit;
+
+	.p-menu-item-content {
+		border-radius: 0;
+
+		a.p-menu-item-link {
+			height: $menu-item-height;
+		}
+	}
+
+	.p-menu-list {
+		padding: 0;
+
+		li {
+			height: $menu-item-height;
+
+			&.p-menu-separator {
+				margin-top: 20px;
+				height: 5px;
+			}
+
+			&.p-menu-submenu-label {
+				color: var(--menu-submenu-text-color);
+			}
+		}
+	}
+}

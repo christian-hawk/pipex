@@ -1,0 +1,15 @@
+@use "vars";
+@use "animations";
+@use "forms";
+@use "primeng";
+@use "typography";
+@use "tailwindcss";
+
+body {
+	background-color: vars.$background-color;
+	color: vars.$text-color;
+	margin: 0;
+}
+
+.center { text-align: center; }
+
