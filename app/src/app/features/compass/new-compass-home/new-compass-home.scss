@@ -1,0 +1,37 @@
+.compass-home {
+	.compass-content {
+		margin-top: 2rem;
+	}
+
+	.compass-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 2rem;
+
+		.title {
+			display: flex;
+			flex-direction: column;
+
+			h2 {
+				font-size: 2rem;
+				font-weight: 700;
+				margin: 0;
+			}
+
+			h3 {
+				font-size: 1rem;
+				font-weight: 400;
+				color: #666;
+			}
+		}
+
+		app-button {
+			width: 200px;
+			min-width: 120px;
+			align-self: flex-start;
+			margin-top: 20px;
+		}
+	}
+
+}

@@ -1,0 +1,63 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { BaseAppComponent } from '@app/shared/components/base-app.component';
+import { SharedModule } from '@app/shared/shared.module';
+import { NewCompassSteps } from '../new-compass-steps/new-compass-steps';
+import { iClient } from '@app/features/clients/client.interface';
+import { NewCompassStep1 } from '../new-compass-step-1/new-compass-step-1';
+import { NewCompassStep2 } from '../new-compass-step-2/new-compass-step-2';
+import { NewCompassStep3 } from '../new-compass-step-3/new-compass-step-3';
+import { NewCompassStep4 } from '../new-compass-step-4/new-compass-step-4';
+import { NewCompassStepButtons } from '../new-compass-step-buttons/new-compass-step-buttons';
+
+@Component({
+	selector: 'app-new-compass-home',
+	imports: [
+		SharedModule,
+		NewCompassSteps,
+		NewCompassStep1,
+		NewCompassStep2,
+		NewCompassStep3,
+		NewCompassStep4,
+		NewCompassStepButtons,
+	],
+	templateUrl: './new-compass-home.html',
+	styleUrl: './new-compass-home.scss',
+	changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class NewCompassHome extends BaseAppComponent {
+	public step: number = 3;
+	public showNext: boolean = false;
+	public showBack: boolean = false;
+	public client?: iClient;
+
+	constructor (
+		public router: Router,
+	) { super(); }
+
+	public backToDashboard() {
+		this.router.navigate(["app"]);
+	}
+
+	public onClientSelect(client: iClient) {
+		console.log("client selected ", client);
+		this.client = client;
+		this.showNext = true;
+		this.refresh();
+	}
+
+	public nextStep() {
+		console.log("next");
+		this.step++;
+		this.showBack = true;
+		this.refresh();
+	}
+	public backStep() {
+		this.step--;
+		if (this.step === 1) {
+			this.showBack = false;
+		}
+		this.refresh();
+	}
+
+}

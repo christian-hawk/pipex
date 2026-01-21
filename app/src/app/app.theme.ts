@@ -76,7 +76,22 @@ export const EvexiaTheme = definePreset(Material, {
 			},
 		},
 		card: {
-			root: panelColors,
+			root: {
+				...panelColors,
+				borderRadius: "10px",
+			},
+			body: {
+				padding: "0",
+			}
+		},
+		datatable: {
+			header: panelColors,
+			headerCell: panelColors,
+			row: panelColors,
+			bodyCell: {
+				borderColor: "var(--surface-border)",
+			},
+			footer: panelColors,
 		},
 		dialog: {
 			root: panelColors,
@@ -215,4 +230,4 @@ export const EvexiaTheme = definePreset(Material, {
 	},
 });
 
-console.log("theme", EvexiaTheme.components?.stepper );
+console.log("theme", EvexiaTheme.components?.datatable );

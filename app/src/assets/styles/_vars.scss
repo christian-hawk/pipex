@@ -24,6 +24,7 @@ $surface-border: #AAA;
 
 $text-color: #000;
 $text-negative: #dfe6f1;
+$text-clear-color: #666;
 
 $error-color: red;
 $warning-color: yellow;
@@ -57,10 +58,10 @@ $login-gradient: linear-gradient(42deg, color.adjust($secondary-color, $lightnes
 	--text-color: #{$text-color};
 
 	--surface-color: #{$surface-color};
-	--surface-border: var(--surface-border);
-	--surface-card: var(--surface-color);
+	--surface-border: #{$surface-border};
+	--surface-card: #{$surface-color};
 	--surface-hover: #{$surface-hover};
-	--surface-overlay: var(--secondary);
+	--surface-overlay: #{$secondary-color};
 
 	--menu-color: #{$menu-color};
 	--menu-hover-color: #{$menu-hover-color};
@@ -85,12 +86,5 @@ $login-gradient: linear-gradient(42deg, color.adjust($secondary-color, $lightnes
 	--focus-ring-color: var(--p-focus-ring-color);
 	--focus-ring-offset: var(--p-focus-ring-offset);
 	--focus-ring-shadow: var(--p-focus-ring-shadow);
-}
-@media (prefers-color-scheme: dark) {
-	:root {
-		--primary: #{$primary-color};
-		--primary-contrast-color: #{$primary-color-contrast};
-		--secondary: #{$secondary-color};
-	}
 }
 

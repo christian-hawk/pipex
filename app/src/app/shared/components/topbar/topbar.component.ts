@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { MenuItem } from 'primeng/api';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -19,6 +19,7 @@ import { FontAwesomeSharedModule } from '@app/services/layout/font-awesome.modul
 	templateUrl: `topbar.component.html`,
 })
 export class AppTopbar {
+	@Input() title: string = "";
 	items!: MenuItem[];
 	public darkIcon: string;
 

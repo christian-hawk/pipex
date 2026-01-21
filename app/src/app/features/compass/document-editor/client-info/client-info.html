@@ -1,0 +1,25 @@
+<app-window
+	title="Client & Meeting Information"
+	[icon]="['far', 'user']"
+	iconColor="blue"
+>
+    <div class="form-row">
+        <app-input
+            label="Client Name"
+            [(ngModel)]="client.name"
+            [required]="true">
+        </app-input>
+
+        <app-input
+            label="Last Meeting"
+            type="date"
+            [(ngModel)]="client.last_meeting">
+        </app-input>
+
+        <app-input
+            label="Date of Birth"
+            type="date"
+            [(ngModel)]="client.date_of_birth">
+        </app-input>
+    </div>
+</app-window>

@@ -33,6 +33,10 @@
 	}
 }
 
+@mixin drop-shadow($shadow: 0 2px 8px rgba(0, 0, 0, 0.15)) {
+  box-shadow: $shadow;
+}
+
 @mixin table-row-variant($state, $background) {
 	.table-#{$state} {
 		&,

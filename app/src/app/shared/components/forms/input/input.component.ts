@@ -67,7 +67,7 @@ export class InputComponent implements ControlValueAccessor, Validator, OnInit {
 
 	@Input() error: boolean = false;
 	
-	public floatPos: "in" | "over" | "on" = "in";
+	public floatPos: "in" | "over" | "on" = "on";
 
 	constructor(private injector: Injector) { }
 	ngOnInit(): void {

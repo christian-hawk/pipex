@@ -1,0 +1,43 @@
+@use 'vars';
+
+.stepper-container {
+	background-color: vars.$surface-color;
+	border: 1px solid vars.$surface-border;
+	border-radius: 10px;
+	padding: 0 15px;
+	.p-step-number {
+		border: 1px solid vars.$surface-border;
+		background-color: vars.$background-color;
+		font-size: 12px;
+	}
+	.p-step {
+		padding-left: 0;
+		padding-right: 0;
+		.p-step-header {
+			padding: 0.75rem 0;
+		}
+		&.done {
+			.p-step-number {
+				background-color: vars.$primary-color;
+				color: vars.$primary-color-contrast
+			}
+		}
+	}
+
+	.p-step-title {
+		text-align: left;
+		.title {
+			display: block;
+			font-weight: bold;
+			font-size: 0.9rem;
+			margin-bottom: 0em;
+		}
+		.subtitle {
+			display: block;
+			font-size: 0.7rem;
+			color: vars.$text-clear-color;
+			margin-bottom: 0.5em;
+		}
+	}
+
+}
