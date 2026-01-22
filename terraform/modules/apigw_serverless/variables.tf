@@ -267,12 +267,6 @@ variable "lambda_policy_arns" {
   default     = []
 }
 
-variable "package_depends_on" {
-  description = "Resources that must be built before packaging lambda artifacts."
-  type        = list(any)
-  default     = []
-}
-
 variable "additional_tags" {
   description = "Additional tags to apply to the resources."
   type        = map(string)
