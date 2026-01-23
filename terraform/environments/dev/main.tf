@@ -76,8 +76,8 @@ module "security_groups" {
           cidr_blocks = [var.vpc_cidr]
         },
         {
-          from_port   = 80 # Frontend Traffic
-          to_port     = 80
+          from_port   = 443 # Frontend Traffic
+          to_port     = 443
           protocol    = "tcp"
           cidr_blocks = [var.vpc_cidr]
         }

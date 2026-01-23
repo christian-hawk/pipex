@@ -31,7 +31,7 @@ resource "aws_ecs_service" "this" {
     content {
       target_group_arn = aws_lb_target_group.this[each.key].arn
       container_name   = each.key
-      container_port   = each.value.port
+      container_port   = each.value.port_mapping[0].containerPort
     }
   }
 

@@ -11,7 +11,7 @@ resource "aws_lb_target_group" "this" {
   for_each = { for container in var.containers : container.name => container if container.enable_load_balancer == true }
 
   name        = "${var.environment}-${var.name}-${each.key}-tg"
-  port        = each.value.port
+  port        = each.value.port_mapping[0].containerPort
   protocol    = each.value.use_https_tg ? "HTTPS" : "HTTP"
   vpc_id      = var.vpc_id
   target_type = "ip"
