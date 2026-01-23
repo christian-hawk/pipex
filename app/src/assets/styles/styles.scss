@@ -1,0 +1,32 @@
+@use "vars";
+@use "mixins";
+@use "animations";
+@use "forms";
+@use "primeng";
+@use "typography";
+@use "tailwindcss";
+
+body {
+	background-color: vars.$background-color;
+	color: vars.$text-color;
+	margin: 0;
+}
+
+.center { text-align: center; }
+
+.info-card {
+	padding: 20px;
+	background-color: vars.$surface-color;
+	border: 1px solid vars.$surface-border;
+	border-radius: 10px;
+	@include mixins.drop-shadow();
+	.info-title {
+		color: vars.$text-clear-color;
+		font-size: 0.9rem;
+	}
+	.info-value {
+		font-weight: bold;
+		font-size: 1.2rem;
+	}
+}
+

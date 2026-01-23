@@ -1,0 +1,39 @@
+<app-window
+	title="Selected Client"
+>
+	@if(client) {
+		<div class="client-details">
+			<div class="name-container">
+				<span class="name">{{client.name}}</span>
+				<span class="email">{{client.email}}</span>
+			</div>
+			<div class="other-data">
+				<div class="data-row">
+					<span class="data-title">AUM</span>
+					<span class="data-value">{{ client.AUM | currency }}</span>
+				</div>
+				<div class="data-row">
+					<span class="data-title">Risk Profile</span>
+					<span class="data-value">{{ client.risk_profile }}</span>
+				</div>
+				<div class="data-row">
+					<span class="data-title">Primary Advisor</span>
+					<span class="data-value">{{ client.advisor }}</span>
+				</div>
+				<div class="data-row">
+					<span class="data-title">Last Meeting</span>
+					<span class="data-value">{{ client.last_meeting }}</span>
+				</div>
+				<div class="data-row">
+					<span class="data-title">Accounts</span>
+					<span class="data-value">{{ client.accounts }}</span>
+				</div>
+			</div>
+		</div>
+	} @else {
+		<div class="client-details-icon-container">
+			<fa-icon [icon]="['far', 'user']" />
+			<span>Select a client to continue</span>
+		</div>
+	}
+</app-window>

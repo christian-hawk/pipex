@@ -1,0 +1,7 @@
+@use "vars";
+
+span.subtitle {
+	color: vars.$text-clear-color;
+	margin: -20px 0 20px;
+	display: block;
+}

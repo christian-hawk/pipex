@@ -1,0 +1,37 @@
+@use "vars";
+
+.client-row {
+	border: 1px solid vars.$surface-border;
+	border-radius: 10px;
+	margin-bottom: 10px;
+	padding: 10px 20px;
+
+	&:hover {
+		background-color: vars.$surface-hover;
+		border-color: vars.$primary-color;
+		cursor: pointer;
+	}
+
+  .title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.2em;
+  }
+  .subtitle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    color: #666;
+    font-weight: 400;
+  }
+  .name, .amount {
+    /* Optionally add spacing or color */
+  }
+  .email, .last {
+    /* Optionally add spacing or color */
+  }
+}

@@ -1,0 +1,33 @@
+<p-toast key="login-toast" position="top-center"></p-toast>
+
+<div class="login-bg">
+	<div class="login-box">
+		@if(loading) {
+			<div>
+				<app-loading extraClass="large"></app-loading>
+			</div>
+		}
+		<form [formGroup]="form!">
+			<div class="login-title">
+				EVEXIA
+			</div>
+			<div class="login-form">
+				<app-input
+					formControlName="email"
+					label="e-mail:"
+				/>
+				<app-input
+					formControlName="password"
+					type="password"
+					label="password:"
+					autocomplete="current-password"
+				/>
+				<app-button
+					caption="Entrar"
+					icon="monument"
+					[loading]="loading"
+				/>
+			</div>
+		</form>
+	</div>
+</div>

@@ -1,0 +1,21 @@
+<div class="layout-sidebar"
+	[ngClass]="{
+		'only-icons': layoutService.menuMode == 'icons',
+		'overlay': layoutService.menuMode == 'overlay', 
+		'hide': layoutService.menuMode == 'hide', 
+	}">
+		<div class="top-button">
+			<app-button
+				icon="compass"
+				[caption]="onlyIcons ? '' : 'Generate Compass'"
+				type="primary"
+				(action)="compassClick()"
+			/>
+		</div>
+		<div class="sidebar-menu">
+			<app-menu [onlyIcons]="onlyIcons" />
+			<div class="toggle" (click)="toggleIcons()">
+				<fa-icon icon="columns" />
+			</div>
+		</div>
+	</div>

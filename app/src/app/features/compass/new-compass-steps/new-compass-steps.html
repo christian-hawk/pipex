@@ -1,0 +1,22 @@
+<div class="stepper-container">
+	<p-stepper [value]="currentStep" class="basis-[50rem]" [linear]="true">
+		<p-step-list>
+			<p-step [value]="1" [ngClass]="{ 'done': currentStep > 1 }">
+				<span class="title">Select Client</span>
+				<span class="subtitle">Choose or create client</span>
+			</p-step>
+			<p-step [value]="2" [ngClass]="{ 'done': currentStep > 2 }">
+				<span class="title">Data Sync</span>
+				<span class="subtitle">Review synced data</span>
+			</p-step>
+			<p-step [value]="3" [ngClass]="{ 'done': currentStep > 3 }">
+				<span class="title">Edit Compass</span>
+				<span class="subtitle">Complete form fields</span>
+			</p-step>
+			<p-step [value]="4">
+				<span class="title">Preview & Export</span>
+				<span class="subtitle">Generate PDF</span>
+			</p-step>
+		</p-step-list>
+	</p-stepper>
+</div>
