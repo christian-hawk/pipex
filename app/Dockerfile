@@ -1,9 +1,10 @@
 FROM node:20-alpine AS builder
+ARG APP_ENV=dev
 WORKDIR /app
 COPY app/package.json app/package-lock.json ./
 RUN npm ci
 COPY app/ .
-RUN npm run build
+RUN npm run build:${APP_ENV}
 
 FROM nginx:alpine
 RUN apk add --no-cache openssl \
