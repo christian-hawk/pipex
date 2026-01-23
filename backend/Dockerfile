@@ -9,10 +9,10 @@ RUN apt-get update \
 RUN pip install --no-cache-dir poetry \
   && poetry config virtualenvs.create false
 
-COPY pyproject.toml poetry.lock ./
+COPY backend/pyproject.toml backend/poetry.lock ./
 RUN poetry install --only main --no-interaction --no-ansi --no-root
 
-COPY . .
+COPY backend/ .
 
 RUN mkdir -p /etc/nginx/certs \
   && openssl req -x509 -nodes -newkey rsa:2048 -days 365 \
@@ -20,8 +20,8 @@ RUN mkdir -p /etc/nginx/certs \
     -keyout /etc/nginx/certs/selfsigned.key \
     -out /etc/nginx/certs/selfsigned.crt
 
-COPY nginx/default.conf /etc/nginx/conf.d/default.conf
-COPY entrypoint.sh /entrypoint.sh
+COPY backend/nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY backend/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
 ENV PYTHONPATH=/app
