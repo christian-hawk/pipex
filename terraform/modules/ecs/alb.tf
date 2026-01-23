@@ -12,12 +12,13 @@ resource "aws_lb_target_group" "this" {
 
   name        = "${var.environment}-${var.name}-${each.key}-tg"
   port        = each.value.port
-  protocol    = "HTTP"
+  protocol    = each.value.use_https_tg ? "HTTPS" : "HTTP"
   vpc_id      = var.vpc_id
   target_type = "ip"
 
   health_check {
-    path = each.value.health_check_path
+    path     = each.value.health_check_path
+    protocol = each.value.use_https_tg ? "HTTPS" : "HTTP"
   }
 }
 

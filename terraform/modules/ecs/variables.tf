@@ -24,6 +24,7 @@ variable "containers" {
     log_stream_name      = string
     health_check_path    = string
     enable_load_balancer = bool
+    use_https_tg         = bool
     environment = list(object({
       name  = string
       value = string

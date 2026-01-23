@@ -345,6 +345,7 @@ module "ecs" {
       log_stream_name      = "api"
       health_check_path    = "/"
       enable_load_balancer = true
+      use_https_tg         = false
       desired_count        = 1
     },
     {
@@ -352,17 +353,18 @@ module "ecs" {
       image       = "${data.aws_caller_identity.current.account_id}.dkr.ecr.${var.region}.amazonaws.com/evexia/app:latest"
       cpu         = 256
       memory      = 512
-      port        = 80
+      port        = 443
       environment = []
       port_mapping = [
         {
-          containerPort = 80
-          hostPort      = 80
+          containerPort = 443
+          hostPort      = 443
         }
       ]
       log_stream_name      = "app"
       health_check_path    = "/"
       enable_load_balancer = true
+      use_https_tg         = true
       desired_count        = 1
     },
   ]
