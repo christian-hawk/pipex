@@ -1,4 +1,15 @@
 services:
+  backend:
+    build: .
+    container_name: backend-app
+    depends_on:
+      - postgres
+    environment:
+      DATABASE_URL: postgresql://user:apppwd@postgres:5432/evexia
+    ports:
+      - "443:443"
+    restart: unless-stopped
+
   postgres:
     image: postgres:16-alpine
     container_name: backend-postgres
