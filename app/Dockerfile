@@ -1,8 +1,8 @@
 FROM node:20-alpine AS builder
 WORKDIR /app
-COPY package.json package-lock.json ./
+COPY app/package.json app/package-lock.json ./
 RUN npm ci
-COPY . .
+COPY app/ .
 RUN npm run build
 
 FROM nginx:alpine
@@ -13,7 +13,10 @@ RUN apk add --no-cache openssl \
     -keyout /etc/nginx/certs/selfsigned.key \
     -out /etc/nginx/certs/selfsigned.crt
 
-COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY app/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist/evexia/browser /usr/share/nginx/html
+RUN if [ -f /usr/share/nginx/html/index.csr.html ]; then \
+      mv /usr/share/nginx/html/index.csr.html /usr/share/nginx/html/index.html; \
+    fi
 
 EXPOSE 443
