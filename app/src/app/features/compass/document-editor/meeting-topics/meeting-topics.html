@@ -1,0 +1,26 @@
+<app-window
+	title="Meeting Topics"
+	[icon]="['fas', 'tasks']"
+	iconColor="blue"
+	[collapsable]="true"
+	[hideContent]="collapsed"
+>
+	<div class="panel-content">
+		<div class="topics-row">
+			@for(item of topics; let i = $index; track $index) {
+				<app-meeting-topics-item
+					class="w-full"
+					[hideContent]="item.hideContent ?? false"
+					[type]="item.type"
+					[index]="i"
+					(onRemoveClick)="removeTopic($event)"
+				/>
+			}
+			<app-button
+				icon="plus"
+				caption="Add Topic"
+				(action)="addTopic()"
+			/>
+		</div>
+	</div>
+</app-window>

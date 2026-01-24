@@ -7,6 +7,10 @@ import { IncomeDepartment } from "./income-department/income-department";
 import { EstateInfo } from './estate-info/estate-info';
 import { VulnerableStatus } from './vulnerable-status/vulnerable-status';
 import { TaxInfo } from './tax-info/tax-info';
+import { LastMeetingRecap } from "./last-meeting-recap/last-meeting-recap";
+import { WealthJourney } from './wealth-journey/wealth-journey';
+import { OperationsHousekeeping } from './operations-housekeeping/operations-housekeeping';
+import { MeetingTopics } from "./meeting-topics/meeting-topics";
 
 @Component({
 	selector: 'app-document-editor',
@@ -17,6 +21,10 @@ import { TaxInfo } from './tax-info/tax-info';
 		EstateInfo,
 		VulnerableStatus,
 		TaxInfo,
+		LastMeetingRecap,
+		WealthJourney,
+		OperationsHousekeeping,
+		MeetingTopics,
 	],
 	templateUrl: './document-editor.html',
 	styleUrl: './document-editor.scss',

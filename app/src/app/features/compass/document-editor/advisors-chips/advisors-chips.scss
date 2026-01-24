@@ -1,0 +1,27 @@
+@use "vars";
+@use "sass:color";
+
+.advisor-chips {
+	display: flex;
+	gap: 5px;
+	.p-chip {
+		padding: 4px 10px;
+		font-size: 14px;
+		background-color: vars.$primary-color-hover !important;
+		&:hover {
+			background-color: color.adjust(vars.$primary-color-hover, $lightness: 10%) !important;
+			cursor: pointer;
+		}
+		&.selected {
+			background-color: vars.$primary-color !important;
+			color: vars.$text-color !important;
+			border-color: vars.$text-color !important;
+		}
+	}
+
+	&.type-preparation {
+		.p-chip {
+			border-radius: 4px;
+		}
+	}
+}

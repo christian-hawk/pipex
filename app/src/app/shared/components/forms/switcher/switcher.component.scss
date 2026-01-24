@@ -1,0 +1,30 @@
+@use "vars";
+@use "sass:color";
+
+$checkbox-size: 15px;
+$checkbox-mark-border: 5px;
+
+.form-switch {
+	margin: 5px 0;
+	display: flex;
+	justify-content: space-between;
+	background-color: vars.$background-color;
+	border-radius: 10px;
+	padding: 5px 25px 5px 15px;
+	&.disabled {
+		background-color: color.adjust(vars.$error-color, $lightness: 44%);
+		color: vars.$error-color;
+		border: 1px solid vars.$error-color;
+	}
+	.form-switcher-label {
+		font-weight: bold;
+	}
+	p-toggleswitch {
+		margin-top: 3px;
+	}
+
+}
+
+.form-check-label {
+	padding: 0 6px;
+}

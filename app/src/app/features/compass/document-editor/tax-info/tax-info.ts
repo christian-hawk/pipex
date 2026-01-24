@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { SharedModule } from '@app/shared/shared.module';
 
 @Component({
@@ -10,5 +10,6 @@ import { SharedModule } from '@app/shared/shared.module';
 	styleUrl: './tax-info.scss',
 })
 export class TaxInfo {
+	@Input() collapsed: boolean = true;
 
 }

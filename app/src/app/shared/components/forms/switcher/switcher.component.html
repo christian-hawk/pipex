@@ -1,0 +1,14 @@
+<div class="form-switch" [ngClass]="{ 'disabled': disabled }">
+	<label class="form-switcher-label" for="{{id}}" (click)="toggle()">
+		<ng-content></ng-content>
+	</label>
+	<p-toggleswitch
+		class="{{extraClass}}"
+		[ngClass]="{ 'ng-invalid': error }"
+		[id]="id" name="{{id}}"
+		[(ngModel)]="checked"
+		(ngModelChange)="checkedEmit();"
+		[disabled]="disabled"
+		[ariaChecked]="checked"
+	/>
+</div>

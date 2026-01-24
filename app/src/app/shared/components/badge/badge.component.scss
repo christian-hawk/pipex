@@ -1,0 +1,18 @@
+@use "sass:color";
+
+$redtail-color: #5c8576;
+$schwab-color: #0DA2E7;
+
+p-badge {
+	margin-left: 10px;
+	&.redtail {
+		color: $redtail-color;
+		border: 1px solid $redtail-color;
+		background-color: color.adjust($redtail-color, $lightness: 45% );
+	}
+	&.schwab {
+		color: $schwab-color;
+		border: 1px solid $schwab-color;
+		background-color: color.adjust($schwab-color, $lightness: 45% );
+	}
+}

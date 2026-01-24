@@ -42,7 +42,7 @@ export class AppWindowComponent {
 	 * The icon class (e.g., from Font Awesome) to be displayed next to the title.
 	 */
 	@Input() icon: IconProp|undefined = undefined;
-	@Input() iconColor: "none" | "blue" | "green" | "red" | "yellow" | "purple" | "moss" = "none";
+	@Input() iconColor: "none" | "blue" | "green" | "red" | "yellow" | "purple" | "moss" | "orange" | "gray" = "none";
 	/**
 	 * If true, the window behaves like a modal. The `close()` method's behavior
 	 * might change based on this.

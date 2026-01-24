@@ -4,7 +4,6 @@
 @use "forms";
 @use "primeng";
 @use "typography";
-@use "tailwindcss";
 
 body {
 	background-color: vars.$background-color;
@@ -12,7 +11,35 @@ body {
 	margin: 0;
 }
 
-.center { text-align: center; }
+.center {
+	text-align: center;
+}
+
+.panel-content {
+	margin-top: 20px;
+}
+
+.form-row {
+	display: flex;
+	gap: 1rem;
+	flex-wrap: wrap;
+	justify-content: space-between;
+
+	>* {
+		flex: 1;
+	}
+}
+
+.half-width {
+	flex: 0 0 49%;
+	max-width: 50%;
+	box-sizing: border-box;
+
+	@media (max-width: 768px) {
+		flex: 0 0 100%;
+		max-width: 100%;
+	}
+}
 
 .info-card {
 	padding: 20px;
@@ -20,13 +47,14 @@ body {
 	border: 1px solid vars.$surface-border;
 	border-radius: 10px;
 	@include mixins.drop-shadow();
+
 	.info-title {
 		color: vars.$text-clear-color;
 		font-size: 0.9rem;
 	}
+
 	.info-value {
 		font-weight: bold;
 		font-size: 1.2rem;
 	}
 }
-

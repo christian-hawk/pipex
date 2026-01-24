@@ -1,5 +1,8 @@
 @if(!hidden) {
-	<p-panel [toggleable]="collapsable" [collapsed]="hideContent">
+	<p-panel
+		[toggleable]="collapsable"
+		[collapsed]="hideContent"
+	>
 		<ng-template pTemplate="header">
 			@if(icon) {
 				<fa-icon [icon]="icon" class="t-{{iconColor}}" />
