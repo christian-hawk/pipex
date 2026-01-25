@@ -1,20 +1,40 @@
-from http.server import BaseHTTPRequestHandler, HTTPServer
+"""FastAPI application entry point.
 
+This module creates and configures the FastAPI application instance,
+including middleware, routers, and startup configuration.
+"""
 
-class HelloHandler(BaseHTTPRequestHandler):
-    def do_GET(self) -> None:  # noqa: N802
-        body = b"Hello, world!"
-        self.send_response(200)
-        self.send_header("Content-Type", "text/plain; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from src.api.v1.router import router as v1_router
+
+API_TITLE = "Evexia Compass API"
+API_VERSION = "0.1.0"
+API_DESCRIPTION = "Backend API for Evexia Compass health platform"
+
+app = FastAPI(
+    title=API_TITLE,
+    version=API_VERSION,
+    description=API_DESCRIPTION,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(v1_router)
 
 
 def main() -> None:
-    server = HTTPServer(("0.0.0.0", 8000), HelloHandler)
-    print("Backend listening on http://0.0.0.0:8000")
-    server.serve_forever()
+    """Run the application using uvicorn."""
+    import uvicorn
+
+    uvicorn.run("src.main:app", host="0.0.0.0", port=8000, reload=True)
 
 
 if __name__ == "__main__":
