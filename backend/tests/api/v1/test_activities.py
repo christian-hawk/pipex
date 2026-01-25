@@ -4,7 +4,6 @@ These tests verify the /api/v1/activities endpoint behavior following TDD princi
 """
 
 from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
 
 
 class TestActivitiesEndpoint:
@@ -78,3 +77,35 @@ class TestActivitiesEndpoint:
 
         assert json_response["data"] == []
         assert json_response["pagination"]["total_items"] == 0
+
+    def test_get_activities_invalid_page_zero(self, client: TestClient) -> None:
+        """Verify that page=0 returns 422 validation error."""
+        response = client.get("/api/v1/activities?page=0")
+
+        assert response.status_code == 422
+
+    def test_get_activities_invalid_page_negative(self, client: TestClient) -> None:
+        """Verify that page=-1 returns 422 validation error."""
+        response = client.get("/api/v1/activities?page=-1")
+
+        assert response.status_code == 422
+
+    def test_get_activities_invalid_page_size_zero(self, client: TestClient) -> None:
+        """Verify that page_size=0 returns 422 validation error."""
+        response = client.get("/api/v1/activities?page_size=0")
+
+        assert response.status_code == 422
+
+    def test_get_activities_invalid_page_size_negative(
+        self, client: TestClient
+    ) -> None:
+        """Verify that page_size=-1 returns 422 validation error."""
+        response = client.get("/api/v1/activities?page_size=-1")
+
+        assert response.status_code == 422
+
+    def test_get_activities_invalid_page_type(self, client: TestClient) -> None:
+        """Verify that page='abc' returns 422 validation error."""
+        response = client.get("/api/v1/activities?page=abc")
+
+        assert response.status_code == 422
