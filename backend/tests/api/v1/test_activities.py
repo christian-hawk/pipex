@@ -35,9 +35,9 @@ class TestActivitiesEndpoint:
         assert "pagination" in json_response
         pagination = json_response["pagination"]
         assert "page" in pagination
-        assert "page_size" in pagination
-        assert "total_items" in pagination
-        assert "total_pages" in pagination
+        assert "limit" in pagination
+        assert "total" in pagination
+        assert "totalPages" in pagination
 
     def test_get_activities_default_pagination_values(
         self, client: TestClient
@@ -48,7 +48,7 @@ class TestActivitiesEndpoint:
 
         pagination = json_response["pagination"]
         assert pagination["page"] == 1
-        assert pagination["page_size"] == 20
+        assert pagination["limit"] == 20
 
     def test_get_activities_with_custom_page(self, client: TestClient) -> None:
         """Verify that page query parameter is respected."""
@@ -58,15 +58,15 @@ class TestActivitiesEndpoint:
         pagination = json_response["pagination"]
         assert pagination["page"] == 2
 
-    def test_get_activities_with_custom_page_size(
+    def test_get_activities_with_custom_limit(
         self, client: TestClient
     ) -> None:
-        """Verify that page_size query parameter is respected."""
-        response = client.get("/api/v1/activities?page_size=50")
+        """Verify that limit query parameter is respected."""
+        response = client.get("/api/v1/activities?limit=50")
         json_response = response.json()
 
         pagination = json_response["pagination"]
-        assert pagination["page_size"] == 50
+        assert pagination["limit"] == 50
 
     def test_get_activities_returns_empty_list_when_no_data(
         self, client: TestClient
@@ -76,7 +76,7 @@ class TestActivitiesEndpoint:
         json_response = response.json()
 
         assert json_response["data"] == []
-        assert json_response["pagination"]["total_items"] == 0
+        assert json_response["pagination"]["total"] == 0
 
     def test_get_activities_invalid_page_zero(self, client: TestClient) -> None:
         """Verify that page=0 returns 422 validation error."""
@@ -90,17 +90,17 @@ class TestActivitiesEndpoint:
 
         assert response.status_code == 422
 
-    def test_get_activities_invalid_page_size_zero(self, client: TestClient) -> None:
-        """Verify that page_size=0 returns 422 validation error."""
-        response = client.get("/api/v1/activities?page_size=0")
+    def test_get_activities_invalid_limit_zero(self, client: TestClient) -> None:
+        """Verify that limit=0 returns 422 validation error."""
+        response = client.get("/api/v1/activities?limit=0")
 
         assert response.status_code == 422
 
-    def test_get_activities_invalid_page_size_negative(
+    def test_get_activities_invalid_limit_negative(
         self, client: TestClient
     ) -> None:
-        """Verify that page_size=-1 returns 422 validation error."""
-        response = client.get("/api/v1/activities?page_size=-1")
+        """Verify that limit=-1 returns 422 validation error."""
+        response = client.get("/api/v1/activities?limit=-1")
 
         assert response.status_code == 422
 

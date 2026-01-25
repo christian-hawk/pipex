@@ -17,9 +17,9 @@ class TestActivityListResponse:
             is_active=True,
         )
         pagination = PaginationMeta(
-            total_items=1,
+            total=1,
             page=1,
-            page_size=20,
+            limit=20,
             total_pages=1,
         )
         response = ActivityListResponse(
@@ -28,7 +28,7 @@ class TestActivityListResponse:
         )
         assert len(response.data) == 1
         assert response.data[0].activity_name == "Annual Review"
-        assert response.pagination.total_items == 1
+        assert response.pagination.total == 1
 
     def test_has_from_attributes_config(self):
         config = ActivityListResponse.model_config
@@ -42,24 +42,24 @@ class TestActivityListResponse:
             is_active=False,
         )
         pagination = PaginationMeta(
-            total_items=100,
+            total=100,
             page=5,
-            page_size=20,
+            limit=20,
             total_pages=5,
         )
         response = ActivityListResponse(
             data=[activity],
             pagination=pagination,
         )
-        json_output = response.model_dump_json()
+        json_output = response.model_dump_json(by_alias=True)
         assert "Wealth Coaching" in json_output
-        assert '"total_items":100' in json_output
+        assert '"total":100' in json_output
 
     def test_empty_data_list(self):
         pagination = PaginationMeta(
-            total_items=0,
+            total=0,
             page=1,
-            page_size=20,
+            limit=20,
             total_pages=0,
         )
         response = ActivityListResponse(
@@ -67,4 +67,4 @@ class TestActivityListResponse:
             pagination=pagination,
         )
         assert len(response.data) == 0
-        assert response.pagination.total_items == 0
+        assert response.pagination.total == 0

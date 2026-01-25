@@ -11,24 +11,30 @@ class TestPaginationMeta:
     def test_has_required_fields(self):
         fields = PaginationMeta.model_fields.keys()
         assert "page" in fields
-        assert "page_size" in fields
-        assert "total_items" in fields
+        assert "limit" in fields
+        assert "total" in fields
         assert "total_pages" in fields
 
     def test_valid_pagination_meta(self):
-        meta = PaginationMeta(page=1, page_size=10, total_items=100, total_pages=10)
+        meta = PaginationMeta(page=1, limit=10, total=100, total_pages=10)
         assert meta.page == 1
-        assert meta.page_size == 10
-        assert meta.total_items == 100
+        assert meta.limit == 10
+        assert meta.total == 100
         assert meta.total_pages == 10
 
     def test_page_must_be_positive(self):
         with pytest.raises(ValidationError):
-            PaginationMeta(page=0, page_size=10, total_items=100, total_pages=10)
+            PaginationMeta(page=0, limit=10, total=100, total_pages=10)
 
-    def test_page_size_must_be_positive(self):
+    def test_limit_must_be_positive(self):
         with pytest.raises(ValidationError):
-            PaginationMeta(page=1, page_size=0, total_items=100, total_pages=10)
+            PaginationMeta(page=1, limit=0, total=100, total_pages=10)
+
+    def test_serializes_total_pages_as_camel_case(self):
+        meta = PaginationMeta(page=1, limit=10, total=100, total_pages=10)
+        json_data = meta.model_dump(by_alias=True)
+        assert "totalPages" in json_data
+        assert json_data["totalPages"] == 10
 
 
 class TestErrorResponse:

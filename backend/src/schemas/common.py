@@ -6,12 +6,14 @@ from pydantic import BaseModel, ConfigDict, Field
 class PaginationMeta(BaseModel):
     """Metadata for paginated responses."""
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
     page: int = Field(ge=1, description="Current page number")
-    page_size: int = Field(ge=1, le=100, description="Number of items per page")
-    total_items: int = Field(ge=0, description="Total number of items")
-    total_pages: int = Field(ge=0, description="Total number of pages")
+    limit: int = Field(ge=1, le=100, description="Number of items per page")
+    total: int = Field(ge=0, description="Total number of items")
+    total_pages: int = Field(
+        ge=0, description="Total number of pages", serialization_alias="totalPages"
+    )
 
 
 class ErrorResponse(BaseModel):
