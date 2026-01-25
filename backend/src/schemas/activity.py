@@ -1,17 +1,28 @@
+from datetime import date
+from enum import Enum
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.schemas.common import PaginationMeta
 
 
-class ActivityResponse(BaseModel):
+class MeetingType(str, Enum):
+    """Enum for meeting types."""
+
+    INVESTMENT = "investment"
+    WEALTH_COACHING = "wealth_coaching"
+
+
+class Activity(BaseModel):
     """Schema for Activity response in API."""
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
-    activity_id: str = Field(description="Unique identifier for the activity")
-    activity_name: str = Field(description="Name of the activity")
-    activity_type: str = Field(description="Type of the activity")
-    is_active: bool = Field(description="Whether the activity is active")
+    id: str = Field(description="Activity UUID")
+    household_id: str = Field(serialization_alias="householdId")
+    meeting_type: MeetingType = Field(serialization_alias="meetingType")
+    meeting_date: date = Field(serialization_alias="meetingDate")
+    client_names: list[str] = Field(serialization_alias="clientNames")
 
 
 class ActivityListResponse(BaseModel):
@@ -19,5 +30,5 @@ class ActivityListResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
-    data: list[ActivityResponse] = Field(description="List of activities")
+    data: list[Activity] = Field(description="List of activities")
     pagination: PaginationMeta = Field(description="Pagination metadata")

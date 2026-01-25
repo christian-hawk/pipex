@@ -1,10 +1,11 @@
-from src.schemas.activity import ActivityListResponse, ActivityResponse
+from src.schemas.activity import Activity, ActivityListResponse, MeetingType
 from src.schemas.common import ErrorResponse, HealthResponse, PaginationMeta
 
 __all__ = [
+    "Activity",
     "ActivityListResponse",
-    "ActivityResponse",
     "ErrorResponse",
     "HealthResponse",
+    "MeetingType",
     "PaginationMeta",
 ]
