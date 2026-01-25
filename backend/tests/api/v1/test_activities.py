@@ -109,3 +109,48 @@ class TestActivitiesEndpoint:
         response = client.get("/api/v1/activities?page=abc")
 
         assert response.status_code == 422
+
+    def test_get_activities_with_client_email_filter(
+        self, client: TestClient
+    ) -> None:
+        """Verify that client_email query parameter is accepted."""
+        response = client.get(
+            "/api/v1/activities?client_email=test@example.com"
+        )
+
+        assert response.status_code == 200
+
+    def test_get_activities_with_client_id_filter(
+        self, client: TestClient
+    ) -> None:
+        """Verify that client_id query parameter is accepted."""
+        response = client.get(
+            "/api/v1/activities?client_id=550e8400-e29b-41d4-a716-446655440000"
+        )
+
+        assert response.status_code == 200
+
+    def test_get_activities_with_household_id_filter(
+        self, client: TestClient
+    ) -> None:
+        """Verify that household_id query parameter is accepted."""
+        response = client.get(
+            "/api/v1/activities?household_id=550e8400-e29b-41d4-a716-446655440001"
+        )
+
+        assert response.status_code == 200
+
+    def test_get_activities_with_multiple_filters(
+        self, client: TestClient
+    ) -> None:
+        """Verify that multiple filter parameters can be combined."""
+        response = client.get(
+            "/api/v1/activities"
+            "?client_email=test@example.com"
+            "&client_id=550e8400-e29b-41d4-a716-446655440000"
+            "&household_id=550e8400-e29b-41d4-a716-446655440001"
+            "&page=1"
+            "&limit=10"
+        )
+
+        assert response.status_code == 200

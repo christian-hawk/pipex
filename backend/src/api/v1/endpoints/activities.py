@@ -21,6 +21,15 @@ def list_activities(
     limit: int = Query(
         default=DEFAULT_LIMIT, ge=1, le=100, description="Items per page"
     ),
+    client_email: str | None = Query(
+        default=None, description="Filter by client email"
+    ),
+    client_id: str | None = Query(
+        default=None, description="Filter by client ID"
+    ),
+    household_id: str | None = Query(
+        default=None, description="Filter by household ID"
+    ),
 ) -> ActivityListResponse:
     """Return a paginated list of activities."""
     total = 0
