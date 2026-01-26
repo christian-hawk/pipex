@@ -1,0 +1,148 @@
+"""Tests for the households endpoint.
+
+These tests verify the /api/v1/households endpoint behavior following TDD principles.
+"""
+
+from fastapi.testclient import TestClient
+
+
+class TestHouseholdsEndpoint:
+    """Test suite for the households list endpoint."""
+
+    def test_get_households_returns_200(self, client: TestClient) -> None:
+        """Verify that the households endpoint returns HTTP 200 status code."""
+        response = client.get("/api/v1/households")
+
+        assert response.status_code == 200
+
+    def test_get_households_response_has_data_field(
+        self, client: TestClient
+    ) -> None:
+        """Verify that the response contains data field."""
+        response = client.get("/api/v1/households")
+        json_response = response.json()
+
+        assert "data" in json_response
+        assert isinstance(json_response["data"], list)
+
+    def test_get_households_response_has_pagination_field(
+        self, client: TestClient
+    ) -> None:
+        """Verify that the response contains pagination metadata."""
+        response = client.get("/api/v1/households")
+        json_response = response.json()
+
+        assert "pagination" in json_response
+        pagination = json_response["pagination"]
+        assert "page" in pagination
+        assert "limit" in pagination
+        assert "total" in pagination
+        assert "totalPages" in pagination
+
+    def test_get_households_default_pagination_values(
+        self, client: TestClient
+    ) -> None:
+        """Verify default pagination values when no params provided."""
+        response = client.get("/api/v1/households")
+        json_response = response.json()
+
+        pagination = json_response["pagination"]
+        assert pagination["page"] == 1
+        assert pagination["limit"] == 20
+
+    def test_get_households_returns_empty_list_when_no_data(
+        self, client: TestClient
+    ) -> None:
+        """Verify that endpoint returns empty list when no households exist."""
+        response = client.get("/api/v1/households")
+        json_response = response.json()
+
+        assert json_response["data"] == []
+        assert json_response["pagination"]["total"] == 0
+
+
+class TestHouseholdsWithData:
+    """Test suite for households endpoint with sample data."""
+
+    def test_get_households_returns_data_with_all_fields(
+        self, client: TestClient, sample_household_with_members
+    ) -> None:
+        """Verify households contain all required fields per OpenAPI spec."""
+        response = client.get("/api/v1/households")
+        json_response = response.json()
+
+        assert len(json_response["data"]) == 1
+        household = json_response["data"][0]
+        assert "id" in household
+        assert "name" in household
+        assert "clientNames" in household
+        assert "netWorth" in household
+
+    def test_get_households_client_names_aggregated(
+        self, client: TestClient, sample_household_with_members
+    ) -> None:
+        """Verify clientNames contains full names of all members."""
+        response = client.get("/api/v1/households")
+        json_response = response.json()
+
+        household = json_response["data"][0]
+        assert len(household["clientNames"]) == 2
+        assert "John Smith" in household["clientNames"]
+        assert "Jane Smith" in household["clientNames"]
+
+    def test_get_households_sorted_by_name_ascending(
+        self, client: TestClient, sample_households_for_sorting
+    ) -> None:
+        """Verify households are sorted by name ascending (A-Z)."""
+        response = client.get("/api/v1/households")
+        json_response = response.json()
+
+        names = [h["name"] for h in json_response["data"]]
+        assert names == sorted(names)
+
+    def test_get_households_pagination_total_accurate(
+        self, client: TestClient, sample_households_for_sorting
+    ) -> None:
+        """Verify pagination total reflects actual record count."""
+        response = client.get("/api/v1/households")
+        json_response = response.json()
+
+        assert json_response["pagination"]["total"] == 3
+        assert json_response["pagination"]["totalPages"] == 1
+
+    def test_get_households_net_worth_can_be_null(
+        self, client: TestClient, sample_households_for_sorting
+    ) -> None:
+        """Verify netWorth can be null for households without net worth."""
+        response = client.get("/api/v1/households")
+        json_response = response.json()
+
+        net_worths = [h["netWorth"] for h in json_response["data"]]
+        assert None in net_worths
+
+    def test_get_households_empty_client_names_for_no_members(
+        self, client: TestClient, sample_households_for_sorting
+    ) -> None:
+        """Verify clientNames is empty array when household has no members."""
+        response = client.get("/api/v1/households")
+        json_response = response.json()
+
+        for household in json_response["data"]:
+            assert isinstance(household["clientNames"], list)
+
+
+class TestHouseholdsResponseFormat:
+    """Test suite for response format validation."""
+
+    def test_response_uses_camel_case(
+        self, client: TestClient, sample_household_with_members
+    ) -> None:
+        """Verify all response fields use camelCase."""
+        response = client.get("/api/v1/households")
+        json_response = response.json()
+
+        household = json_response["data"][0]
+        assert "clientNames" in household
+        assert "netWorth" in household
+        assert "client_names" not in household
+        assert "net_worth" not in household

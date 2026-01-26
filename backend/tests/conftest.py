@@ -174,3 +174,49 @@ def sample_meetings_for_pagination(
 
     db_session.flush()
     return meetings
+
+
+@pytest.fixture
+def sample_household_with_members(db_session: Session, sample_persons: list):
+    """Create a household with members for testing households endpoint."""
+    from decimal import Decimal
+
+    from src.db.models.external_data.household_members import HouseholdMember
+    from src.db.models.external_data.households import Household
+
+    household = Household(
+        household_id=uuid4(),
+        name="Smith Family",
+        net_worth=Decimal("1500000.00"),
+    )
+    db_session.add(household)
+    db_session.flush()
+
+    for idx, person in enumerate(sample_persons):
+        member = HouseholdMember(
+            household_id=household.household_id,
+            person_id=person.person_id,
+            client_index=idx + 1,
+        )
+        db_session.add(member)
+
+    db_session.flush()
+    return household
+
+
+@pytest.fixture
+def sample_households_for_sorting(db_session: Session) -> list:
+    """Create multiple households for sorting tests."""
+    from decimal import Decimal
+
+    from src.db.models.external_data.households import Household
+
+    households = [
+        Household(household_id=uuid4(), name="Zeta Household", net_worth=Decimal("500000.00")),
+        Household(household_id=uuid4(), name="Alpha Household", net_worth=Decimal("1000000.00")),
+        Household(household_id=uuid4(), name="Beta Household", net_worth=None),
+    ]
+    for h in households:
+        db_session.add(h)
+    db_session.flush()
+    return households
