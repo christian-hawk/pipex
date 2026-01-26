@@ -245,3 +245,9 @@ class TestHouseholdsValidation:
         response = client.get("/api/v1/households?limit=0")
 
         assert response.status_code == 422
+
+    def test_invalid_limit_exceeds_max_returns_422(self, client: TestClient) -> None:
+        """Verify limit > 100 returns 422 validation error."""
+        response = client.get("/api/v1/households?limit=101")
+
+        assert response.status_code == 422
