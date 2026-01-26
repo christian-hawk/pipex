@@ -12,7 +12,7 @@ import { BadgeModule } from 'primeng/badge';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BadgeComponent implements OnInit {
-	@Input() type: "redtail" | "schwab" | "" = "";
+	@Input() type: "redtail" | "schwab" | "orion" | "" = "";
 	@Input() value: string = "";
 
 	ngOnInit(): void {
@@ -22,6 +22,9 @@ export class BadgeComponent implements OnInit {
 				break;
 			case "schwab":
 				this.value = "Schwab";
+				break;
+			case "orion": 
+				this.value = "Orion";
 				break;
 		}
 	}

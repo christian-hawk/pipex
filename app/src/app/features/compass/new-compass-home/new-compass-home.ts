@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { BaseAppComponent } from '@app/shared/components/base-app.component';
 import { SharedModule } from '@app/shared/shared.module';
@@ -25,7 +25,7 @@ import { NewCompassStepButtons } from '../new-compass-step-buttons/new-compass-s
 	styleUrl: './new-compass-home.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class NewCompassHome extends BaseAppComponent {
+export class NewCompassHome extends BaseAppComponent implements OnInit {
 	public step: number = 1;
 	public showNext: boolean = false;
 	public showBack: boolean = false;
@@ -35,19 +35,22 @@ export class NewCompassHome extends BaseAppComponent {
 		public router: Router,
 	) { super(); }
 
+	ngOnInit(): void {
+		this.nextStep();
+		this.refresh();
+	}
+
 	public backToDashboard() {
 		this.router.navigate(["app"]);
 	}
 
 	public onClientSelect(client: iClient) {
-		console.log("client selected ", client);
 		this.client = client;
 		this.showNext = true;
 		this.refresh();
 	}
 
 	public nextStep() {
-		console.log("next");
 		this.step++;
 		this.showBack = true;
 		this.refresh();

@@ -1,1 +1,24 @@
-<p>new-compass-step-2 works!</p>
+@if(client) {
+	<app-window
+		title="Data Sync Status"
+		[icon]="['fas', 'refresh']"
+		iconColor="blue"
+	>
+		<div class="panel-content step-2">
+			<div class="header-action">
+				<app-button
+					type="primary"
+					icon="refresh"
+					caption="Sync All Sources"
+					(action)="refreshSources()"
+				/>
+			</div>
+			<div class="sources">
+				@for (sync of syncCards; track $index) {
+					<app-sync-card [data]="sync" />
+				}
+			</div>
+		</div>
+
+	</app-window>
+}
