@@ -211,3 +211,15 @@ class TestHouseholdsClientIdFilter:
         assert response.status_code == 200
         assert json_response["data"] == []
         assert json_response["pagination"]["total"] == 0
+
+    def test_filter_by_client_id_returns_matching_household(
+        self, client: TestClient, sample_household_with_members, sample_persons
+    ) -> None:
+        """Verify filtering by client_id returns matching household."""
+        person_id = str(sample_persons[0].person_id)
+        response = client.get(f"/api/v1/households?client_id={person_id}")
+        json_response = response.json()
+
+        assert response.status_code == 200
+        assert json_response["pagination"]["total"] == 1
+        assert json_response["data"][0]["name"] == "Smith Family"
