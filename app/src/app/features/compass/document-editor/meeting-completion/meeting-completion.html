@@ -1,0 +1,19 @@
+<app-window
+	title="Meeting Recap Completion"
+	[icon]="['far', 'check-circle']"
+	iconColor="green"
+	[collapsable]="true"
+	[hideContent]="collapsed"
+>
+	<div class="panel-content completion-form">
+		<app-switcher id="emailed">Recap Emailed?</app-switcher>
+		<app-input
+			label="Initials"
+			placeholder="e.g., jtw"
+		/>
+		<app-input
+			label="Date Completed"
+			type="date"
+		/>
+	</div>
+</app-window>

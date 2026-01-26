@@ -58,6 +58,7 @@ export class TextComponent implements ControlValueAccessor, Validator, OnInit {
 	@Input() rows: number = 5;
 	@Input() autoResize: boolean = true;
 	@Input() disabled: boolean = false;
+	@Input() placeholder: string = "";
 
 	@Input() value?: any;
 	@Output() valueChange: EventEmitter<string> = new EventEmitter<string>();

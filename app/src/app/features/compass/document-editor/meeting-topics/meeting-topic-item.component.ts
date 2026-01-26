@@ -53,7 +53,7 @@ export class MeetingTopicsItem extends BaseAppComponent implements OnInit, OnCha
 				this.data.title = "Tax Planning";
 				break;
 			case "other":
-				this.data.title = "Topic " + this.index + 1;
+				this.data.title = "Topic " + (+this.index + 1);
 				break;
 		}
 	}

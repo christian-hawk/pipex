@@ -11,6 +11,9 @@ import { LastMeetingRecap } from "./last-meeting-recap/last-meeting-recap";
 import { WealthJourney } from './wealth-journey/wealth-journey';
 import { OperationsHousekeeping } from './operations-housekeeping/operations-housekeeping';
 import { MeetingTopics } from "./meeting-topics/meeting-topics";
+import { QaNotes } from './qa-notes/qa-notes';
+import { NextMeeting } from './next-meeting/next-meeting';
+import { MeetingCompletion } from './meeting-completion/meeting-completion';
 
 @Component({
 	selector: 'app-document-editor',
@@ -25,6 +28,9 @@ import { MeetingTopics } from "./meeting-topics/meeting-topics";
 		WealthJourney,
 		OperationsHousekeeping,
 		MeetingTopics,
+		QaNotes,
+		NextMeeting,
+		MeetingCompletion,
 	],
 	templateUrl: './document-editor.html',
 	styleUrl: './document-editor.scss',
