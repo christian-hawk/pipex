@@ -1,6 +1,27 @@
 <app-window
-	title="Vulnerable Client Status"
+	title="Tax & Accounting"
 	[icon]="['fas', 'calculator']"
-	iconColor="green"
+	iconColor="purple"
+	[collapsable]="true"
+	[hideContent]="collapsed"
 >
+	<div class="form-row panel-content">
+		<div class="half-width">
+			<app-switcher id="plan">Evexia Accounting Client? <app-badge type="redtail" /></app-switcher>
+		</div>
+		<div class="half-width">
+			<app-switcher id="plan">Permission to Share with EA?</app-switcher>
+		</div>
+		<div class="half-width">
+			<app-input type="date" label="Permission Given Date" />
+		</div>
+		<div class="half-width">
+			<app-switcher id="plan">Tax Sensitive UDF? <app-badge type="redtail" /></app-switcher>
+		</div>
+	</div>
+	<div class="form-row">
+		<app-text
+			label="Tax & Accounting Notes"
+		/>
+	</div>
 </app-window>

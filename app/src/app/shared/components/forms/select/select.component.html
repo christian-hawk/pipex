@@ -11,8 +11,9 @@
 		class="form-control w-100"
 	/>
 	<label for="{{ id }}">
-		{{ label }}
+		@if(label) { {{ label }} }
 		@if(required) { <span class="required">*</span> }
+		<ng-content></ng-content>
 	</label>
 	@if(loading) { <app-loading class="select-loading" extraClass="inline small"></app-loading> }
 </p-floatlabel>

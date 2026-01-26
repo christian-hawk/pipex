@@ -68,7 +68,15 @@ export const EvexiaTheme = definePreset(Material, {
 		button: {
 			colorScheme: {
 				light: { root: buttonColors },
-				dark: { root: buttonColors },
+				dark: {
+					root: buttonColors,
+					text: {
+						secondary: {
+							hoverBackground: 'var(--surface-border)',
+							color: 'var(--text-color)',
+						}
+					},
+				},
 			},
 			root: {
 				paddingX: "0.2rem",
@@ -230,4 +238,4 @@ export const EvexiaTheme = definePreset(Material, {
 	},
 });
 
-console.log("theme", EvexiaTheme.components?.datatable );
+console.log("theme", EvexiaTheme.components?.button );

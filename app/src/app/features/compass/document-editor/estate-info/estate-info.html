@@ -2,5 +2,26 @@
 	title="Estate & Beneficiaries"
 	[icon]="['fas', 'shield-alt']"
 	iconColor="blue"
+	[collapsable]="true"
+	[hideContent]="collapsed"
 >
+	<div class="form-row panel-content">
+		<div class="half-width">
+			<app-switcher id="plan">Estate Plan in Place? <app-badge type="redtail" /></app-switcher>
+		</div>
+		<div class="half-width">
+			<app-switcher id="plan">Done Through Evexia?</app-switcher>
+		</div>
+		<div class="half-width">
+			<app-switcher id="plan">Documents on File?</app-switcher>
+		</div>
+		<div class="half-width">
+			<app-input type="date" label="Beneficiary Review Date" />
+		</div>
+	</div>
+	<div class="form-row">
+		<app-text
+			label="Estate Plan Notes"
+		/>
+	</div>
 </app-window>

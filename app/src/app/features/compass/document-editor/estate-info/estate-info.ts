@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { BaseAppComponent } from '@app/shared/components/base-app.component';
 import { SharedModule } from '@app/shared/shared.module';
 
 @Component({
@@ -9,6 +10,7 @@ import { SharedModule } from '@app/shared/shared.module';
   templateUrl: './estate-info.html',
   styleUrl: './estate-info.scss',
 })
-export class EstateInfo {
+export class EstateInfo extends BaseAppComponent {
+	@Input() collapsed: boolean = true;
 
 }

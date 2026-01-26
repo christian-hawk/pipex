@@ -1,0 +1,35 @@
+@use "vars";
+
+.topic-item {
+	.btn-icon {
+		cursor: pointer;
+	}
+	
+	.p-panel-content {
+		padding: 0;
+		.panel-content {
+			padding: 10px 20px;
+		}
+	}
+
+	.item-checks {
+		margin-top: 10px;
+		border: 0;
+		border-top: 1px solid vars.$surface-border;
+		h4 {
+			width: 100%;
+			font-size: 14px;
+			margin: 0;
+			margin-top: 4px;
+		}
+		app-checkbox {
+			display: inline-block;
+			margin-right: 10px;
+			label {
+				margin-top: -7px;
+				display: inline-block;
+				font-size: 14px;
+			}
+		}
+	}
+}

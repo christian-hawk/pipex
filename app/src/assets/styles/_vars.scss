@@ -1,7 +1,6 @@
 @use "sass:string";
 @use "sass:color";
 
-
 $primary-color: #0D78AA;
 $primary-color-border: #000;
 $primary-color-hover: color.adjust($primary-color, $lightness: 10%);
@@ -10,7 +9,7 @@ $secondary-color: #f1f6f8;
 $secondary-color-hover: color.adjust($secondary-color, $lightness: 10%);
 $secondary-color-contrast: #000;
 
-$background-color: #F9FAFB;
+$background-color: #F4F6F7;
 $background-hover: color.adjust($background-color, $lightness: -20% );
 
 $menu-color: #1F2937;
