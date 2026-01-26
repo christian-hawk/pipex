@@ -223,3 +223,13 @@ class TestHouseholdsClientIdFilter:
         assert response.status_code == 200
         assert json_response["pagination"]["total"] == 1
         assert json_response["data"][0]["name"] == "Smith Family"
+
+
+class TestHouseholdsValidation:
+    """Test suite for input validation (422 errors)."""
+
+    def test_invalid_page_zero_returns_422(self, client: TestClient) -> None:
+        """Verify page=0 returns 422 validation error."""
+        response = client.get("/api/v1/households?page=0")
+
+        assert response.status_code == 422

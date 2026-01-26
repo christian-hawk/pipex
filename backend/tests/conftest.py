@@ -220,3 +220,20 @@ def sample_households_for_sorting(db_session: Session) -> list:
         db_session.add(h)
     db_session.flush()
     return households
+
+
+@pytest.fixture
+def sample_households_for_pagination(db_session: Session) -> list:
+    """Create 5 households for pagination testing."""
+    from decimal import Decimal
+
+    from src.db.models.external_data.households import Household
+
+    households = [
+        Household(household_id=uuid4(), name=f"Household {chr(65 + i)}", net_worth=Decimal(f"{(i + 1) * 100000}.00"))
+        for i in range(5)
+    ]
+    for h in households:
+        db_session.add(h)
+    db_session.flush()
+    return households
