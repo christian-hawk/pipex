@@ -139,3 +139,38 @@ def sample_meetings(
 
     db_session.flush()
     return meetings
+
+
+@pytest.fixture
+def sample_meetings_for_pagination(
+    db_session: Session,
+    sample_household,
+    sample_persons: list,
+) -> list:
+    """Create 5 meetings for pagination testing."""
+    from src.db.models.external_data.meetings import Meeting
+    from src.db.models.external_data.meeting_participants import MeetingParticipant
+
+    meetings = [
+        Meeting(
+            meeting_id=uuid4(),
+            household_id=sample_household.household_id,
+            meeting_type="investment",
+            meeting_date=date(2025, 3, 1 + i),
+        )
+        for i in range(5)
+    ]
+    for meeting in meetings:
+        db_session.add(meeting)
+
+    db_session.flush()
+
+    for meeting in meetings:
+        participant = MeetingParticipant(
+            meeting_id=meeting.meeting_id,
+            person_id=sample_persons[0].person_id,
+        )
+        db_session.add(participant)
+
+    db_session.flush()
+    return meetings
