@@ -1,37 +1,48 @@
+"""Test configuration and fixtures."""
+
+import os
 from collections.abc import Generator
+from datetime import date
+from uuid import uuid4
 
 import pytest
+from dotenv import load_dotenv
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
-from sqlalchemy.pool import StaticPool
 
 from src.db.base import Base
+from src.db import models  # noqa: F401 - Import to register models with Base
 
+load_dotenv()
 
-TEST_DATABASE_URL = "sqlite:///:memory:"
-
-engine = create_engine(
-    TEST_DATABASE_URL,
-    connect_args={"check_same_thread": False},
-    poolclass=StaticPool,
+TEST_DATABASE_URL = os.getenv(
+    "TEST_DATABASE_URL",
+    os.getenv("DATABASE_URL", "postgresql://user:password@localhost:5432/evexia"),
 )
+
+engine = create_engine(TEST_DATABASE_URL)
 TestingSessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 
-@pytest.fixture
+@pytest.fixture(scope="function")
 def db_session() -> Generator[Session, None, None]:
-    Base.metadata.create_all(bind=engine)
-    session = TestingSessionLocal()
+    """Create a database session with transaction rollback for test isolation."""
+    connection = engine.connect()
+    transaction = connection.begin()
+    session = TestingSessionLocal(bind=connection)
+
     try:
         yield session
     finally:
         session.close()
-        Base.metadata.drop_all(bind=engine)
+        transaction.rollback()
+        connection.close()
 
 
 @pytest.fixture
 def client(db_session: Session) -> Generator[TestClient, None, None]:
+    """Create a test client with database session override."""
     from src.db.session import get_db
     from src.main import app
 
@@ -42,3 +53,89 @@ def client(db_session: Session) -> Generator[TestClient, None, None]:
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def sample_household(db_session: Session):
+    """Create a sample household for testing."""
+    from src.db.models.external_data.households import Household
+
+    household = Household(
+        household_id=uuid4(),
+        name="Test Household",
+    )
+    db_session.add(household)
+    db_session.flush()
+    return household
+
+
+@pytest.fixture
+def sample_persons(db_session: Session) -> list:
+    """Create sample persons for testing."""
+    from src.db.models.external_data.persons import Person
+
+    persons = [
+        Person(
+            person_id=uuid4(),
+            first_name="John",
+            last_name="Smith",
+            email="john.smith@example.com",
+        ),
+        Person(
+            person_id=uuid4(),
+            first_name="Jane",
+            last_name="Smith",
+            email="jane.smith@example.com",
+        ),
+    ]
+    for person in persons:
+        db_session.add(person)
+    db_session.flush()
+    return persons
+
+
+@pytest.fixture
+def sample_meetings(
+    db_session: Session,
+    sample_household,
+    sample_persons: list,
+) -> list:
+    """Create sample meetings with participants for testing."""
+    from src.db.models.external_data.meetings import Meeting
+    from src.db.models.external_data.meeting_participants import MeetingParticipant
+
+    meetings = [
+        Meeting(
+            meeting_id=uuid4(),
+            household_id=sample_household.household_id,
+            meeting_type="investment",
+            meeting_date=date(2025, 3, 15),
+        ),
+        Meeting(
+            meeting_id=uuid4(),
+            household_id=sample_household.household_id,
+            meeting_type="wealth_coaching",
+            meeting_date=date(2025, 3, 10),
+        ),
+        Meeting(
+            meeting_id=uuid4(),
+            household_id=sample_household.household_id,
+            meeting_type="investment",
+            meeting_date=date(2025, 3, 20),
+        ),
+    ]
+    for meeting in meetings:
+        db_session.add(meeting)
+
+    db_session.flush()
+
+    for meeting in meetings:
+        for person in sample_persons:
+            participant = MeetingParticipant(
+                meeting_id=meeting.meeting_id,
+                person_id=person.person_id,
+            )
+            db_session.add(participant)
+
+    db_session.flush()
+    return meetings
