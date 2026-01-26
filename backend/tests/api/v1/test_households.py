@@ -198,3 +198,16 @@ class TestHouseholdsClientIdFilter:
         response = client.get("/api/v1/households?client_id=not-a-uuid")
 
         assert response.status_code == 422
+
+    def test_filter_by_client_id_nonexistent_returns_empty(
+        self, client: TestClient, sample_household_with_members
+    ) -> None:
+        """Verify filtering by non-existent client_id returns empty array."""
+        response = client.get(
+            "/api/v1/households?client_id=00000000-0000-0000-0000-000000000000"
+        )
+        json_response = response.json()
+
+        assert response.status_code == 200
+        assert json_response["data"] == []
+        assert json_response["pagination"]["total"] == 0
