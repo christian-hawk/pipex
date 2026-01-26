@@ -186,3 +186,15 @@ class TestHouseholdsClientEmailFilter:
         )
 
         assert response.status_code == 200
+
+
+class TestHouseholdsClientIdFilter:
+    """Test suite for client_id filter (US3)."""
+
+    def test_invalid_uuid_client_id_returns_422(
+        self, client: TestClient
+    ) -> None:
+        """Verify invalid client_id UUID format returns 422."""
+        response = client.get("/api/v1/households?client_id=not-a-uuid")
+
+        assert response.status_code == 422
