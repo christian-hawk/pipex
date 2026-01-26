@@ -251,3 +251,20 @@ class TestHouseholdsValidation:
         response = client.get("/api/v1/households?limit=101")
 
         assert response.status_code == 422
+
+
+class TestHouseholdsCombinedFilters:
+    """Test suite for combined filters (AND logic)."""
+
+    def test_combined_filters_use_and_logic(
+        self, client: TestClient, sample_household_with_members, sample_persons
+    ) -> None:
+        """Verify combined filters (client_email + client_id) use AND logic."""
+        person = sample_persons[0]
+        response = client.get(
+            f"/api/v1/households?client_email={person.email}&client_id={person.person_id}"
+        )
+        json_response = response.json()
+
+        assert response.status_code == 200
+        assert json_response["pagination"]["total"] == 1
