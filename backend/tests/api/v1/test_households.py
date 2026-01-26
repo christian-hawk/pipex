@@ -287,3 +287,14 @@ class TestHouseholdsPagination:
         assert pagination["limit"] == 2
         assert pagination["total"] == 5
         assert pagination["totalPages"] == 3
+
+    def test_pagination_page_exceeds_available_returns_empty(
+        self, client: TestClient, sample_households_for_pagination
+    ) -> None:
+        """Verify requesting page beyond available returns empty array."""
+        response = client.get("/api/v1/households?page=10&limit=2")
+        json_response = response.json()
+
+        assert response.status_code == 200
+        assert json_response["data"] == []
+        assert json_response["pagination"]["total"] == 5
