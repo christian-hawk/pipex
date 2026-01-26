@@ -1,0 +1,16 @@
+{
+    "Comment": "Hello pipeline",
+    "StartAt": "State1",
+    "States": {
+        "State1": {
+            "Type": "Task",
+            "Resource": "${lambda_arns.state1}",
+            "Next": "State2"
+        },
+        "State2": {
+            "Type": "Task",
+            "Resource": "${lambda_arns.state2}",
+            "End": true
+        }
+    }
+}

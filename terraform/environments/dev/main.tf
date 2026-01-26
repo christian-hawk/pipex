@@ -76,8 +76,8 @@ module "security_groups" {
           cidr_blocks = [var.vpc_cidr]
         },
         {
-          from_port   = 80 # Frontend Traffic
-          to_port     = 80
+          from_port   = 443 # Frontend Traffic
+          to_port     = 443
           protocol    = "tcp"
           cidr_blocks = [var.vpc_cidr]
         }
@@ -345,6 +345,7 @@ module "ecs" {
       log_stream_name      = "api"
       health_check_path    = "/"
       enable_load_balancer = true
+      use_https_tg         = false
       desired_count        = 1
     },
     {
@@ -352,17 +353,18 @@ module "ecs" {
       image       = "${data.aws_caller_identity.current.account_id}.dkr.ecr.${var.region}.amazonaws.com/evexia/app:latest"
       cpu         = 256
       memory      = 512
-      port        = 80
+      port        = 443
       environment = []
       port_mapping = [
         {
-          containerPort = 80
-          hostPort      = 80
+          containerPort = 443
+          hostPort      = 443
         }
       ]
       log_stream_name      = "app"
       health_check_path    = "/"
       enable_load_balancer = true
+      use_https_tg         = true
       desired_count        = 1
     },
   ]
@@ -444,6 +446,8 @@ module "api_gateway_serverless" {
       environment_variables = {
         ROUTE_NAME = "get_hello"
         LOG_LEVEL  = "info"
+        STATE_MACHINE_ARN = module.step_functions_pipelines.state_machine_arns["hello"]
+
       }
     }
     post_hello = {
@@ -478,6 +482,62 @@ module "api_gateway_serverless" {
   logging_level      = "INFO"
   data_trace_enabled = true
   metrics_enabled    = true
+
+  additional_tags = var.additional_tags
+}
+
+module "step_functions_pipelines" {
+  source = "../../modules/step_functions_pipelines"
+
+  name        = var.name
+  environment = var.environment
+
+  pipelines = [
+    {
+      name            = "hello"
+      definition_path = "${path.root}/../../../lambdas/step_functions/hello.asl.json"
+      lambdas = [
+        {
+          name        = "state1"
+          source_path = "${path.root}/../../../lambdas/state1/lambda_function.py"
+          environment_variables = {
+            ROUTE_NAME = "state1"
+            LOG_LEVEL  = "info"
+          }
+        },
+        {
+          name        = "state2"
+          source_path = "${path.root}/../../../lambdas/state1/lambda_function.py"
+          environment_variables = {
+            ROUTE_NAME = "state2"
+            LOG_LEVEL  = "info"
+          }
+        }
+      ]
+    },
+    {
+      name            = "hello-inverted"
+      definition_path = "${path.root}/../../../lambdas/step_functions/hello-inverted.asl.json"
+      lambdas = [
+        {
+          name        = "state1"
+          source_path = "${path.root}/../../../lambdas/state1/lambda_function.py"
+          environment_variables = {
+            ROUTE_NAME = "state1"
+            LOG_LEVEL  = "info"
+          }
+        },
+        {
+          name        = "state2"
+          source_path = "${path.root}/../../../lambdas/state1/lambda_function.py"
+          environment_variables = {
+            ROUTE_NAME = "state2"
+            LOG_LEVEL  = "info"
+          }
+        }
+      ]
+    }
+  ]
 
   additional_tags = var.additional_tags
 }

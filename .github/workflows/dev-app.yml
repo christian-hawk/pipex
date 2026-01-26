@@ -49,6 +49,8 @@ jobs:
         with:
           context: .
           file: app/Dockerfile
+          build-args: |
+            APP_ENV=dev
           push: true
           tags: ${{ steps.ecr-login.outputs.registry }}/${{ env.ECR_REPO }}:${{ env.IMAGE_TAG }}
 

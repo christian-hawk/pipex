@@ -157,6 +157,11 @@ locals {
     }
   )
   openapi = merge(local.openapi_base, local.api_key_openapi)
+  state_machine_arns = {
+    for key, route in var.routes :
+    key => try(route.environment_variables["STATE_MACHINE_ARN"], null)
+    if try(route.environment_variables["STATE_MACHINE_ARN"], null) != null
+  }
 }
 
 data "archive_file" "lambda_zip" {
@@ -191,6 +196,27 @@ resource "aws_iam_role_policy_attachment" "lambda_extra" {
   for_each   = toset(var.lambda_policy_arns)
   role       = aws_iam_role.lambda_exec.name
   policy_arn = each.value
+}
+
+data "aws_iam_policy_document" "lambda_step_functions" {
+  count = length(local.state_machine_arns) > 0 ? 1 : 0
+
+  dynamic "statement" {
+    for_each = local.state_machine_arns
+    content {
+      effect    = "Allow"
+      actions   = ["states:StartExecution"]
+      resources = [statement.value]
+    }
+  }
+}
+
+resource "aws_iam_role_policy" "lambda_step_functions" {
+  count = length(local.state_machine_arns) > 0 ? 1 : 0
+
+  name   = "${var.environment}-${var.name}-api-lambda-step-functions"
+  role   = aws_iam_role.lambda_exec.id
+  policy = data.aws_iam_policy_document.lambda_step_functions[0].json
 }
 
 resource "aws_lambda_function" "route_handler" {
