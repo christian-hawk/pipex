@@ -146,3 +146,43 @@ class TestHouseholdsResponseFormat:
         assert "netWorth" in household
         assert "client_names" not in household
         assert "net_worth" not in household
+
+
+class TestHouseholdsClientEmailFilter:
+    """Test suite for client_email filter (US2)."""
+
+    def test_filter_by_client_email_returns_matching_household(
+        self, client: TestClient, sample_household_with_members
+    ) -> None:
+        """Verify filtering by client_email returns matching household."""
+        response = client.get(
+            "/api/v1/households?client_email=john.smith@example.com"
+        )
+        json_response = response.json()
+
+        assert response.status_code == 200
+        assert json_response["pagination"]["total"] == 1
+        assert json_response["data"][0]["name"] == "Smith Family"
+
+    def test_filter_by_client_email_nonexistent_returns_empty(
+        self, client: TestClient, sample_household_with_members
+    ) -> None:
+        """Verify filtering by non-existent client_email returns empty array."""
+        response = client.get(
+            "/api/v1/households?client_email=nonexistent@example.com"
+        )
+        json_response = response.json()
+
+        assert response.status_code == 200
+        assert json_response["data"] == []
+        assert json_response["pagination"]["total"] == 0
+
+    def test_filter_by_client_email_is_accepted(
+        self, client: TestClient
+    ) -> None:
+        """Verify client_email query parameter is accepted."""
+        response = client.get(
+            "/api/v1/households?client_email=test@example.com"
+        )
+
+        assert response.status_code == 200
