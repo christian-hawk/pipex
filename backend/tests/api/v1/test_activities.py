@@ -154,3 +154,131 @@ class TestActivitiesEndpoint:
         )
 
         assert response.status_code == 200
+
+
+class TestActivitiesWithData:
+    """Test suite for activities endpoint with sample data."""
+
+    def test_get_activities_returns_data_with_all_fields(
+        self, client: TestClient, sample_meetings: list
+    ) -> None:
+        """Verify activities contain all required fields per OpenAPI spec."""
+        response = client.get("/api/v1/activities")
+        json_response = response.json()
+
+        assert len(json_response["data"]) == 3
+        activity = json_response["data"][0]
+        assert "id" in activity
+        assert "householdId" in activity
+        assert "meetingType" in activity
+        assert "meetingDate" in activity
+        assert "clientNames" in activity
+
+    def test_get_activities_sorted_by_date_descending(
+        self, client: TestClient, sample_meetings: list
+    ) -> None:
+        """Verify activities are sorted by meetingDate descending (newest first)."""
+        response = client.get("/api/v1/activities")
+        json_response = response.json()
+
+        dates = [a["meetingDate"] for a in json_response["data"]]
+        assert dates == sorted(dates, reverse=True)
+
+    def test_get_activities_client_names_aggregated(
+        self, client: TestClient, sample_meetings: list
+    ) -> None:
+        """Verify clientNames contains full names of all participants."""
+        response = client.get("/api/v1/activities")
+        json_response = response.json()
+
+        activity = json_response["data"][0]
+        assert len(activity["clientNames"]) == 2
+        assert "John Smith" in activity["clientNames"]
+        assert "Jane Smith" in activity["clientNames"]
+
+    def test_get_activities_pagination_total_accurate(
+        self, client: TestClient, sample_meetings: list
+    ) -> None:
+        """Verify pagination total reflects actual record count."""
+        response = client.get("/api/v1/activities")
+        json_response = response.json()
+
+        assert json_response["pagination"]["total"] == 3
+        assert json_response["pagination"]["totalPages"] == 1
+
+    def test_get_activities_filter_by_client_email(
+        self, client: TestClient, sample_meetings: list
+    ) -> None:
+        """Verify filtering by client_email returns matching activities."""
+        response = client.get(
+            "/api/v1/activities?client_email=john.smith@example.com"
+        )
+        json_response = response.json()
+
+        assert response.status_code == 200
+        assert json_response["pagination"]["total"] == 3
+
+    def test_get_activities_filter_by_household_id(
+        self, client: TestClient, sample_meetings: list, sample_household
+    ) -> None:
+        """Verify filtering by household_id returns matching activities."""
+        response = client.get(
+            f"/api/v1/activities?household_id={sample_household.household_id}"
+        )
+        json_response = response.json()
+
+        assert response.status_code == 200
+        assert json_response["pagination"]["total"] == 3
+
+    def test_get_activities_filter_by_nonexistent_household(
+        self, client: TestClient, sample_meetings: list
+    ) -> None:
+        """Verify filtering by non-existent household returns empty."""
+        response = client.get(
+            "/api/v1/activities?household_id=00000000-0000-0000-0000-000000000000"
+        )
+        json_response = response.json()
+
+        assert response.status_code == 200
+        assert json_response["data"] == []
+        assert json_response["pagination"]["total"] == 0
+
+    def test_get_activities_combined_filters(
+        self, client: TestClient, sample_meetings: list, sample_household
+    ) -> None:
+        """Verify combined filters use AND logic."""
+        response = client.get(
+            f"/api/v1/activities"
+            f"?household_id={sample_household.household_id}"
+            f"&client_email=john.smith@example.com"
+        )
+        json_response = response.json()
+
+        assert response.status_code == 200
+        assert json_response["pagination"]["total"] == 3
+
+
+class TestActivitiesValidation:
+    """Test suite for input validation."""
+
+    def test_invalid_uuid_household_id_returns_422(
+        self, client: TestClient
+    ) -> None:
+        """Verify invalid UUID format returns 422."""
+        response = client.get("/api/v1/activities?household_id=not-a-uuid")
+
+        assert response.status_code == 422
+
+    def test_invalid_uuid_client_id_returns_422(
+        self, client: TestClient
+    ) -> None:
+        """Verify invalid client_id UUID format returns 422."""
+        response = client.get("/api/v1/activities?client_id=not-a-uuid")
+
+        assert response.status_code == 422
+
+    def test_limit_exceeds_max_returns_422(self, client: TestClient) -> None:
+        """Verify limit > 100 returns 422."""
+        response = client.get("/api/v1/activities?limit=101")
+
+        assert response.status_code == 422
