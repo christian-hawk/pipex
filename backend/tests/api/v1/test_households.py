@@ -268,3 +268,22 @@ class TestHouseholdsCombinedFilters:
 
         assert response.status_code == 200
         assert json_response["pagination"]["total"] == 1
+
+
+class TestHouseholdsPagination:
+    """Test suite for pagination behavior."""
+
+    def test_pagination_returns_correct_slice(
+        self, client: TestClient, sample_households_for_pagination
+    ) -> None:
+        """Verify page=2&limit=2 returns correct slice (items 3-4)."""
+        response = client.get("/api/v1/households?page=2&limit=2")
+        json_response = response.json()
+
+        assert response.status_code == 200
+        assert len(json_response["data"]) == 2
+        pagination = json_response["pagination"]
+        assert pagination["page"] == 2
+        assert pagination["limit"] == 2
+        assert pagination["total"] == 5
+        assert pagination["totalPages"] == 3
