@@ -233,3 +233,9 @@ class TestHouseholdsValidation:
         response = client.get("/api/v1/households?page=0")
 
         assert response.status_code == 422
+
+    def test_invalid_page_negative_returns_422(self, client: TestClient) -> None:
+        """Verify page=-1 returns 422 validation error."""
+        response = client.get("/api/v1/households?page=-1")
+
+        assert response.status_code == 422
