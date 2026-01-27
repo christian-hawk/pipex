@@ -5,6 +5,6 @@ export const environment: iEnv = {
 	dev: false,
 	production: false,
 	debug: false,
-	api: "https://staging-evexia-backend.onteammateai.com/",
+	api: "https://staging-evexia-backend.onteammateai.com",
 	title: "Evexia",
 };
