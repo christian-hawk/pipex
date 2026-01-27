@@ -1,6 +1,9 @@
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-from config import settings
+try:
+    from .config import settings
+except ImportError:
+    from config import settings
 
 
 def _parse_cors_origins(value: str) -> list[str]:
