@@ -1,11 +1,12 @@
-name: dev evexia api build-push to ecr
+name: dev evexia backend build-push to ecr
 
 on:
   push:
     branches:
       - dev
+      - feat/1212385387429416-udm-impl
     paths:
-      - 'api/**'
+      - 'backend/**'
   workflow_dispatch:
 
 permissions:
@@ -14,9 +15,9 @@ permissions:
 
 env:
   AWS_REGION: us-east-1
-  ECR_REPO: evexia/api
+  ECR_REPO: evexia/backend
   CLUSTER_NAME: dev-evexia-ecs-cluster
-  SERVICE_NAME: api
+  SERVICE_NAME: backend
   TIMEOUT_SECONDS: 900   # Timeout for ECS deployment wait (in seconds)
   SLEEP_INTERVAL: 15     # Polling interval in seconds
   APP_ENV: dev
@@ -48,7 +49,7 @@ jobs:
         uses: docker/build-push-action@v4
         with:
           context: .
-          file: api/Dockerfile
+          file: backend/Dockerfile
           push: true
           tags: ${{ steps.ecr-login.outputs.registry }}/${{ env.ECR_REPO }}:${{ env.IMAGE_TAG }}
 

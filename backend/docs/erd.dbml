@@ -1,0 +1,213 @@
+// ==============================================================================
+// SCHEMA: data (External Sources - Orion, Redtail, Schwab, Outlook)
+// ==============================================================================
+
+Table external_data.households {
+  household_id uuid [pk]
+  name varchar [not null, note: 'Row 31 - Redtail']
+  net_worth decimal(15,2) [note: 'Row 17 - Redtail']
+  primary_residence_value decimal(15,2) [note: 'Row 16 - Redtail']
+  risk_tolerance varchar [note: 'Row 19 - Redtail']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table external_data.persons {
+  person_id uuid [pk]
+  first_name varchar [not null, note: 'Row 3 - Redtail']
+  last_name varchar [not null, note: 'Row 2 - Redtail']
+  dob date [note: 'Row 4 - Redtail']
+  email varchar [note: 'Email - Source: Redtail']
+  vulnerability_flag boolean [not null, default: false, note: 'Row 29 - Monday.com']
+  tax_sensitive_udf boolean [not null, default: false, note: 'Row 78 - Redtail']
+  is_accounting_client boolean [not null, default: false, note: 'Row 73 - Redtail']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table external_data.household_members {
+  household_id uuid [not null, ref: > external_data.households.household_id]
+  person_id uuid [not null, ref: > external_data.persons.person_id]
+  client_index int [note: 'Row 34/35 - Primary or Spouse']
+  primary key (household_id, person_id)
+  indexes {
+    (household_id, client_index) [unique]
+  }
+}
+
+Table external_data.accounts {
+  account_id uuid [pk]
+  household_id uuid [not null, ref: > external_data.households.household_id]
+  owner_id uuid [not null, ref: > external_data.persons.person_id]
+  name varchar [not null, note: 'Row 20 - Orion']
+  balance decimal(15,2) [not null, note: 'Row 21 - Orion']
+  cumulative_distributions decimal(15,2) [default: 0, note: 'Row 25 - Orion']
+  beneficiaries_text text [note: 'Row 30 - Schwab']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  indexes {
+    household_id
+    owner_id
+  }
+}
+
+Table external_data.account_beneficiaries {
+  account_id uuid [not null, ref: > external_data.accounts.account_id]
+  person_id uuid [not null, ref: > external_data.persons.person_id]
+  share_pct decimal(5,2)
+  primary key (account_id, person_id)
+}
+
+Table external_data.meetings {
+  meeting_id uuid [pk]
+  household_id uuid [not null, ref: > external_data.households.household_id]
+  meeting_type varchar [not null]
+  external_event_id varchar [note: 'External calendar event reference']
+  organizer_email varchar [note: 'From Outlook API']
+  meeting_date date [not null, note: 'Row 32 - Outlook']
+  team_notes text [note: 'Row 100 - Redtail']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  indexes {
+    household_id
+    meeting_date
+  }
+}
+
+Table external_data.meeting_participants {
+  meeting_id uuid [not null, ref: > external_data.meetings.meeting_id]
+  person_id uuid [not null, ref: > external_data.persons.person_id]
+  primary key (meeting_id, person_id)
+  indexes {
+    person_id
+  }
+}
+
+// ==============================================================================
+// SCHEMA: auth (Identity & Access)
+// ==============================================================================
+
+Table auth.users {
+  user_id uuid [pk]
+  person_id uuid [ref: > external_data.persons.person_id, note: 'nullable - link to person if applicable']
+  email varchar [not null, unique]
+  display_name varchar
+  role varchar [note: 'advisor|ops|admin|viewer']
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  indexes {
+    email [unique]
+  }
+}
+
+Table auth.refresh_tokens {
+  token_id uuid [pk]
+  user_id uuid [not null, ref: > auth.users.user_id]
+  token_hash varchar [not null, note: 'SHA256 token']
+  expires_at timestamptz [not null]
+  created_at timestamptz [not null, default: `now()`]
+  indexes {
+    user_id
+    token_hash [unique]
+  }
+}
+
+Table auth.user_roles {
+  user_id uuid [not null, ref: > auth.users.user_id]
+  role varchar [not null]
+  primary key (user_id, role)
+  Note: 'M:M - P2'
+}
+
+// ==============================================================================
+// SCHEMA: app (Operational/User Inputs)
+// ==============================================================================
+
+Table app.client_assumptions {
+  person_id uuid [pk, ref: > external_data.persons.person_id, not null]
+  dor date [note: 'Row 6 - User Input']
+  mortality_assumption varchar [note: 'Row 12 - User Input']
+  estate_done_through_evexia boolean [not null, default: false, note: 'Row 46']
+  docs_on_file boolean [not null, default: false, note: 'Row 48']
+  poa_active boolean [not null, default: false, note: 'Row 57']
+  diminished_capacity boolean [not null, default: false, note: 'Row 67']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table app.household_planning {
+  household_id uuid [pk, ref: > external_data.households.household_id, not null]
+  values_as_of date [note: 'Input validity date']
+  income_years int [note: 'Row 9 - User Input']
+  withdrawal_rate decimal(5,2) [note: 'Row 11 - User Input']
+  financial_goals text [note: 'Row 18 - User Input']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table app.account_allocations {
+  allocation_id uuid [pk]
+  account_id uuid [not null, ref: > external_data.accounts.account_id]
+  effective_date date [not null]
+  income_pct decimal(5,2) [not null, note: 'Row 22']
+  growth_pct decimal(5,2) [not null, note: 'Row 23']
+  reserve_pct decimal(5,2) [not null, note: 'Row 24']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  indexes {
+    (account_id, effective_date) [unique]
+  }
+}
+
+Table app.topics {
+  topic_id uuid [pk]
+  meeting_id uuid [not null, ref: > external_data.meetings.meeting_id]
+  order_index int [not null, note: 'Sort position']
+  topic_title varchar [not null, note: 'Rows 94-99 - User Input']
+  topic_body text [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  indexes {
+    meeting_id
+    (meeting_id, order_index) [unique]
+  }
+}
+
+Table app.meeting_prep {
+  meeting_id uuid [pk, ref: > external_data.meetings.meeting_id, not null]
+  coach_id uuid [ref: > auth.users.user_id, note: 'Assigned wealth coach']
+  strategist_id uuid [ref: > auth.users.user_id, note: 'Assigned by ops']
+  meeting_type varchar [note: 'investment|wealth_coaching']
+  prepared_by_user_id uuid [ref: > auth.users.user_id]
+  reviewed_by_user_id uuid [ref: > auth.users.user_id]
+  prepared_at timestamptz
+  reviewed_at timestamptz
+  valuation_date_override date [note: 'Row 8']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+// ==============================================================================
+// SCHEMA: compass (Immutable Artifacts)
+// ==============================================================================
+
+Table compass.snapshots {
+  report_id uuid [pk]
+  meeting_id uuid [not null, ref: > external_data.meetings.meeting_id]
+  trigger_type varchar [not null, note: 'calendar|manual']
+  status varchar [not null, note: 'draft|finalized']
+  created_by uuid [ref: > auth.users.user_id]
+  last_edited_by uuid [ref: > auth.users.user_id]
+  finalized_by uuid [ref: > auth.users.user_id]
+  finalized_at timestamptz
+  pdf_url varchar
+  payload jsonb [not null, note: 'Flat snapshot with all 77 fields']
+  generated_at timestamptz [not null, default: `now()`]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  indexes {
+    meeting_id
+    (meeting_id, status)
+  }
+}

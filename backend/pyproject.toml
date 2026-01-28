@@ -1,0 +1,45 @@
+[project]
+name = "evexia-compass"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Christian Eland",email = "eland.christian@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "sqlalchemy (>=2.0.45,<3.0.0)",
+    "alembic (>=1.18.1,<2.0.0)",
+    "psycopg2-binary (>=2.9.11,<3.0.0)",
+    "pydantic (>=2.12.5,<3.0.0)",
+    "python-dotenv (>=1.2.1,<2.0.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pylint.main]
+init-hook = "import sys; sys.path.insert(0, '.')"
+
+[tool.pylint.messages_control]
+disable = ["C0114", "C0115", "C0116"]  # missing docstrings
+
+[tool.pylint.MASTER]
+ignore-paths = ["migrations/"]
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.13"
+extraPaths = ["."]
+
+[tool.ruff.lint.per-file-ignores]
+"migrations/env.py" = ["F401", "E501"]
+"src/db/models/*/__init__.py" = ["F401"]
+
+[dependency-groups]
+dev = [
+    "pylint (>=4.0.4,<5.0.0)"
+]
