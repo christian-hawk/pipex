@@ -10,6 +10,9 @@ import { environment } from '@environments/environment';
 import { LoaderComponent } from '@app/shared/components/loader/loader.component';
 import { Observable } from 'rxjs';
 import { BaseAppComponent } from '@app/shared/components/base-app.component';
+import { AuthService } from '@app/services/auth/auth.service';
+import { AuthApi } from '@app/services/auth/auth.api';
+import { Router } from '@angular/router';
 
 @Component({
 	selector: 'login-form',
@@ -21,14 +24,19 @@ import { BaseAppComponent } from '@app/shared/components/base-app.component';
 		SharedModule,
 		LoaderComponent
 	],
+	providers: [
+		AuthService, AuthApi,
+	],
 })
 export class LoginComponent extends BaseAppComponent implements OnInit {
 	public form?: FormGroup;
 	public title: string = "...";
 
 	constructor(
+		private router: Router,
 		public fs: FormService,
 		private errorService: ErrorHandler,
+		private auth: AuthService,
 		private Toaster: Toaster,
 	) {
 		super();
@@ -45,6 +53,27 @@ export class LoginComponent extends BaseAppComponent implements OnInit {
 		this.form = this.fs.Build(
 			["email", "password"], ["email", "password"]
 		);
+	}
+
+	public login() {
+		const data = this.form?.value;
+		console.log("login ", data);
+		this.auth.login(data.email, data.password);
+	}
+
+	public simulateAdmin() {
+		this.setLoading(true);
+		this.auth.simulateAdmin()
+			.then((success: boolean) => {
+				if(!success) this.Toaster.error("login failed");
+				else {
+					this.router.navigate(["app"]);
+				}
+				this.setLoading(false);
+			});
+	}
+	public simulateUser() {
+
 	}
 
 

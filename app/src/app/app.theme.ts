@@ -241,4 +241,4 @@ export const EvexiaTheme = definePreset(Material, {
 	},
 });
 
-console.log("theme", EvexiaTheme.components?.button );
+// console.log("theme", EvexiaTheme.components?.button );
