@@ -1,5 +1,6 @@
 from sqlalchemy import Column, String, DateTime, Numeric
 from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import relationship
 from sqlalchemy.sql import text
 
 from src.db.base import Base
@@ -16,3 +17,9 @@ class Household(Base):
     risk_tolerance = Column(String, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=text("now()"))
     updated_at = Column(DateTime(timezone=True), server_default=text("now()"))
+
+    members = relationship(
+        "HouseholdMember",
+        back_populates="household",
+        lazy="selectin",
+    )
