@@ -58,12 +58,13 @@ export class TextComponent implements ControlValueAccessor, Validator, OnInit {
 	@Input() rows: number = 5;
 	@Input() autoResize: boolean = true;
 	@Input() disabled: boolean = false;
+	@Input() placeholder: string = "";
 
 	@Input() value?: any;
 	@Output() valueChange: EventEmitter<string> = new EventEmitter<string>();
 
 	public error: boolean = false;
-	public floatPos: "in" | "over" | "on" = "in";
+	public floatPos: "in" | "over" | "on" = "on";
 
 	constructor(private injector: Injector) { }
 	ngOnInit(): void {

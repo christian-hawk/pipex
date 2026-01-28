@@ -1,10 +1,18 @@
 <app-window
 	title="Compass 2.0 Document Editor"
 >
+
 	<span class="subtitle">Complete all sections. Fields with badges show data source.</span>
-	<app-client-info [client]="client" />
-	<app-income-department />
-	<app-estate-info />
-	<app-vulnerable-status />
-	<app-tax-info />
+	<app-client-info [client]="client" [collapsed]="false" />
+	<app-income-department [collapsed]="false" />
+	<app-estate-info [collapsed]="false" />
+	<app-vulnerable-status [collapsed]="false" />
+	<app-tax-info [collapsed]="true" />
+	<app-last-meeting-recap [collapsed]="true" />
+	<app-wealth-journey [collapsed]="true" />
+	<app-operations-housekeeping [collapsed]="true" />
+	<app-meeting-topics [collapsed]="true" />
+	<app-qa-notes	[collapsed]="true" />
+	<app-meeting-completion [collapsed]="true" />
+
 </app-window>

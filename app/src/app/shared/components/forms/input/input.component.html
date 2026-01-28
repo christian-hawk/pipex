@@ -14,9 +14,12 @@
 			[disabled]="(type == 'disabled')"
 			[autocomplete]="autocomplete"
 		>
-			<label for="{{id}}">{{label}} @if (required) { <span class="required">*</span> } </label>
+			@if(label) {
+				<label for="{{id}}">{{label}} @if (required) { <span class="required">*</span> } </label>
+			}
 			@if(loading) {
 				<app-loading extraClass="small" />
 			}
+			<ng-content></ng-content>
 	</p-floatlabel>
 </div>

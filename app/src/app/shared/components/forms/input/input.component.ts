@@ -51,7 +51,7 @@ import { LoaderComponent } from "../../loader/loader.component";
 	],
 })
 export class InputComponent implements ControlValueAccessor, Validator, OnInit {
-	@Input() type: "text" | "password" | "disabled" | "number" | "email" | "color" | "hidden" | "date" = "text";
+	@Input() type: "text" | "password" | "disabled" | "number" | "email" | "color" | "hidden" | "date" | "datetime-local" = "text";
 	@Input() label: string = "";
 	@Input() translate: string = "";
 	@Input() placeholder: string = "";

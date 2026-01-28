@@ -334,7 +334,7 @@ module "ecs" {
         { name = "JWT_ALGORITHM", value = "HS256" },
         { name = "JWT_ACCESS_TOKEN_EXPIRES_MINUTES", value = "15" },
         { name = "JWT_REFRESH_TOKEN_EXPIRES_DAYS", value = "7" },
-        { name = "CORS_ORIGINS", value = "https://${var.environment}-${var.name}-backend.onteammateai.com,https://${var.environment}-${var.name}-app.onteammateai.com" },
+        { name = "CORS_ORIGINS", value = "https://${var.environment}-${var.name}-backend.onteammateai.com,https://${var.environment}-${var.name}-app.onteammateai.com,http://localhost:4200" },  #remove localhost in stagin and production
       ]
       port_mapping = [
         {

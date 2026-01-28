@@ -1,25 +1,30 @@
-<app-window
-	title="Client & Meeting Information"
-	[icon]="['far', 'user']"
-	iconColor="blue"
->
-    <div class="form-row">
-        <app-input
-            label="Client Name"
-            [(ngModel)]="client.name"
-            [required]="true">
-        </app-input>
+<app-window title="Client & Meeting Information" [icon]="['far', 'user']" iconColor="blue" [collapsable]="true" [hideContent]="collapsed">
+	<div class="panel-content">
 
-        <app-input
-            label="Last Meeting"
-            type="date"
-            [(ngModel)]="client.last_meeting">
-        </app-input>
-
-        <app-input
-            label="Date of Birth"
-            type="date"
-            [(ngModel)]="client.date_of_birth">
-        </app-input>
-    </div>
+		<div class="form-row">
+			<app-input label="Client Name" [(ngModel)]="client.name" [required]="true"/>
+			<app-input label="Last Meeting" type="date" [(ngModel)]="client.last_meeting"/>
+			<app-input label="Date of Birth" type="date" [(ngModel)]="client.date_of_birth"/>
+		</div>
+		<div class="form-row">
+			<div class="advisors">
+				<h3>Meeting Attendees</h3>
+				<app-advisors-chips />
+			</div>
+		</div>
+		<div class="form-row">
+			<div class="preparation">
+				<h3>Prepared By</h3>
+				<app-advisors-chips
+					type="preparation"
+				/>
+			</div>
+			<div class="reviewers">
+				<app-select
+					label="Reviewed By"
+					[options]="advisors"
+				/>
+			</div>
+		</div>
+	</div>
 </app-window>

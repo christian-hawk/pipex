@@ -1,6 +1,56 @@
 <app-window
 	title="Vulnerable Client Status"
 	[icon]="['fas', 'exclamation-triangle']"
-	iconColor="green"
+	iconColor="yellow"
+	[collapsable]="true"
+	[hideContent]="collapsed"
 >
+	<div class="panel-content">
+		<div class="highlight-panel">
+			<span>Client Age:</span>
+			<span class="age-warning">67 years (62+ threshold met)</span>
+		</div>
+		<div class="form-row">
+			<h3>Trusted Contact (Client 1) <app-badge type="schwab" /></h3>
+		</div>
+		<div class="form-row form-contact">
+			<app-input label="Name" type="text"/>
+			<app-input label="Relationship" type="text"/>
+			<app-input label="Phone" type="text"/>
+		</div>
+		<div class="form-row">
+			<div class="half-width">
+				<app-switcher id="poa">Financial POA in Place?</app-switcher>
+			</div>
+			<div class="half-width">
+				<app-select
+					id="poa-status"
+					[options]="poaStatusOptions"
+				>POA Status <app-badge type="schwab" /></app-select>
+			</div>
+			<div class="half-width">
+				<app-switcher id="poa-file">POA on File at Evexia?</app-switcher>
+			</div>
+			<div class="half-width">
+				<app-switcher id="poa-file-schwab">POA on File at Schwab? <app-badge type="schwab" /></app-switcher>
+			</div>
+			<div class="half-width">
+				<app-switcher id="poa-file-schwab">Comfort Spectrum on File?</app-switcher>
+			</div>
+			<div class="half-width">
+				<app-switcher id="poa-file-schwab">In Alignment?</app-switcher>
+			</div>
+			<div class="half-width">
+				<app-switcher id="poa-file-schwab" [disabled]="true">Signs of Diminished Capacity?</app-switcher>
+			</div>
+			<div class="half-width">
+				<app-switcher id="poa-file-schwab" [disabled]="true">Signs of Financial Exploitation?</app-switcher>
+			</div>
+		</div>
+		<div class="form-row">
+			<app-text
+				label="Vulnerable Client Notes"
+			/>
+		</div>
+	</div>
 </app-window>

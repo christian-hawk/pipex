@@ -68,7 +68,7 @@ export class SelectComponent implements ControlValueAccessor, Validator, OnInit 
 	@Input() value?: any;
 	@Output() valueChange: EventEmitter<string> = new EventEmitter<string>();
 
-	public floatPos: "in" | "over" | "on" = "in";
+	public floatPos: "in" | "over" | "on" = "on";
 
 	constructor(private injector: Injector) { }
 	ngOnInit(): void {
