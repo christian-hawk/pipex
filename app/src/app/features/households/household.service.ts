@@ -1,0 +1,74 @@
+import { Injectable } from '@angular/core';
+import { HouseholdApi } from './household.api';
+import { iHousehold, iHouseholdMember } from './household.interface';
+import { map } from 'rxjs';
+
+export interface MembersData {
+	total_aum: number;
+	total_members: number;
+	advisor: string;
+	members: iHouseholdMember[];
+}
+
+@Injectable({
+	providedIn: 'root',
+})
+export class HouseholdService {
+
+	constructor(
+		private api: HouseholdApi,
+	) { }
+
+	private dataToHousehold(data: any): iHousehold {
+		return {
+			household_id: data["household_id"],
+			household_name: data["household_name"],
+			members: data["members"],
+			servicing_advisor: data["servicing_advisor"],
+			total_aum: data["total_aum"],
+		};
+	}
+
+	public getHouseholds() {
+		return this.api.getHouseholds()
+			.pipe(
+				map((rs: any[]) => rs.map((h: any) => this.dataToHousehold(h)))
+			);
+	}
+
+	public getMembersData(h: iHousehold): MembersData {
+		const advisor = h.servicing_advisor;
+		return {
+			members: h.members,
+			advisor: advisor,
+			total_aum: h.total_aum ?? 0,
+			total_members: h.members.length
+		};
+	}
+
+	public getRandomHousehold(): iHousehold {
+		const mockHouseholds: iHousehold[] = [
+			{
+				household_id: 'hh1',
+				household_name: 'The Smiths',
+				members: [
+					{ client_id: '1', redtail_id: 'rt1', orion_key: 'ok1', full_name: 'John Smith', email: 'john.smith@example.com', role: 'Head' },
+					{ client_id: '2', redtail_id: 'rt2', orion_key: 'ok2', full_name: 'Jane Smith', email: 'jane.smith@example.com', role: 'Spouse' }
+				],
+				servicing_advisor: 'Alice',
+				total_aum: 2000000
+			},
+			{
+				household_id: 'hh2',
+				household_name: 'The Browns',
+				members: [
+					{ client_id: '3', redtail_id: 'rt3', orion_key: 'ok3', full_name: 'David Brown', email: 'david.brown@example.com', role: 'Head' }
+				],
+				servicing_advisor: 'Bob',
+				total_aum: 750000
+			}
+		];
+		const randomIndex = Math.floor(Math.random() * mockHouseholds.length);
+		return mockHouseholds[randomIndex];
+	}
+}

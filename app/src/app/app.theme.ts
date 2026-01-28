@@ -42,6 +42,9 @@ const buttonColors: ButtonTokenSections.Root = {
 	secondary: {
 		...colors.secondary,
 	},
+	success: {
+		color: '#FFF',
+	}
 };
 
 
@@ -74,7 +77,7 @@ export const EvexiaTheme = definePreset(Material, {
 						secondary: {
 							hoverBackground: 'var(--surface-border)',
 							color: 'var(--text-color)',
-						}
+						},
 					},
 				},
 			},

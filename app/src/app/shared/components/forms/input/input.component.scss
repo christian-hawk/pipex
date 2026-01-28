@@ -1,3 +1,16 @@
+.form-group {
+	&.pre {
+		.pre-icon {
+			position: absolute;
+			z-index: 2;
+			margin: 10px;
+		}
+		input {
+			padding-left: 35px !important;
+		}
+	}
+}
+
 .no-margin {
 	margin: 0;
 }

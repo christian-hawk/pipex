@@ -1,0 +1,10 @@
+<h3>Client Search</h3>
+<span class="disclaimer">
+	Search for clients by email to view household information and start Compass documents
+</span>
+<app-search-box />
+@if(household) {
+	<app-household-card
+		[household]="household"
+	/>
+}
