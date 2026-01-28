@@ -18,7 +18,7 @@
 				<app-new-compass-step-1 (clientSelected)="onClientSelect($event)" />
 			}
 			@case(2) {
-				<app-new-compass-step-2 />
+				<app-new-compass-step-2 (ready)="step2Ready()" />
 			}
 			@case(3) {
 				<app-new-compass-step-3 [client]="client" />

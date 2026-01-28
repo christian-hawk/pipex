@@ -49,6 +49,10 @@ export class NewCompassHome extends BaseAppComponent implements OnInit {
 		this.showNext = true;
 		this.refresh();
 	}
+	public step2Ready() {
+		this.showNext = true;
+		this.refresh();
+	}
 
 	public nextStep() {
 		this.step++;

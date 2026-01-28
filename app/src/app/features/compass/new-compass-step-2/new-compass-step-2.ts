@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { iClient } from '@app/features/clients/client.interface';
 import { ClientsApi } from '@app/features/clients/clients.api';
 import { ClientsService } from '@app/features/clients/clients.service';
@@ -20,6 +20,7 @@ import { SyncCard, SyncCardData } from './sync-card.component';
 })
 export class NewCompassStep2 extends BaseAppComponent implements OnInit {
 	@Input() client?: iClient;
+	@Output() ready: EventEmitter<boolean> = new EventEmitter<boolean>();
 	public syncCards: SyncCardData[] = [
 		{
 			type: "redtail",
@@ -47,6 +48,7 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit {
 
 	ngOnInit(): void {
 		this.client = this.service.getRandomClient();
+		this.ready.emit(true);
 		this.refresh();
 	}
 
