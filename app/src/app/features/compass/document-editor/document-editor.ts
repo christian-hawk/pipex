@@ -44,4 +44,8 @@ export class DocumentEditor extends BaseAppComponent {
 
 
 
+	public save() {
+		
+	}
+
 }

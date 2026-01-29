@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HouseholdApi } from './household.api';
 import { iHousehold, iHouseholdMember } from './household.interface';
-import { map } from 'rxjs';
+import { map, Observable, tap } from 'rxjs';
 
 export interface MembersData {
 	total_aum: number;
@@ -19,11 +19,21 @@ export class HouseholdService {
 		private api: HouseholdApi,
 	) { }
 
+	private dataToHouseholdMember(data: any): iHouseholdMember {
+		return {
+			client_id: data["client_id"],
+			redtail_id: data["redtail_id"],
+			orion_key: data["orion_key"],
+			full_name: data["full_name"],
+			email: data["email"],
+			role: data["role"],
+		};
+	}
 	private dataToHousehold(data: any): iHousehold {
 		return {
 			household_id: data["household_id"],
 			household_name: data["household_name"],
-			members: data["members"],
+			members: data["members"].map((m: any) => this.dataToHouseholdMember(m)),
 			servicing_advisor: data["servicing_advisor"],
 			total_aum: data["total_aum"],
 		};
@@ -33,6 +43,14 @@ export class HouseholdService {
 		return this.api.getHouseholds()
 			.pipe(
 				map((rs: any[]) => rs.map((h: any) => this.dataToHousehold(h)))
+			);
+	}
+
+	public searchByEmail(email: string): Observable<iHousehold> {
+		return this.api.searchByEmail(email)
+			.pipe( map((rs: any) => rs["households"]) )
+			.pipe(
+				map((rs: any[]) => this.dataToHousehold(rs[0]))
 			);
 	}
 

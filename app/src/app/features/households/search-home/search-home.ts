@@ -30,8 +30,19 @@ export class SearchHome extends BaseAppComponent implements OnInit {
 	}
 
 	ngOnInit(): void {
-		this.household = this.householdService.getRandomHousehold();
-		this.refresh();
+	}
+
+	public search(query: string) {
+		this.setLoading(true);
+		this.householdService.searchByEmail(query)
+			.subscribe({
+				next: (h: iHousehold) => {
+					this.household = h;
+					window.setTimeout(() => this.setLoading(false), 500);
+				},
+				error: (err: any) => console.error(err),
+				complete: () => this.setLoading(false),
+			});
 	}
 
 }
