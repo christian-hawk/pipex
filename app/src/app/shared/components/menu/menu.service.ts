@@ -22,7 +22,7 @@ export class MenuService {
 			{
 				label: "Clients",
 				icon: "users",
-				command: () => route.navigate(["app", "clients"]),
+				command: () => route.navigate(["app", "households"]),
 			},
 			{
 				label: "Meetings",

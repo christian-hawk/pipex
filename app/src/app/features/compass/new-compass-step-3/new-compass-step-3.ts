@@ -17,7 +17,6 @@ import { BaseAppComponent } from '@app/shared/components/base-app.component';
 	styleUrl: './new-compass-step-3.scss',
 })
 export class NewCompassStep3 extends BaseAppComponent implements OnInit {
-
 	@Input() client?: iClient;
 
 	constructor (

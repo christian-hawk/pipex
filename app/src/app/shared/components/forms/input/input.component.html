@@ -1,4 +1,5 @@
-<div class="form-group p-float-label">
+<div class="form-group p-float-label" [ngClass]="{ 'pre': preIcon }">
+	@if(preIcon) { <fa-icon [icon]="preIcon" class="pre-icon" /> }
 	<p-floatlabel [variant]="floatPos">
 		<input type="{{type}}"
 			pInputText
