@@ -1,19 +1,31 @@
 <app-window
 	title="Compass 2.0 Document Editor"
 >
-
+	<div header-action class="header-action">
+		@if(loading) {
+			<app-loading />
+		} @else {
+			<div class="r-msg">
+			@if(lastSave) {
+				<span class="last-save">Last save: {{ lastSave | date: 'short' }}</span>
+			} @else {
+				<fa-icon icon="cloud" /> Auto save is on
+			}
+			</div>
+		}
+	</div>
 	<span class="subtitle">Complete all sections. Fields with badges show data source.</span>
-	<app-client-info [client]="client" [collapsed]="false" />
-	<app-income-department [collapsed]="false" />
-	<app-estate-info [collapsed]="false" />
-	<app-vulnerable-status [collapsed]="false" />
-	<app-tax-info [collapsed]="true" />
-	<app-last-meeting-recap [collapsed]="true" />
-	<app-wealth-journey [collapsed]="true" />
-	<app-operations-housekeeping [collapsed]="true" />
-	<app-meeting-topics [collapsed]="true" />
-	<app-qa-notes	[collapsed]="true" />
-	<app-next-meeting [collapsed]="true" />
-	<app-meeting-completion [collapsed]="true" />
+	<app-client-info [client]="client" [collapsed]="false" (onChange)="save($event)" />
+	<app-income-department [collapsed]="false" (onChange)="save($event)" />
+	<app-estate-info [collapsed]="false" (onChange)="save($event)" />
+	<app-vulnerable-status [collapsed]="false" (onChange)="save($event)" />
+	<app-tax-info [collapsed]="true" (onChange)="save($event)" />
+	<app-last-meeting-recap [collapsed]="true" (onChange)="save($event)" />
+	<app-wealth-journey [collapsed]="true" (onChange)="save($event)" />
+	<app-operations-housekeeping [collapsed]="true" (onChange)="save($event)" />
+	<app-meeting-topics [collapsed]="true" (onChange)="save($event)" />
+	<app-qa-notes [collapsed]="true" (onChange)="save($event)" />
+	<app-next-meeting [collapsed]="true" (onChange)="save($event)" />
+	<app-meeting-completion [collapsed]="true" (onChange)="save($event)" />
 
 </app-window>

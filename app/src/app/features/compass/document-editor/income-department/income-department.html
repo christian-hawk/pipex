@@ -1,24 +1,24 @@
 <app-window
-	title="Income Department"
-	icon="dollar-sign"
-	iconColor="green"
-	[collapsable]="true"
-	[hideContent]="collapsed"
+  title="Income Department"
+  icon="dollar-sign"
+  iconColor="green"
+  [collapsable]="true"
+  [hideContent]="collapsed"
 >
-	<div class="panel-content">
-		<div class="form-row">
-			<app-input label="Last Discussed" type="date"/>
-			<app-input label="Current Income Years" type="number"/>
-			<app-input label="Desired Income Years" type="number"/>
-		</div>
-		<div class="form-row">
-			<app-comfort-spectrum-level />
-		</div>
-		<div class="form-row">
-			<app-text label="Income Department Explanation" />
-		</div>
-		<div class="form-row">
-			<app-text label="Notes to Wealth Coach" />
-		</div>
-	</div>
+  <div class="panel-content">
+    <div class="form-row">
+      <app-input label="Last Discussed" type="date" (valueChange)="onFieldChange('lastDiscussed', $event)"/>
+      <app-input label="Current Income Years" type="number" (valueChange)="onFieldChange('currentIncomeYears', $event)"/>
+      <app-input label="Desired Income Years" type="number" (valueChange)="onFieldChange('desiredIncomeYears', $event)"/>
+    </div>
+    <div class="form-row">
+      <app-comfort-spectrum-level (onChange)="onFieldChange('comfort_spectrum', $event)" />
+    </div>
+    <div class="form-row">
+      <app-text label="Income Department Explanation" (valueChange)="onFieldChange('explanation', $event)"/>
+    </div>
+    <div class="form-row">
+      <app-text label="Notes to Wealth Coach" (valueChange)="onFieldChange('notes', $event)"/>
+    </div>
+  </div>
 </app-window>

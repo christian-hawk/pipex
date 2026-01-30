@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { iClient } from '@app/features/clients/client.interface';
 import { BaseAppComponent } from '@app/shared/components/base-app.component';
 import { SharedModule } from '@app/shared/shared.module';
@@ -35,17 +35,24 @@ import { MeetingCompletion } from './meeting-completion/meeting-completion';
 	templateUrl: './document-editor.html',
 	styleUrl: './document-editor.scss',
 })
-export class DocumentEditor extends BaseAppComponent {
+export class DocumentEditor extends BaseAppComponent implements OnInit {
 	@Input({ required: true }) client!: iClient;
+	public lastSave?: Date;
 
 	constructor(
 
 	) { super(); }
 
+	ngOnInit(): void {
+	}
 
-
-	public save() {
-		
+	public save(data: any) {
+		console.log("saving ", data);
+		this.setLoading(true);
+		window.setTimeout(() => {
+			this.lastSave = new Date();
+			this.setLoading(false);
+		}, 2000);
 	}
 
 }

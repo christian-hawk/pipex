@@ -2,7 +2,8 @@
 	<p-floatlabel class="w-full form-group" variant="on">
 		<p-select
 			[options]="levels"
-			[(ngModel)]="selectedLevel"
+			[ngModel]="selectedLevel"
+			(ngModelChange)="onChange.emit($event)"
 			optionLabel="name"
 			optionValue="code"
 			id="comfort-level-select"

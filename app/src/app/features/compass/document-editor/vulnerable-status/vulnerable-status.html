@@ -1,56 +1,55 @@
 <app-window
-	title="Vulnerable Client Status"
-	[icon]="['fas', 'exclamation-triangle']"
-	iconColor="yellow"
-	[collapsable]="true"
-	[hideContent]="collapsed"
+  title="Vulnerable Client Status"
+  [icon]="['fas', 'exclamation-triangle']"
+  iconColor="yellow"
+  [collapsable]="true"
+  [hideContent]="collapsed"
 >
-	<div class="panel-content">
-		<div class="highlight-panel">
-			<span>Client Age:</span>
-			<span class="age-warning">67 years (62+ threshold met)</span>
-		</div>
-		<div class="form-row">
-			<h3>Trusted Contact (Client 1) <app-badge type="schwab" /></h3>
-		</div>
-		<div class="form-row form-contact">
-			<app-input label="Name" type="text"/>
-			<app-input label="Relationship" type="text"/>
-			<app-input label="Phone" type="text"/>
-		</div>
-		<div class="form-row">
-			<div class="half-width">
-				<app-switcher id="poa">Financial POA in Place?</app-switcher>
-			</div>
-			<div class="half-width">
-				<app-select
-					id="poa-status"
-					[options]="poaStatusOptions"
-				>POA Status <app-badge type="schwab" /></app-select>
-			</div>
-			<div class="half-width">
-				<app-switcher id="poa-file">POA on File at Evexia?</app-switcher>
-			</div>
-			<div class="half-width">
-				<app-switcher id="poa-file-schwab">POA on File at Schwab? <app-badge type="schwab" /></app-switcher>
-			</div>
-			<div class="half-width">
-				<app-switcher id="poa-file-schwab">Comfort Spectrum on File?</app-switcher>
-			</div>
-			<div class="half-width">
-				<app-switcher id="poa-file-schwab">In Alignment?</app-switcher>
-			</div>
-			<div class="half-width">
-				<app-switcher id="poa-file-schwab" [disabled]="true">Signs of Diminished Capacity?</app-switcher>
-			</div>
-			<div class="half-width">
-				<app-switcher id="poa-file-schwab" [disabled]="true">Signs of Financial Exploitation?</app-switcher>
-			</div>
-		</div>
-		<div class="form-row">
-			<app-text
-				label="Vulnerable Client Notes"
-			/>
-		</div>
-	</div>
+  <div class="panel-content">
+    <div class="highlight-panel">
+      <span>Client Age:</span>
+      <span class="age-warning">67 years (62+ threshold met)</span>
+    </div>
+    <div class="form-row">
+      <h3>Trusted Contact (Client 1) <app-badge type="schwab" /></h3>
+    </div>
+    <div class="form-row form-contact">
+      <app-input id="vulnerable-trustedContactName" label="Name" type="text" (valueChange)="onFieldChange('trustedContactName', $event)"/>
+      <app-input id="vulnerable-trustedContactRelationship" label="Relationship" type="text" (valueChange)="onFieldChange('trustedContactRelationship', $event)"/>
+      <app-input id="vulnerable-trustedContactPhone" label="Phone" type="text" (valueChange)="onFieldChange('trustedContactPhone', $event)"/>
+    </div>
+    <div class="form-row">
+      <div class="half-width">
+        <app-switcher id="vulnerable-poa" (checkedChange)="onFieldChange('poaInPlace', $event)">Financial POA in Place?</app-switcher>
+      </div>
+      <div class="half-width">
+        <app-select
+          id="vulnerable-poa-status"
+          [options]="poaStatusOptions"
+          (valueChange)="onFieldChange('poaStatus', $event)"
+        >POA Status <app-badge type="schwab" /></app-select>
+      </div>
+      <div class="half-width">
+        <app-switcher id="vulnerable-poa-file-evexia" (checkedChange)="onFieldChange('poaOnFileEvexia', $event)">POA on File at Evexia?</app-switcher>
+      </div>
+      <div class="half-width">
+        <app-switcher id="vulnerable-poa-file-schwab" (checkedChange)="onFieldChange('poaOnFileSchwab', $event)">POA on File at Schwab? <app-badge type="schwab" /></app-switcher>
+      </div>
+      <div class="half-width">
+        <app-switcher id="vulnerable-comfort-spectrum" (checkedChange)="onFieldChange('comfortSpectrumOnFile', $event)">Comfort Spectrum on File?</app-switcher>
+      </div>
+      <div class="half-width">
+        <app-switcher id="vulnerable-in-alignment" (checkedChange)="onFieldChange('inAlignment', $event)">In Alignment?</app-switcher>
+      </div>
+      <div class="half-width">
+        <app-switcher id="vulnerable-diminished-capacity" [disabled]="true" (checkedChange)="onFieldChange('diminishedCapacity', $event)">Signs of Diminished Capacity?</app-switcher>
+      </div>
+      <div class="half-width">
+        <app-switcher id="vulnerable-financial-exploitation" [disabled]="true" (checkedChange)="onFieldChange('financialExploitation', $event)">Signs of Financial Exploitation?</app-switcher>
+      </div>
+    </div>
+    <div class="form-row">
+      <app-text id="vulnerable-notes-text" label="Vulnerable Client Notes" (valueChange)="onFieldChange('notes', $event)"/>
+    </div>
+  </div>
 </app-window>

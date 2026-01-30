@@ -11,6 +11,7 @@
 			@if (loading) {
 				<app-loading extraClass="inline small"></app-loading>
 			}
+			<ng-content select="[header-action]"></ng-content>
 		</ng-template>
 		<ng-template pTemplate="icons">
 			@if (showRefresh) { <fa-icon [icon]="['fas', 'refresh']" (click)="onRefresh.emit()"/> }
