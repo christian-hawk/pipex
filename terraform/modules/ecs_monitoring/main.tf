@@ -52,6 +52,20 @@ locals {
     ]
   ]
 
+  service_log_widgets = [
+    for svc in sort(var.service_names) : {
+      type   = "log"
+      width  = 24
+      height = 6
+      properties = {
+        title = "${svc} Errors + Warnings"
+        region = var.region
+        logGroupNames = [var.log_group_name]
+        query = "fields @timestamp, @message, @logStream | filter @logStream like /${var.service_log_stream_prefixes[svc]}/ | filter @message like /ERROR|WARN/ | stats count() as errorWarnCount by bin(5m)"
+      }
+    }
+  ]
+
   alb_dimension = join("/", slice(split("/", var.alb_arn), length(split("/", var.alb_arn)) - 3, length(split("/", var.alb_arn))))
 
   alb_widgets_base = [
@@ -146,7 +160,8 @@ locals {
         }
       }
     ],
-    local.alb_widgets
+    local.alb_widgets,
+    local.service_log_widgets
   )
 }
 

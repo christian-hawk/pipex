@@ -29,6 +29,16 @@ variable "alb_arn" {
   type        = string
 }
 
+variable "log_group_name" {
+  description = "CloudWatch log group name for ECS logs."
+  type        = string
+}
+
+variable "service_log_stream_prefixes" {
+  description = "Map of ECS service name to log stream prefix."
+  type        = map(string)
+}
+
 variable "enable_dashboard" {
   description = "Toggle creation of the CloudWatch dashboard."
   type        = bool

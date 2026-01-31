@@ -565,6 +565,8 @@ module "ecs_monitoring" {
   cluster_arn   = module.ecs.ecs_cluster_arn
   service_names = module.ecs.ecs_service_names
   alb_arn       = module.ecs.alb_arn
+  log_group_name = module.ecs.log_group_name
+  service_log_stream_prefixes = module.ecs.service_log_stream_prefixes
 
   enable_alb_widgets = true
 
