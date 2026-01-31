@@ -313,7 +313,7 @@ module "ecs" {
   env_in_header_condition = true
   idle_timeout            = 600
   vpc_cidr                = var.vpc_cidr
-
+  secrets_manager_arn     = module.secret_manager.secret_arn
   # ALB Configurations
   alb_security_groups = [module.security_groups.security_group_info["ecs_load_balancer_security_group"].id]
 

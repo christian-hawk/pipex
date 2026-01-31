@@ -140,3 +140,8 @@ variable "vpc_cidr" {
   type        = string
   default     = "10.0.0.0/8"
 }
+
+variable "secrets_manager_arn" {
+  description = "Secrets Manager ARN that ECS tasks can read"
+  type        = string
+}

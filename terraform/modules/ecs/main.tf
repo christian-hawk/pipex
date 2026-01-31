@@ -241,13 +241,10 @@ resource "aws_iam_policy" "ecs_task_policy" {
           "s3:GetObject",
           "s3:PutObject",
           "s3:DeleteObject",
-          "secretsmanager:DescribeSecret",
-          "secretsmanager:GetSecretValue",
-          "secretsmanager:ListSecrets",
           "textract:*",
           "bedrock:InvokeModel"
         ],
-        Resource = "*",
+        Resource = var.secrets_manager_arn,
       }
     ]
   })
@@ -270,6 +267,25 @@ resource "aws_iam_role" "task_role" {
   })
 }
 
+resource "aws_iam_policy" "ecs_task_secrets_policy" {
+  name        = "EcsTaskSecretsReadOnly"
+  description = "Allow ECS tasks to read the configured Secrets Manager secret"
+
+  policy = jsonencode({
+    Version = "2012-10-17",
+    Statement = [
+      {
+        Effect = "Allow",
+        Action = [
+          "secretsmanager:DescribeSecret",
+          "secretsmanager:GetSecretValue"
+        ],
+        Resource = var.secrets_manager_arn,
+      }
+    ]
+  })
+}
+
 resource "aws_iam_role_policy_attachment" "ecs_execution_role_policy" {
   role       = aws_iam_role.ecs_execution_role.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
@@ -278,6 +294,11 @@ resource "aws_iam_role_policy_attachment" "ecs_execution_role_policy" {
 resource "aws_iam_role_policy_attachment" "ecs_role" {
   role       = aws_iam_role.task_role.name
   policy_arn = aws_iam_policy.ecs_task_policy.arn
+}
+
+resource "aws_iam_role_policy_attachment" "ecs_task_secrets_role" {
+  role       = aws_iam_role.task_role.name
+  policy_arn = aws_iam_policy.ecs_task_secrets_policy.arn
 }
 
 resource "aws_iam_role_policy_attachment" "ecs_ecr_read_only" {
