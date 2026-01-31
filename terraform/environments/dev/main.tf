@@ -542,3 +542,31 @@ module "step_functions_pipelines" {
 
   additional_tags = var.additional_tags
 }
+
+module "rds_monitoring" {
+  source = "../../modules/rds_monitoring"
+
+  name        = var.name
+  environment = var.environment
+  region      = var.region
+
+  db_instance_identifier = module.rds.identifier
+
+  additional_tags = var.additional_tags
+}
+
+module "ecs_monitoring" {
+  source = "../../modules/ecs_monitoring"
+
+  name        = var.name
+  environment = var.environment
+  region      = var.region
+
+  cluster_arn   = module.ecs.ecs_cluster_arn
+  service_names = module.ecs.ecs_service_names
+  alb_arn       = module.ecs.alb_arn
+
+  enable_alb_widgets = true
+
+  additional_tags = var.additional_tags
+}
