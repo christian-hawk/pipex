@@ -52,6 +52,11 @@ locals {
     ]
   ]
 
+  service_log_stream_patterns = {
+    for svc in var.service_names :
+    svc => replace(var.service_log_stream_prefixes[svc], "/", "\\/")
+  }
+
   service_log_widgets = [
     for svc in sort(var.service_names) : {
       type   = "log"
@@ -61,7 +66,12 @@ locals {
         title = "${svc} Errors + Warnings"
         region = var.region
         logGroupNames = [var.log_group_name]
-        query = "fields @timestamp, @message, @logStream | filter @logStream like /${var.service_log_stream_prefixes[svc]}/ | filter @message like /ERROR|WARN/ | stats count() as errorWarnCount by bin(5m)"
+        query = join(" ", [
+          "fields @timestamp, @message, @logStream",
+          "| filter @logStream like /${local.service_log_stream_patterns[svc]}/",
+          "| filter @message like /ERROR|WARN/",
+          "| stats count() as errorWarnCount by bin(5m)"
+        ])
       }
     }
   ]
