@@ -241,6 +241,9 @@ resource "aws_iam_policy" "ecs_task_policy" {
           "s3:GetObject",
           "s3:PutObject",
           "s3:DeleteObject",
+          "secretsmanager:DescribeSecret",
+          "secretsmanager:GetSecretValue",
+          "secretsmanager:ListSecrets",
           "textract:*",
           "bedrock:InvokeModel"
         ],

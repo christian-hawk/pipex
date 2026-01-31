@@ -329,7 +329,8 @@ module "ecs" {
       memory = 1024
       port   = 443
       environment = [
-        { name = "DATABASE_URL", value = "postgresql://${local.secrets["DATABASE_USERNAME"]}:${local.secrets["DATABASE_PASSWORD"]}@${module.rds.rds_address}:5432/${module.rds.db_name}" },
+        { name = "SECRET_MANAGER_ARN", value = module.secret_manager.secret_arn },
+        { name = "DATABASE_URL_SECRET_KEY", value = "DATABASE_URL" },
         { name = "PORT", value = "8000" },
         { name = "JWT_ALGORITHM", value = "HS256" },
         { name = "JWT_ACCESS_TOKEN_EXPIRES_MINUTES", value = "15" },
