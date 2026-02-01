@@ -313,7 +313,7 @@ module "ecs" {
   env_in_header_condition = true
   idle_timeout            = 600
   vpc_cidr                = var.vpc_cidr
-
+  secrets_manager_arn     = module.secret_manager.secret_arn
   # ALB Configurations
   alb_security_groups = [module.security_groups.security_group_info["ecs_load_balancer_security_group"].id]
 
@@ -329,7 +329,8 @@ module "ecs" {
       memory = 1024
       port   = 443
       environment = [
-        { name = "DATABASE_URL", value = "postgresql://${local.secrets["DATABASE_USERNAME"]}:${local.secrets["DATABASE_PASSWORD"]}@${module.rds.rds_address}:5432/${module.rds.db_name}" },
+        { name = "SECRET_MANAGER_ARN", value = module.secret_manager.secret_arn },
+        { name = "DATABASE_URL_SECRET_KEY", value = "DATABASE_URL" },
         { name = "PORT", value = "8000" },
         { name = "JWT_ALGORITHM", value = "HS256" },
         { name = "JWT_ACCESS_TOKEN_EXPIRES_MINUTES", value = "15" },
@@ -538,6 +539,36 @@ module "step_functions_pipelines" {
       ]
     }
   ]
+
+  additional_tags = var.additional_tags
+}
+
+module "rds_monitoring" {
+  source = "../../modules/rds_monitoring"
+
+  name        = var.name
+  environment = var.environment
+  region      = var.region
+
+  db_instance_identifier = module.rds.identifier
+
+  additional_tags = var.additional_tags
+}
+
+module "ecs_monitoring" {
+  source = "../../modules/ecs_monitoring"
+
+  name        = var.name
+  environment = var.environment
+  region      = var.region
+
+  cluster_arn   = module.ecs.ecs_cluster_arn
+  service_names = module.ecs.ecs_service_names
+  alb_arn       = module.ecs.alb_arn
+  log_group_name = module.ecs.log_group_name
+  service_log_stream_prefixes = module.ecs.service_log_stream_prefixes
+
+  enable_alb_widgets = true
 
   additional_tags = var.additional_tags
 }
