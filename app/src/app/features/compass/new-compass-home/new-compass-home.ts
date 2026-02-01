@@ -26,7 +26,7 @@ import { NewCompassStepButtons } from '../new-compass-step-buttons/new-compass-s
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewCompassHome extends BaseAppComponent implements OnInit {
-	public step: number = 2;
+	public step: number = 0;
 	public showNext: boolean = false;
 	public showBack: boolean = false;
 	public client?: iClient;

@@ -1,8 +1,19 @@
 <div class="step-1">
-	<app-client-selector
+	<!-- <app-client-selector
 		(clientSelected)="selectedClient($event)"
 	/>
 	<app-client-details
 		[client]="client"
+	/> -->
+	<app-search-box
+		(searchClick)="search($event)"
 	/>
+	@if(household) {
+		<app-household-card
+			[household]="household"
+		/>
+	}
+	@if(loading) {
+		<app-loading />
+	}
 </div>

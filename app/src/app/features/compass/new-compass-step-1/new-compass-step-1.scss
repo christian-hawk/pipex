@@ -1,6 +1,8 @@
 .step-1 {
 	display: flex;
 	gap: 1rem;
+	flex-direction: column;
+	margin-bottom: 100px;
 
 	app-client-selector {
 		flex: 1 1 0;

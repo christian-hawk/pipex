@@ -40,7 +40,12 @@ export class ClientInfo extends BaseAppComponent implements OnInit {
 		this.changeSubject.pipe(debounceTime(500)).subscribe(change => {
 			this.onChange.emit(change);
 		});
-		this.advisors = this.compassService.getAdvisors()
+		this.loadAdvisors();
+	}
+
+	public async loadAdvisors() {
+		const advs = await this.compassService.getAdvisors();
+		this.advisors = advs
 			.map(advisor => {
 				return {
 					label: advisor, value: advisor
