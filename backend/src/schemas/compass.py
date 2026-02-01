@@ -12,5 +12,5 @@ class CreateCompassRequest(BaseModel):
 
 class DataFetchResult(BaseModel):
     status: Literal["success", "failed"]
-    entities_created: int = Field(..., ge=0)
+    entities_created: int = Field(default=0, ge=0)
     errors: list[str] = Field(default_factory=list)
