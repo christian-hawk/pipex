@@ -5,7 +5,7 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from src.schemas.compass import CreateCompassRequest
+from src.schemas.compass import CreateCompassRequest, DataFetchResult
 
 
 class TestCreateCompassRequestErrors:
@@ -42,3 +42,18 @@ class TestCreateCompassRequestHappyPath:
         test_uuid = uuid4()
         request = CreateCompassRequest.model_validate({"activityId": str(test_uuid), "extra": "ignored"})
         assert request.activity_id == test_uuid
+
+
+class TestDataFetchResultErrors:
+
+    def test_invalid_status_value(self) -> None:
+        with pytest.raises(ValidationError):
+            DataFetchResult.model_validate({"status": "invalid"})
+
+    def test_missing_status(self) -> None:
+        with pytest.raises(ValidationError):
+            DataFetchResult.model_validate({})
+
+    def test_negative_entities_created(self) -> None:
+        with pytest.raises(ValidationError):
+            DataFetchResult.model_validate({"status": "success", "entities_created": -1})
