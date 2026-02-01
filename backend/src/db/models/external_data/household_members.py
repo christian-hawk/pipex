@@ -1,5 +1,6 @@
 from sqlalchemy import Column, Integer, UniqueConstraint, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import relationship
 
 from src.db.base import Base
 
@@ -22,3 +23,6 @@ class HouseholdMember(Base):
         primary_key=True,
     )
     client_index = Column(Integer, nullable=True)
+
+    household = relationship("Household", back_populates="members")
+    person = relationship("Person", lazy="joined")

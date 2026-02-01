@@ -1,3 +1,6 @@
+# Evexia Compass Backend
+
+Backend API for Evexia Compass.
 # Backend configuration
 
 This backend loads non-secret configuration directly from environment variables and loads secrets from AWS Secrets Manager.

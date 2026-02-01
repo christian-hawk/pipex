@@ -1,11 +1,16 @@
+"""Meeting model for external_data schema."""
+
 from sqlalchemy import Column, String, DateTime, Date, Text, Index, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import relationship
 from sqlalchemy.sql import text
 
 from src.db.base import Base
 
 
 class Meeting(Base):
+    """Represents a meeting/activity in the external_data schema."""
+
     __tablename__ = "meetings"
     __table_args__ = (
         Index("ix_meetings_household_id", "household_id"),
@@ -26,3 +31,9 @@ class Meeting(Base):
     team_notes = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=text("now()"))
     updated_at = Column(DateTime(timezone=True), server_default=text("now()"))
+
+    participants = relationship(
+        "MeetingParticipant",
+        back_populates="meeting",
+        lazy="selectin",
+    )
