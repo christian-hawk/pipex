@@ -25,3 +25,20 @@ class TestCreateCompassRequestErrors:
     def test_wrong_type_int(self) -> None:
         with pytest.raises(ValidationError):
             CreateCompassRequest.model_validate({"activityId": 12345})
+
+
+class TestCreateCompassRequestHappyPath:
+
+    def test_valid_uuid_string_accepted(self) -> None:
+        request = CreateCompassRequest.model_validate({"activityId": "550e8400-e29b-41d4-a716-446655440000"})
+        assert str(request.activity_id) == "550e8400-e29b-41d4-a716-446655440000"
+
+    def test_valid_uuid_object_accepted(self) -> None:
+        test_uuid = uuid4()
+        request = CreateCompassRequest.model_validate({"activityId": str(test_uuid)})
+        assert request.activity_id == test_uuid
+
+    def test_extra_fields_ignored(self) -> None:
+        test_uuid = uuid4()
+        request = CreateCompassRequest.model_validate({"activityId": str(test_uuid), "extra": "ignored"})
+        assert request.activity_id == test_uuid
