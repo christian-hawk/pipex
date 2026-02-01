@@ -57,3 +57,21 @@ class TestDataFetchResultErrors:
     def test_negative_entities_created(self) -> None:
         with pytest.raises(ValidationError):
             DataFetchResult.model_validate({"status": "success", "entities_created": -1})
+
+
+class TestDataFetchResultHappyPath:
+
+    def test_success_status_with_entities(self) -> None:
+        result = DataFetchResult.model_validate({"status": "success", "entities_created": 5})
+        assert result.status == "success"
+        assert result.entities_created == 5
+
+    def test_failed_status_with_errors(self) -> None:
+        result = DataFetchResult.model_validate({"status": "failed", "entities_created": 0, "errors": ["timeout"]})
+        assert result.status == "failed"
+        assert result.errors == ["timeout"]
+
+    def test_defaults(self) -> None:
+        result = DataFetchResult.model_validate({"status": "success"})
+        assert result.entities_created == 0
+        assert result.errors == []
