@@ -1,3 +1,4 @@
+import { TemplateRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output, ViewEncapsulation } from '@angular/core';
 import { LoaderComponent } from '../loader/loader.component';

@@ -1,6 +1,7 @@
+// last update: 2026-01
+
 import { CommonModule } from '@angular/common';
-import { 
-	AfterViewInit,
+import {
 	Component,
 	EventEmitter,
 	Injector,
@@ -9,7 +10,7 @@ import {
 	Output,
 	forwardRef
 } from '@angular/core';
-import { 
+import {
 	AbstractControl,
 	ControlValueAccessor,
 	FormsModule,
@@ -23,17 +24,20 @@ import {
 import { InputTextModule } from 'primeng/inputtext';
 import { FloatLabel } from 'primeng/floatlabel';
 import { LoaderComponent } from "../../loader/loader.component";
+import { IconProp } from '@fortawesome/fontawesome-svg-core';
+import { FaIconComponent } from "@fortawesome/angular-fontawesome";
 
 @Component({
 	selector: 'app-input',
 	standalone: true,
 	imports: [
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    InputTextModule,
-    FloatLabel,
-    LoaderComponent,
+		CommonModule,
+		FormsModule,
+		ReactiveFormsModule,
+		InputTextModule,
+		FloatLabel,
+		LoaderComponent,
+		FaIconComponent
 	],
 	templateUrl: './input.component.html',
 	styleUrl: './input.component.scss',
@@ -60,22 +64,23 @@ export class InputComponent implements ControlValueAccessor, Validator, OnInit {
 	@Input() autocomplete: string = "";
 	@Input() extraClass: string = "";
 	@Input() loading: boolean = false;
+	@Input() preIcon: IconProp | null = null;
 
 	@Input() value?: any;
 	@Output() valueChange: EventEmitter<string> = new EventEmitter<string>();
 	@Output() keyUp: EventEmitter<string> = new EventEmitter<string>();
 
 	@Input() error: boolean = false;
-	
+
 	public floatPos: "in" | "over" | "on" = "on";
 
 	constructor(private injector: Injector) { }
 	ngOnInit(): void {
-		if(!this.id) {
-			const ngControl: NgControl|null = this.injector.get(NgControl, null);
+		if (!this.id) {
+			const ngControl: NgControl | null = this.injector.get(NgControl, null);
 			this.id = ngControl?.name?.toString() || "invalid_id";
 		}
-		if(!this.autocomplete) this.autocomplete = this.id;
+		if (!this.autocomplete) this.autocomplete = this.id;
 	}
 
 	public valueEmit(): void {

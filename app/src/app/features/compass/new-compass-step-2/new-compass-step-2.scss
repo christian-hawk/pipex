@@ -1,0 +1,25 @@
+
+.panel-content.step-2 {
+	margin-bottom: 20px;
+	display: flex;
+	flex-direction: column;
+	.header-action {
+		display: flex;
+		justify-content: flex-end;
+		align-items: end;
+		margin-bottom: 20px;
+		app-button {
+			width: 20%;
+		}
+	}
+
+	.sources {
+		display: flex;
+		justify-content: space-around;
+		gap: 20px;
+		app-sync-card {
+			flex: 1;
+		}
+	}
+
+}

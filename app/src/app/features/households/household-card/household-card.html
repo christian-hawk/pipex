@@ -1,0 +1,52 @@
+<div class="info-card">
+	<div class="info-card-header">
+		<div class="info-title">			
+			<h4><fa-icon [icon]="['far', 'building']" /> {{household?.household_name}}</h4>
+			<span class="subtitle">Household ID: {{household?.household_id}}</span>
+		</div>
+		<app-button
+			type="success"
+		>
+			Start Compass
+			<fa-icon [icon]="['fas', 'arrow-right']" />
+		</app-button>
+	</div>
+
+	<div class="house-info">
+		<div class="info-box">
+			<fa-icon icon="dollar" style="color: green;" />
+			<div class="info-data">
+				<span class="info-label">Total AUM</span>
+				<span class="info-value">{{ household?.total_aum | currency }}</span>
+			</div>
+		</div>
+
+		<div class="info-box">
+			<fa-icon [icon]="['far', 'user']" style="color: blue;" />
+			<div class="info-data">
+				<span class="info-label">Advisor</span>
+				<span class="info-value">{{ household?.servicing_advisor }}</span>
+			</div>
+		</div>
+
+		<div class="info-box">
+			<fa-icon [icon]="['fas', 'users']" style="color: purple;" />
+			<div class="info-data">
+				<span class="info-label">Members</span>
+				<span class="info-value">{{ household?.members?.length }}</span>
+			</div>
+		</div>
+	</div>
+
+	<div class="members-info">
+		<h5>Household Members</h5>
+		@for(h of household?.members; track $index) {
+			<div class="member-info">
+				<span class="name">{{ h.full_name }}</span>
+				<span class="role">({{ h.role }})</span>
+				<app-badge type="orion" />
+			</div>
+		}
+	</div>
+
+</div>

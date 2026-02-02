@@ -2,6 +2,7 @@
 
 $redtail-color: #5c8576;
 $schwab-color: #0DA2E7;
+$orion-color: #1983B7;
 
 p-badge {
 	margin-left: 10px;
@@ -14,5 +15,10 @@ p-badge {
 		color: $schwab-color;
 		border: 1px solid $schwab-color;
 		background-color: color.adjust($schwab-color, $lightness: 45% );
+	}
+	&.orion {
+		color: $orion-color;
+		border: 1px solid $orion-color;
+		background-color: color.adjust($orion-color, $lightness: 50% );
 	}
 }
