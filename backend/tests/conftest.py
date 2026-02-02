@@ -237,3 +237,19 @@ def sample_households_for_pagination(db_session: Session) -> list:
         db_session.add(h)
     db_session.flush()
     return households
+
+
+@pytest.fixture
+def sample_meeting_with_household(db_session: Session, sample_household):
+    """Create a single meeting linked to a household for compass tests."""
+    from src.db.models.external_data.meetings import Meeting
+
+    meeting = Meeting(
+        meeting_id=uuid4(),
+        household_id=sample_household.household_id,
+        meeting_type="investment",
+        meeting_date=date(2025, 3, 15),
+    )
+    db_session.add(meeting)
+    db_session.flush()
+    return meeting

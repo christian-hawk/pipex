@@ -2,6 +2,8 @@
 
 from uuid import uuid4
 
+import pytest
+
 from src.services.compass import (
     ActivityHasNoHouseholdError,
     ActivityNotFoundError,
@@ -30,3 +32,25 @@ class TestCompassExceptions:
         activity_id = uuid4()
         error = ActivityHasNoHouseholdError(activity_id)
         assert error.activity_id == activity_id
+
+
+class TestGetActivityWithHousehold:
+
+    def test_raises_activity_not_found_when_missing(self, db_session) -> None:
+        from src.services.compass import get_activity_with_household
+
+        nonexistent_id = uuid4()
+        with pytest.raises(ActivityNotFoundError) as exc_info:
+            get_activity_with_household(db_session, nonexistent_id)
+        assert exc_info.value.activity_id == nonexistent_id
+
+    def test_returns_meeting_with_valid_household(
+        self, db_session, sample_meeting_with_household
+    ) -> None:
+        from src.services.compass import get_activity_with_household
+
+        meeting = get_activity_with_household(
+            db_session, sample_meeting_with_household.meeting_id
+        )
+        assert meeting.meeting_id == sample_meeting_with_household.meeting_id
+        assert meeting.household_id is not None
