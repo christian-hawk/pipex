@@ -5,6 +5,44 @@ from uuid import uuid4
 from src.db.models.compass.snapshots import CompassSnapshot
 
 
+class TestCompassEndpointHappyPath:
+
+    def test_valid_request_returns_201(
+        self, client, compass_full_fixture
+    ) -> None:
+        activity_id = str(compass_full_fixture["meeting"].meeting_id)
+        response = client.post("/api/v1/compass", json={"activityId": activity_id})
+        assert response.status_code == 201
+
+    def test_response_contains_required_fields(
+        self, client, compass_full_fixture
+    ) -> None:
+        activity_id = str(compass_full_fixture["meeting"].meeting_id)
+        response = client.post("/api/v1/compass", json={"activityId": activity_id})
+        data = response.json()
+        assert "id" in data
+        assert "status" in data
+        assert "meeting" in data
+        assert "household" in data
+        assert "createdAt" in data
+
+    def test_response_status_is_draft(
+        self, client, compass_full_fixture
+    ) -> None:
+        activity_id = str(compass_full_fixture["meeting"].meeting_id)
+        response = client.post("/api/v1/compass", json={"activityId": activity_id})
+        data = response.json()
+        assert data["status"] == "draft"
+
+    def test_response_meeting_id_matches_input(
+        self, client, compass_full_fixture
+    ) -> None:
+        activity_id = str(compass_full_fixture["meeting"].meeting_id)
+        response = client.post("/api/v1/compass", json={"activityId": activity_id})
+        data = response.json()
+        assert data["meeting"]["id"] == activity_id
+
+
 class TestCompassEndpointErrors:
 
     def test_invalid_uuid_returns_422(self, client) -> None:
