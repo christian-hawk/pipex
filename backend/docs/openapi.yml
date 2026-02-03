@@ -1,0 +1,1361 @@
+openapi: 3.1.0
+info:
+  title: Compass API
+  description: Financial planning and wealth management API for Evexia Compass
+  version: 1.0.0
+  contact:
+    name: Evexia Development Team
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Evexia
+
+servers:
+  - url: /api/v1
+    description: API v1
+
+tags:
+  - name: Auth
+    description: Authentication endpoints
+  - name: Compass
+    description: Compass resource operations
+  - name: Lookup
+    description: Reference data lookups
+
+security:
+  - bearerAuth: []
+
+paths:
+  /auth/login:
+    post:
+      tags:
+        - Auth
+      summary: Authenticate user
+      description: Authenticate user with email and password, returns JWT access and refresh tokens
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: advisor@evexia.com
+              password: "********"
+      responses:
+        '200':
+          description: Authentication successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+              example:
+                accessToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                refreshToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                expiresIn: 3600
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: Unauthorized
+                message: Invalid email or password
+                statusCode: 401
+
+  /auth/refresh:
+    post:
+      tags:
+        - Auth
+      summary: Refresh JWT token
+      description: Exchange a valid refresh token for a new access token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+            example:
+              refreshToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+      responses:
+        '200':
+          description: Token refreshed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Invalid or expired refresh token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /compass:
+    get:
+      tags:
+        - Compass
+      summary: List compass reports
+      description: List compass reports filtered by client, household, or status
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - name: client_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+          description: Filter by client ID
+        - name: household_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+          description: Filter by household ID
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [draft, finalized]
+          description: Filter by compass status
+      responses:
+        '200':
+          description: Compass list retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - pagination
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CompassSummary'
+                  pagination:
+                    $ref: '#/components/schemas/PaginationMeta'
+              example:
+                data:
+                  - id: 550e8400-e29b-41d4-a716-446655440000
+                    status: draft
+                    meetingDate: "2025-03-15"
+                    householdName: Smith Household
+                    createdAt: "2025-03-10T14:30:00Z"
+                pagination:
+                  page: 1
+                  limit: 20
+                  total: 45
+                  totalPages: 3
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    post:
+      tags:
+        - Compass
+      summary: Create new compass
+      description: Create a new compass report for a given activity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCompassRequest'
+            example:
+              activityId: 550e8400-e29b-41d4-a716-446655440000
+      responses:
+        '201':
+          description: Compass created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Compass'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Activity not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /compass/{id}:
+    get:
+      tags:
+        - Compass
+      summary: Get compass by ID
+      description: Retrieve a compass report by its unique identifier. Use sections param to retrieve only specific parts.
+      parameters:
+        - $ref: '#/components/parameters/CompassId'
+        - name: sections
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+              enum:
+                - meeting
+                - household
+                - clients
+                - accounts
+                - estatePlan
+                - incomeDepartment
+                - meetingAgenda
+                - lastMeetingRecap
+          style: form
+          explode: false
+          description: Comma-separated list of sections to include. If omitted, returns full compass.
+          example: household,incomeDepartment
+      responses:
+        '200':
+          description: Compass retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Compass'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      tags:
+        - Compass
+      summary: Update compass draft
+      description: Partially update a compass draft. Send only the fields you want to change. Only drafts can be updated.
+      parameters:
+        - $ref: '#/components/parameters/CompassId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompassUpdate'
+            example:
+              household:
+                financialGoals: "Updated retirement goals"
+                incomeDepartment:
+                  desiredIncomeYears: 15
+      responses:
+        '200':
+          description: Compass updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Compass'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /compass/{id}/finalize:
+    post:
+      tags:
+        - Compass
+      summary: Finalize compass
+      description: Finalize a compass draft, making it immutable
+      parameters:
+        - $ref: '#/components/parameters/CompassId'
+      responses:
+        '200':
+          description: Compass finalized successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Compass'
+        '400':
+          description: Compass is already finalized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /compass/{id}/refresh:
+    post:
+      tags:
+        - Compass
+      summary: Refresh compass data
+      description: Refresh compass data from external sources (Orion, Redtail, Schwab)
+      parameters:
+        - $ref: '#/components/parameters/CompassId'
+      responses:
+        '200':
+          description: Data refreshed successfully, returns changed fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefreshResponse'
+              example:
+                changedFields:
+                  - field: household.netWorth.amount
+                    from: 847230
+                    to: 852105
+                  - field: household.riskProfile
+                    from: moderate
+                    to: growth
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /compass/{id}/doc:
+    get:
+      tags:
+        - Compass
+      summary: Export compass as DOC
+      description: Generate and download compass report as DOC
+      parameters:
+        - $ref: '#/components/parameters/CompassId'
+      responses:
+        '200':
+          description: DOC generated successfully
+          content:
+            application/doc:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /compass/{id}/excel:
+    get:
+      tags:
+        - Compass
+      summary: Export compass as Excel
+      description: Generate and download compass report as Excel spreadsheet
+      parameters:
+        - $ref: '#/components/parameters/CompassId'
+      responses:
+        '200':
+          description: Excel file generated successfully
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /activities:
+    get:
+      tags:
+        - Lookup
+      summary: List activities
+      description: List meetings/activities filtered by client or household
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - name: client_email
+          in: query
+          schema:
+            type: string
+            format: email
+          description: Filter by client email
+        - name: client_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+          description: Filter by client ID
+        - name: household_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+          description: Filter by household ID
+      responses:
+        '200':
+          description: Activities retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - pagination
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Activity'
+                  pagination:
+                    $ref: '#/components/schemas/PaginationMeta'
+              example:
+                data:
+                  - id: 550e8400-e29b-41d4-a716-446655440000
+                    householdId: 660e8400-e29b-41d4-a716-446655440001
+                    meetingType: wealth_coaching
+                    meetingDate: "2025-03-15"
+                    clientNames:
+                      - John Smith
+                      - Jane Smith
+                pagination:
+                  page: 1
+                  limit: 20
+                  total: 12
+                  totalPages: 1
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /households:
+    get:
+      tags:
+        - Lookup
+      summary: List households
+      description: List households filtered by client email or ID
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - name: client_email
+          in: query
+          schema:
+            type: string
+            format: email
+          description: Filter by client email
+        - name: client_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+          description: Filter by client ID
+      responses:
+        '200':
+          description: Households retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - pagination
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/HouseholdSummary'
+                  pagination:
+                    $ref: '#/components/schemas/PaginationMeta'
+              example:
+                data:
+                  - id: 660e8400-e29b-41d4-a716-446655440001
+                    name: Smith Household
+                    clientNames:
+                      - John Smith
+                      - Jane Smith
+                    netWorth: 2500000.00
+                pagination:
+                  page: 1
+                  limit: 20
+                  total: 150
+                  totalPages: 8
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT access token
+
+  parameters:
+    CompassId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Compass unique identifier
+
+    PageParam:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+      description: Page number
+
+    LimitParam:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+      description: Items per page
+
+  responses:
+    BadRequest:
+      description: Bad request - invalid input
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Bad Request
+            message: Missing required field 'activityId'
+            statusCode: 400
+
+    Unauthorized:
+      description: Unauthorized - missing or invalid token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Unauthorized
+            message: Invalid or expired token
+            statusCode: 401
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Not Found
+            message: Compass not found
+            statusCode: 404
+
+  schemas:
+    PaginationMeta:
+      type: object
+      required:
+        - page
+        - limit
+        - total
+        - totalPages
+      properties:
+        page:
+          type: integer
+          description: Current page number
+        limit:
+          type: integer
+          description: Items per page
+        total:
+          type: integer
+          description: Total number of items
+        totalPages:
+          type: integer
+          description: Total number of pages
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+        - message
+        - statusCode
+      properties:
+        error:
+          type: string
+          description: Error type
+        message:
+          type: string
+          description: Human-readable error message
+        statusCode:
+          type: integer
+          description: HTTP status code
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          description: User email address
+        password:
+          type: string
+          format: password
+          description: User password
+
+    LoginResponse:
+      type: object
+      required:
+        - accessToken
+        - refreshToken
+        - expiresIn
+      properties:
+        accessToken:
+          type: string
+          description: JWT access token
+        refreshToken:
+          type: string
+          description: JWT refresh token
+        expiresIn:
+          type: integer
+          description: Access token expiration time in seconds
+
+    RefreshRequest:
+      type: object
+      required:
+        - refreshToken
+      properties:
+        refreshToken:
+          type: string
+          description: Valid refresh token
+
+    RefreshResponse:
+      type: object
+      description: Response from compass data refresh, showing changed fields
+      properties:
+        changedFields:
+          type: array
+          description: List of fields that changed during refresh
+          items:
+            $ref: '#/components/schemas/ChangedField'
+
+    ChangedField:
+      type: object
+      required:
+        - field
+        - from
+        - to
+      properties:
+        field:
+          type: string
+          description: Dot-notation path to the changed field (e.g., household.netWorth.amount)
+        from:
+          description: Previous value (any type)
+        to:
+          description: New value (any type)
+
+    CreateCompassRequest:
+      type: object
+      required:
+        - activityId
+      properties:
+        activityId:
+          type: string
+          format: uuid
+          description: Activity/meeting ID to create compass for
+
+    CompassSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [draft, finalized]
+        meetingDate:
+          type: string
+          format: date
+        householdName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    Activity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        householdId:
+          type: string
+          format: uuid
+        meetingType:
+          type: string
+          enum: [investment, wealth_coaching]
+        meetingDate:
+          type: string
+          format: date
+        clientNames:
+          type: array
+          items:
+            type: string
+
+    HouseholdSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        clientNames:
+          type: array
+          items:
+            type: string
+        netWorth:
+          type: number
+
+    Client:
+      type: object
+      required:
+        - id
+        - firstName
+        - lastName
+        - dateOfBirth
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique client identifier
+        firstName:
+          type: string
+          description: Client first name
+        lastName:
+          type: string
+          description: Client last name
+        dateOfBirth:
+          type: string
+          format: date
+          description: Client date of birth
+        dateOfRetirement:
+          type: string
+          format: date
+          description: Expected retirement date
+        age:
+          type: integer
+          minimum: 0
+          readOnly: true
+          description: Current age (calculated)
+        ageAtRetirement:
+          type: integer
+          minimum: 0
+          readOnly: true
+          description: Age at retirement (calculated)
+        isVulnerable:
+          type: boolean
+          description: Vulnerable client flag
+        hasCapacityIssues:
+          type: boolean
+          description: Diminished capacity flag
+        isBeingExploited:
+          type: boolean
+          description: Financial exploitation flag
+        vulnerabilityNotes:
+          type: string
+          description: Notes about vulnerability status
+        isTaxSensitive:
+          type: boolean
+          description: Tax sensitive client flag
+
+    Beneficiary:
+      type: object
+      required:
+        - personId
+        - name
+      properties:
+        personId:
+          type: string
+          format: uuid
+          description: Person ID reference
+        name:
+          type: string
+          description: Beneficiary name
+        relationship:
+          type: string
+          description: Relationship to client
+        percentage:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: Inheritance percentage
+
+    AccountAllocation:
+      type: object
+      properties:
+        incomePercent:
+          type: number
+          minimum: 0
+          maximum: 100
+        growthPercent:
+          type: number
+          minimum: 0
+          maximum: 100
+        reservePercent:
+          type: number
+          minimum: 0
+          maximum: 100
+
+    Account:
+      type: object
+      required:
+        - id
+        - name
+        - balance
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Account identifier
+        name:
+          type: string
+          description: Account name
+        balance:
+          type: number
+          minimum: 0
+          description: Current market value
+        allocation:
+          $ref: '#/components/schemas/AccountAllocation'
+        cumulativeDistributions:
+          type: number
+          minimum: 0
+          description: Total distributions from account
+        incomeYearsSustain:
+          type: number
+          minimum: 0
+          readOnly: true
+          description: Years of income this account can sustain (calculated)
+        beneficiaries:
+          type: array
+          items:
+            $ref: '#/components/schemas/Beneficiary'
+
+    TrustedContact:
+      type: object
+      required:
+        - personId
+        - name
+      properties:
+        personId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        relationship:
+          type: string
+        phone:
+          type: string
+        isInSchwab:
+          type: boolean
+          description: Registered in Schwab
+
+    PowerOfAttorney:
+      type: object
+      properties:
+        hasFinancialPOA:
+          type: boolean
+          description: Has financial POA
+        status:
+          type: string
+          enum: [active, springing, none]
+          description: POA status
+        isOnFileWithEvexia:
+          type: boolean
+          description: POA copy on file with Evexia
+        isOnFileWithCustodian:
+          type: boolean
+          description: POA registered with custodian
+
+    EstatePlan:
+      type: object
+      properties:
+        hasPlan:
+          type: boolean
+          description: Has formal estate plan
+        isManagedByEvexia:
+          type: boolean
+          description: Plan created through Evexia
+        areDocumentsOnFile:
+          type: boolean
+          description: Documents on file with Evexia
+        lastBeneficiaryReviewDate:
+          type: string
+          format: date
+          description: Last beneficiary review date
+        notes:
+          type: string
+          description: Estate plan notes
+        powerOfAttorney:
+          $ref: '#/components/schemas/PowerOfAttorney'
+        trustedContacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrustedContact'
+
+    PlanningOpportunity:
+      type: object
+      required:
+        - type
+        - description
+      properties:
+        type:
+          type: string
+          enum: [sweep_gains, buy_discount, other]
+          description: Opportunity type
+        description:
+          type: string
+          description: Opportunity description
+        amount:
+          type: number
+          minimum: 0
+          description: Dollar amount
+        accountId:
+          type: string
+          format: uuid
+          description: Related account ID
+
+    ComfortSpectrum:
+      type: object
+      properties:
+        isOnFile:
+          type: boolean
+          description: Comfort Spectrum analysis on file
+        isInAlignment:
+          type: boolean
+          readOnly: true
+          description: Plan aligned with Comfort Spectrum (calculated)
+
+    ReferencedDocument:
+      type: object
+      required:
+        - name
+        - uri
+      properties:
+        name:
+          type: string
+          description: Document display name
+        type:
+          type: string
+          description: Document type (spreadsheet, diagram, pdf, doc, img)
+        uri:
+          type: string
+          format: uri
+          description: Document URL
+
+    IncomeDepartment:
+      type: object
+      properties:
+        lastDiscussedDate:
+          type: string
+          format: date
+          description: Last income plan discussion date
+        currentIncomeYears:
+          type: number
+          readOnly: true
+          description: Projected income years with current plan (calculated)
+        desiredIncomeYears:
+          type: number
+          description: Desired years of income to fund
+        withdrawalRate10YearPercentage:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: 10-year sustainable withdrawal rate
+        incomeNeedTravel:
+          type: number
+          minimum: 0
+          description: Additional annual income need for travel
+        otherGoalsAndNotes:
+          type: string
+          description: Notes about housing, vehicles, other goals
+        explanation:
+          type: string
+          description: Income strategy notes
+        wealthCoachNotes:
+          type: string
+          description: Additional notes for Wealth Coach
+        opportunities:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanningOpportunity'
+        comfortSpectrum:
+          $ref: '#/components/schemas/ComfortSpectrum'
+        referencedDocuments:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReferencedDocument'
+
+    NetWorth:
+      type: object
+      required:
+        - amount
+        - asOfDate
+      properties:
+        amount:
+          type: number
+          minimum: 0
+        asOfDate:
+          type: string
+          format: date
+
+    HousekeepingItem:
+      type: object
+      required:
+        - item
+      properties:
+        item:
+          type: string
+          description: Housekeeping item description
+        status:
+          type: string
+          enum: [pending, in_progress, completed]
+        dueDate:
+          type: string
+          format: date
+
+    TeamMember:
+      type: object
+      properties:
+        userId:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+
+    NextMeeting:
+      type: object
+      required:
+        - date
+      properties:
+        date:
+          type: string
+          format: date
+        topic:
+          type: string
+        notes:
+          type: string
+
+    Meeting:
+      type: object
+      required:
+        - id
+        - date
+      properties:
+        id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        attendees:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamMember'
+        preparedBy:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamMember'
+        reviewedBy:
+          $ref: '#/components/schemas/TeamMember'
+        nextMeeting:
+          $ref: '#/components/schemas/NextMeeting'
+        totalFocusMeetings:
+          type: integer
+          minimum: 0
+        wealthCoachingAnniversary:
+          type: string
+          format: date
+        housekeepingList:
+          type: array
+          items:
+            $ref: '#/components/schemas/HousekeepingItem'
+        teamNotes:
+          type: string
+
+    Household:
+      type: object
+      required:
+        - id
+        - clients
+      properties:
+        id:
+          type: string
+          format: uuid
+        clients:
+          type: array
+          items:
+            $ref: '#/components/schemas/Client'
+          minItems: 1
+        accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Account'
+        estatePlan:
+          $ref: '#/components/schemas/EstatePlan'
+        incomeDepartment:
+          $ref: '#/components/schemas/IncomeDepartment'
+        netWorth:
+          $ref: '#/components/schemas/NetWorth'
+        riskProfile:
+          type: string
+          enum: [conservative, moderate, balanced, growth, aggressive]
+        mortality:
+          type: string
+          description: Mortality assumption for planning
+        primaryResidenceValue:
+          type: number
+          minimum: 0
+        financialGoals:
+          type: string
+        isEvexiaAccountingClient:
+          type: boolean
+        hasPermissionToShareWithAccountant:
+          type: boolean
+        permissionToShareDate:
+          type: string
+          format: date
+        taxAndAccountingNotes:
+          type: string
+
+    LastMeetingRecap:
+      type: object
+      properties:
+        whatTheyDid:
+          type: array
+          items:
+            type: string
+          description: Client actions
+        whatEvexiaDid:
+          type: array
+          items:
+            type: string
+          description: Evexia actions
+        documentsRequested:
+          type: array
+          items:
+            type: string
+          description: Documents requested from client
+
+    MeetingAgendaItem:
+      type: object
+      required:
+        - topicNumber
+        - title
+      properties:
+        topicNumber:
+          type: integer
+        title:
+          type: string
+        notesToWealthCoach:
+          type: string
+        teamNotes:
+          type: string
+
+    Compass:
+      type: object
+      required:
+        - id
+        - meeting
+        - household
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Compass unique identifier
+        status:
+          type: string
+          enum: [draft, finalized]
+          readOnly: true
+        meeting:
+          $ref: '#/components/schemas/Meeting'
+        household:
+          $ref: '#/components/schemas/Household'
+        lastMeetingRecap:
+          $ref: '#/components/schemas/LastMeetingRecap'
+        meetingAgenda:
+          type: array
+          items:
+            $ref: '#/components/schemas/MeetingAgendaItem'
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+        updatedAt:
+          type: string
+          format: date-time
+          readOnly: true
+        finalizedAt:
+          type: string
+          format: date-time
+          readOnly: true
+
+    # ==================== UPDATE SCHEMAS (for PATCH) ====================
+    # All fields optional, no readOnly/calculated fields
+
+    ClientUpdate:
+      type: object
+      description: Client update payload - all fields optional, no calculated fields
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        dateOfRetirement:
+          type: string
+          format: date
+        isVulnerable:
+          type: boolean
+        hasCapacityIssues:
+          type: boolean
+        isBeingExploited:
+          type: boolean
+        vulnerabilityNotes:
+          type: string
+        isTaxSensitive:
+          type: boolean
+
+    AccountUpdate:
+      type: object
+      description: Account update payload - all fields optional, no calculated fields
+      properties:
+        name:
+          type: string
+        balance:
+          type: number
+          minimum: 0
+        allocation:
+          $ref: '#/components/schemas/AccountAllocation'
+        cumulativeDistributions:
+          type: number
+          minimum: 0
+        beneficiaries:
+          type: array
+          items:
+            $ref: '#/components/schemas/Beneficiary'
+
+    ComfortSpectrumUpdate:
+      type: object
+      description: Comfort Spectrum update - isInAlignment is calculated, not included
+      properties:
+        isOnFile:
+          type: boolean
+
+    IncomeDepartmentUpdate:
+      type: object
+      description: Income Department update - no calculated fields
+      properties:
+        lastDiscussedDate:
+          type: string
+          format: date
+        desiredIncomeYears:
+          type: number
+        withdrawalRate10YearPercentage:
+          type: number
+          minimum: 0
+          maximum: 100
+        incomeNeedTravel:
+          type: number
+          minimum: 0
+        otherGoalsAndNotes:
+          type: string
+        explanation:
+          type: string
+        wealthCoachNotes:
+          type: string
+        opportunities:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanningOpportunity'
+        comfortSpectrum:
+          $ref: '#/components/schemas/ComfortSpectrumUpdate'
+        referencedDocuments:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReferencedDocument'
+
+    HouseholdUpdate:
+      type: object
+      description: Household update payload - all fields optional
+      properties:
+        clients:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientUpdate'
+        accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccountUpdate'
+        estatePlan:
+          $ref: '#/components/schemas/EstatePlan'
+        incomeDepartment:
+          $ref: '#/components/schemas/IncomeDepartmentUpdate'
+        netWorth:
+          $ref: '#/components/schemas/NetWorth'
+        riskProfile:
+          type: string
+          enum: [conservative, moderate, balanced, growth, aggressive]
+        mortality:
+          type: string
+        primaryResidenceValue:
+          type: number
+          minimum: 0
+        financialGoals:
+          type: string
+        isEvexiaAccountingClient:
+          type: boolean
+        hasPermissionToShareWithAccountant:
+          type: boolean
+        permissionToShareDate:
+          type: string
+          format: date
+        taxAndAccountingNotes:
+          type: string
+
+    MeetingUpdate:
+      type: object
+      description: Meeting update payload - all fields optional
+      properties:
+        date:
+          type: string
+          format: date
+        attendees:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamMember'
+        preparedBy:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamMember'
+        reviewedBy:
+          $ref: '#/components/schemas/TeamMember'
+        nextMeeting:
+          $ref: '#/components/schemas/NextMeeting'
+        totalFocusMeetings:
+          type: integer
+          minimum: 0
+        wealthCoachingAnniversary:
+          type: string
+          format: date
+        housekeepingList:
+          type: array
+          items:
+            $ref: '#/components/schemas/HousekeepingItem'
+        teamNotes:
+          type: string
+
+    CompassUpdate:
+      type: object
+      description: Compass partial update payload - all fields optional, no readOnly fields
+      properties:
+        meeting:
+          $ref: '#/components/schemas/MeetingUpdate'
+        household:
+          $ref: '#/components/schemas/HouseholdUpdate'
+        lastMeetingRecap:
+          $ref: '#/components/schemas/LastMeetingRecap'
+        meetingAgenda:
+          type: array
+          items:
+            $ref: '#/components/schemas/MeetingAgendaItem'
