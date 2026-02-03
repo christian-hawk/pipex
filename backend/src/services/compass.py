@@ -74,17 +74,26 @@ def _assemble_meeting_payload(meeting: Meeting) -> dict:
     }
 
 
-def _assemble_clients_payload(db: Session, person_ids: list[UUID]) -> list[dict]:
+def _fetch_assumptions_by_person(
+    db: Session, person_ids: list[UUID]
+) -> dict[UUID, ClientAssumption]:
     if not person_ids:
-        return []
-    persons = db.query(Person).filter(Person.person_id.in_(person_ids)).all()
+        return {}
+    rows = (
+        db.query(ClientAssumption)
+        .filter(ClientAssumption.person_id.in_(person_ids))
+        .all()
+    )
+    return {a.person_id: a for a in rows}
+
+
+def _assemble_clients_payload(
+    persons: list[Person],
+    assumptions_by_person: dict[UUID, ClientAssumption],
+) -> list[dict]:
     clients = []
     for person in persons:
-        assumption = (
-            db.query(ClientAssumption)
-            .filter(ClientAssumption.person_id == person.person_id)
-            .first()
-        )
+        assumption = assumptions_by_person.get(person.person_id)
         clients.append({
             "id": str(person.person_id),
             "firstName": person.first_name,
@@ -117,15 +126,9 @@ def _assemble_accounts_payload(db: Session, household_id: UUID) -> list[dict]:
 
 
 def _assemble_estate_plan_payload(
-    db: Session, person_ids: list[UUID]
+    assumptions_by_person: dict[UUID, ClientAssumption],
 ) -> dict:
-    assumptions = (
-        db.query(ClientAssumption)
-        .filter(ClientAssumption.person_id.in_(person_ids))
-        .all()
-        if person_ids
-        else []
-    )
+    assumptions = list(assumptions_by_person.values())
     has_plan = any(a.estate_done_through_evexia for a in assumptions)
     docs_on_file = any(a.docs_on_file for a in assumptions)
     poa_active = any(a.poa_active for a in assumptions)
@@ -173,6 +176,13 @@ def assemble_compass_payload(db: Session, meeting: Meeting) -> dict:
     )
     person_ids = [m.person_id for m in members]
 
+    persons = (
+        db.query(Person).filter(Person.person_id.in_(person_ids)).all()
+        if person_ids
+        else []
+    )
+    assumptions_by_person = _fetch_assumptions_by_person(db, person_ids)
+
     net_worth = None
     if household and household.net_worth is not None:
         net_worth = {
@@ -184,9 +194,9 @@ def assemble_compass_payload(db: Session, meeting: Meeting) -> dict:
         "meeting": _assemble_meeting_payload(meeting),
         "household": {
             "id": str(meeting.household_id),
-            "clients": _assemble_clients_payload(db, person_ids),
+            "clients": _assemble_clients_payload(persons, assumptions_by_person),
             "accounts": _assemble_accounts_payload(db, meeting.household_id),
-            "estatePlan": _assemble_estate_plan_payload(db, person_ids),
+            "estatePlan": _assemble_estate_plan_payload(assumptions_by_person),
             "incomeDepartment": _assemble_income_department_payload(
                 db, meeting.household_id
             ),
