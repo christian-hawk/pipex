@@ -156,6 +156,24 @@ class TestAssembleCompassPayloadErrors:
         assert payload["household"]["accounts"] == []
 
 
+class TestCreateCompassErrors:
+
+    def test_db_error_raises_exception(
+        self, db_session, sample_meeting_with_household
+    ) -> None:
+        from unittest.mock import patch
+
+        from src.services.compass import create_compass
+
+        with patch.object(db_session, "flush", side_effect=Exception("db error")):
+            with pytest.raises(Exception, match="db error"):
+                create_compass(
+                    db=db_session,
+                    meeting=sample_meeting_with_household,
+                    created_by=uuid4(),
+                )
+
+
 class TestAssembleCompassPayloadHappyPath:
 
     def test_payload_contains_meeting_section(
