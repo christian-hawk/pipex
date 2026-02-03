@@ -55,6 +55,26 @@ class TestCompassEndpointErrors:
         assert response.status_code == 404
 
 
+class TestCompassGracefulDegradation:
+
+    def test_missing_external_data_still_returns_201(
+        self, client, sample_meeting_with_household
+    ) -> None:
+        activity_id = str(sample_meeting_with_household.meeting_id)
+        response = client.post("/api/v1/compass", json={"activityId": activity_id})
+        assert response.status_code == 201
+
+    def test_null_fields_when_external_data_unavailable(
+        self, client, sample_meeting_with_household
+    ) -> None:
+        activity_id = str(sample_meeting_with_household.meeting_id)
+        response = client.post("/api/v1/compass", json={"activityId": activity_id})
+        data = response.json()
+        assert data["household"]["netWorth"] is None
+        assert data["household"]["clients"] == []
+        assert data["household"]["accounts"] == []
+
+
 class TestCompassDuplicatePrevention:
 
     def test_existing_compass_returns_409(
