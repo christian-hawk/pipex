@@ -108,3 +108,49 @@ class TestInvokeDataFetcherErrors:
         result = await invoke_data_fetcher(fetcher, uuid4())
         assert result is not None
         assert result.status == "failed"
+
+
+class TestAssembleCompassPayloadErrors:
+
+    def test_missing_household_data_returns_null_fields(
+        self, db_session, sample_meeting_with_household
+    ) -> None:
+        from src.services.compass import assemble_compass_payload
+
+        payload = assemble_compass_payload(
+            db_session, sample_meeting_with_household
+        )
+        assert payload["household"]["netWorth"] is None
+
+    def test_missing_clients_returns_empty_array(self, db_session) -> None:
+        from datetime import date
+
+        from src.db.models.external_data.households import Household
+        from src.db.models.external_data.meetings import Meeting
+        from src.services.compass import assemble_compass_payload
+
+        household = Household(household_id=uuid4(), name="Empty Household")
+        db_session.add(household)
+        db_session.flush()
+
+        meeting = Meeting(
+            meeting_id=uuid4(),
+            household_id=household.household_id,
+            meeting_type="investment",
+            meeting_date=date(2025, 3, 15),
+        )
+        db_session.add(meeting)
+        db_session.flush()
+
+        payload = assemble_compass_payload(db_session, meeting)
+        assert payload["household"]["clients"] == []
+
+    def test_missing_accounts_returns_empty_array(
+        self, db_session, sample_meeting_with_household
+    ) -> None:
+        from src.services.compass import assemble_compass_payload
+
+        payload = assemble_compass_payload(
+            db_session, sample_meeting_with_household
+        )
+        assert payload["household"]["accounts"] == []
