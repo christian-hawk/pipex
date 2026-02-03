@@ -14,7 +14,7 @@ import src.db.models  # noqa: F401 - registers all models in Base.metadata
 config = context.config
 
 # Override sqlalchemy.url from environment
-config.set_main_option("sqlalchemy.url", secrets.DATABASE_URL)
+config.set_main_option("sqlalchemy.url", secrets.database_url)
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
