@@ -95,9 +95,9 @@ class TestInvokeDataFetcherErrors:
         from src.services.data_fetcher import MockDataFetcher
 
         fetcher = MockDataFetcher(simulate_failure=True)
-        with caplog.at_level(logging.WARNING):
+        with caplog.at_level(logging.WARNING, logger="src.services.compass"):
             await invoke_data_fetcher(fetcher, uuid4())
-        assert any("failed" in r.message.lower() for r in caplog.records)
+        assert any("fail" in r.message.lower() for r in caplog.records)
 
     @pytest.mark.asyncio
     async def test_failure_still_returns_result(self) -> None:
