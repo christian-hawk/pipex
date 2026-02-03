@@ -6,7 +6,7 @@ from sqlalchemy import pool
 from alembic import context
 
 from src.db.base import Base
-from src.config import settings
+from src.config import secrets
 import src.db.models  # noqa: F401 - registers all models in Base.metadata
 
 # this is the Alembic Config object, which provides
@@ -14,7 +14,7 @@ import src.db.models  # noqa: F401 - registers all models in Base.metadata
 config = context.config
 
 # Override sqlalchemy.url from environment
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
+config.set_main_option("sqlalchemy.url", secrets.DATABASE_URL)
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
