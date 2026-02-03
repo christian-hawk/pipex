@@ -5,6 +5,8 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
+from src.db.models.app.client_assumptions import ClientAssumption
+from src.db.models.app.household_planning import HouseholdPlanning
 from src.db.models.compass.snapshots import CompassSnapshot
 from src.db.models.external_data.accounts import Account
 from src.db.models.external_data.household_members import HouseholdMember
@@ -64,6 +66,99 @@ async def invoke_data_fetcher(
     return result
 
 
+def _assemble_meeting_payload(meeting: Meeting) -> dict:
+    return {
+        "id": str(meeting.meeting_id),
+        "date": str(meeting.meeting_date),
+        "teamNotes": meeting.team_notes,
+    }
+
+
+def _assemble_clients_payload(db: Session, person_ids: list[UUID]) -> list[dict]:
+    if not person_ids:
+        return []
+    persons = db.query(Person).filter(Person.person_id.in_(person_ids)).all()
+    clients = []
+    for person in persons:
+        assumption = (
+            db.query(ClientAssumption)
+            .filter(ClientAssumption.person_id == person.person_id)
+            .first()
+        )
+        clients.append({
+            "id": str(person.person_id),
+            "firstName": person.first_name,
+            "lastName": person.last_name,
+            "dateOfBirth": str(person.dob) if person.dob else None,
+            "dateOfRetirement": str(assumption.dor) if assumption and assumption.dor else None,
+            "isVulnerable": person.vulnerability_flag,
+            "hasCapacityIssues": assumption.diminished_capacity if assumption else False,
+            "isTaxSensitive": person.tax_sensitive_udf,
+        })
+    return clients
+
+
+def _assemble_accounts_payload(db: Session, household_id: UUID) -> list[dict]:
+    rows = db.query(Account).filter(Account.household_id == household_id).all()
+    accounts = []
+    for acct in rows:
+        accounts.append({
+            "id": str(acct.account_id),
+            "name": acct.name,
+            "balance": float(acct.balance),
+            "cumulativeDistributions": (
+                float(acct.cumulative_distributions)
+                if acct.cumulative_distributions
+                else 0
+            ),
+            "beneficiaries": [],
+        })
+    return accounts
+
+
+def _assemble_estate_plan_payload(
+    db: Session, person_ids: list[UUID]
+) -> dict:
+    assumptions = (
+        db.query(ClientAssumption)
+        .filter(ClientAssumption.person_id.in_(person_ids))
+        .all()
+        if person_ids
+        else []
+    )
+    has_plan = any(a.estate_done_through_evexia for a in assumptions)
+    docs_on_file = any(a.docs_on_file for a in assumptions)
+    poa_active = any(a.poa_active for a in assumptions)
+    return {
+        "hasPlan": has_plan,
+        "isManagedByEvexia": has_plan,
+        "areDocumentsOnFile": docs_on_file,
+        "powerOfAttorney": {
+            "hasFinancialPOA": poa_active,
+            "status": "active" if poa_active else "none",
+        },
+    }
+
+
+def _assemble_income_department_payload(
+    db: Session, household_id: UUID
+) -> dict:
+    planning = (
+        db.query(HouseholdPlanning)
+        .filter(HouseholdPlanning.household_id == household_id)
+        .first()
+    )
+    if not planning:
+        return {}
+    return {
+        "desiredIncomeYears": planning.income_years,
+        "withdrawalRate10YearPercentage": (
+            float(planning.withdrawal_rate) if planning.withdrawal_rate else None
+        ),
+        "financialGoals": planning.financial_goals,
+    }
+
+
 def assemble_compass_payload(db: Session, meeting: Meeting) -> dict:
     household = (
         db.query(Household)
@@ -78,40 +173,6 @@ def assemble_compass_payload(db: Session, meeting: Meeting) -> dict:
     )
     person_ids = [m.person_id for m in members]
 
-    clients = []
-    if person_ids:
-        persons = (
-            db.query(Person).filter(Person.person_id.in_(person_ids)).all()
-        )
-        for person in persons:
-            clients.append({
-                "id": str(person.person_id),
-                "firstName": person.first_name,
-                "lastName": person.last_name,
-                "dateOfBirth": str(person.dob) if person.dob else None,
-                "isVulnerable": person.vulnerability_flag,
-                "isTaxSensitive": person.tax_sensitive_udf,
-            })
-
-    accounts_rows = (
-        db.query(Account)
-        .filter(Account.household_id == meeting.household_id)
-        .all()
-    )
-    accounts = []
-    for acct in accounts_rows:
-        accounts.append({
-            "id": str(acct.account_id),
-            "name": acct.name,
-            "balance": float(acct.balance),
-            "cumulativeDistributions": (
-                float(acct.cumulative_distributions)
-                if acct.cumulative_distributions
-                else 0
-            ),
-            "beneficiaries": [],
-        })
-
     net_worth = None
     if household and household.net_worth is not None:
         net_worth = {
@@ -120,15 +181,15 @@ def assemble_compass_payload(db: Session, meeting: Meeting) -> dict:
         }
 
     return {
-        "meeting": {
-            "id": str(meeting.meeting_id),
-            "date": str(meeting.meeting_date),
-            "teamNotes": meeting.team_notes,
-        },
+        "meeting": _assemble_meeting_payload(meeting),
         "household": {
             "id": str(meeting.household_id),
-            "clients": clients,
-            "accounts": accounts,
+            "clients": _assemble_clients_payload(db, person_ids),
+            "accounts": _assemble_accounts_payload(db, meeting.household_id),
+            "estatePlan": _assemble_estate_plan_payload(db, person_ids),
+            "incomeDepartment": _assemble_income_department_payload(
+                db, meeting.household_id
+            ),
             "netWorth": net_worth,
             "riskProfile": household.risk_tolerance if household else None,
             "primaryResidenceValue": (
