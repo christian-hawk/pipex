@@ -174,6 +174,53 @@ class TestCreateCompassErrors:
                 )
 
 
+class TestCreateCompassHappyPath:
+
+    def test_create_compass_returns_snapshot(
+        self, db_session, compass_full_fixture
+    ) -> None:
+        from src.db.models.compass.snapshots import CompassSnapshot
+        from src.services.compass import create_compass
+
+        meeting = compass_full_fixture["meeting"]
+        result = create_compass(db=db_session, meeting=meeting)
+        assert isinstance(result, CompassSnapshot)
+
+    def test_compass_has_status_draft(
+        self, db_session, compass_full_fixture
+    ) -> None:
+        from src.services.compass import create_compass
+
+        meeting = compass_full_fixture["meeting"]
+        result = create_compass(db=db_session, meeting=meeting)
+        assert result.status == "draft"
+
+    def test_compass_has_trigger_type_manual(
+        self, db_session, compass_full_fixture
+    ) -> None:
+        from src.services.compass import create_compass
+
+        meeting = compass_full_fixture["meeting"]
+        result = create_compass(db=db_session, meeting=meeting)
+        assert result.trigger_type == "manual"
+
+    def test_compass_has_created_by_from_param(
+        self, db_session, compass_full_fixture
+    ) -> None:
+        from src.db.models.auth.users import User
+        from src.services.compass import create_compass
+
+        user = User(user_id=uuid4(), email="advisor@evexia.com")
+        db_session.add(user)
+        db_session.flush()
+
+        meeting = compass_full_fixture["meeting"]
+        result = create_compass(
+            db=db_session, meeting=meeting, created_by=user.user_id
+        )
+        assert result.created_by == user.user_id
+
+
 class TestAssembleCompassPayloadHappyPath:
 
     def test_payload_contains_meeting_section(
