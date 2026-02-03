@@ -1,27 +1,19 @@
 """Test configuration and fixtures."""
 
-import os
 from collections.abc import Generator
 from datetime import date
 from uuid import uuid4
 
 import pytest
-from dotenv import load_dotenv
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
+from src.config import secrets
 from src.db.base import Base
 from src.db import models  # noqa: F401 - Import to register models with Base
 
-load_dotenv()
-
-TEST_DATABASE_URL = os.getenv(
-    "TEST_DATABASE_URL",
-    os.getenv("DATABASE_URL", "postgresql://user:password@localhost:5432/evexia"),
-)
-
-engine = create_engine(TEST_DATABASE_URL)
+engine = create_engine(secrets.database_url)
 TestingSessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 
