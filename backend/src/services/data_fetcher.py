@@ -19,5 +19,5 @@ class MockDataFetcher:
 
     async def fetch_data_for_activity(self, activity_id: UUID) -> DataFetchResult:
         if self.simulate_failure:
-            return DataFetchResult(status="failed", errors=["Simulated failure"])
-        return DataFetchResult(status="success")
+            return DataFetchResult(status="failed", activity_id=activity_id, errors=["Simulated failure"])
+        return DataFetchResult(status="success", activity_id=activity_id)
