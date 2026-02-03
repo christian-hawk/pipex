@@ -75,3 +75,26 @@ class TestDataFetchResultHappyPath:
         result = DataFetchResult.model_validate({"status": "success"})
         assert result.entities_created == 0
         assert result.errors == []
+
+
+class TestClientResponseSchemaErrors:
+
+    def test_client_without_date_of_birth_raises_validation_error(self) -> None:
+        from src.schemas.compass import ClientResponse
+
+        with pytest.raises(ValidationError):
+            ClientResponse.model_validate({
+                "id": str(uuid4()),
+                "firstName": "John",
+                "lastName": "Smith",
+            })
+
+    def test_account_with_negative_balance_raises_validation_error(self) -> None:
+        from src.schemas.compass import AccountResponse
+
+        with pytest.raises(ValidationError):
+            AccountResponse.model_validate({
+                "id": str(uuid4()),
+                "name": "Checking",
+                "balance": -100.0,
+            })
