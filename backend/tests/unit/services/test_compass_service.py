@@ -83,3 +83,28 @@ class TestCompassExistsForMeeting:
         from src.services.compass import compass_exists_for_meeting
 
         assert compass_exists_for_meeting(db_session, uuid4()) is False
+
+
+class TestInvokeDataFetcherErrors:
+
+    @pytest.mark.asyncio
+    async def test_failure_logs_warning(self, caplog) -> None:
+        import logging
+
+        from src.services.compass import invoke_data_fetcher
+        from src.services.data_fetcher import MockDataFetcher
+
+        fetcher = MockDataFetcher(simulate_failure=True)
+        with caplog.at_level(logging.WARNING):
+            await invoke_data_fetcher(fetcher, uuid4())
+        assert any("failed" in r.message.lower() for r in caplog.records)
+
+    @pytest.mark.asyncio
+    async def test_failure_still_returns_result(self) -> None:
+        from src.services.compass import invoke_data_fetcher
+        from src.services.data_fetcher import MockDataFetcher
+
+        fetcher = MockDataFetcher(simulate_failure=True)
+        result = await invoke_data_fetcher(fetcher, uuid4())
+        assert result is not None
+        assert result.status == "failed"
