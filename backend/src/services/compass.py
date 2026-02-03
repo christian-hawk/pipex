@@ -6,7 +6,11 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from src.db.models.compass.snapshots import CompassSnapshot
+from src.db.models.external_data.accounts import Account
+from src.db.models.external_data.household_members import HouseholdMember
+from src.db.models.external_data.households import Household
 from src.db.models.external_data.meetings import Meeting
+from src.db.models.external_data.persons import Person
 from src.schemas.compass import DataFetchResult
 from src.services.data_fetcher import DataFetcherService
 
@@ -58,6 +62,82 @@ async def invoke_data_fetcher(
             result.errors,
         )
     return result
+
+
+def assemble_compass_payload(db: Session, meeting: Meeting) -> dict:
+    household = (
+        db.query(Household)
+        .filter(Household.household_id == meeting.household_id)
+        .first()
+    )
+
+    members = (
+        db.query(HouseholdMember)
+        .filter(HouseholdMember.household_id == meeting.household_id)
+        .all()
+    )
+    person_ids = [m.person_id for m in members]
+
+    clients = []
+    if person_ids:
+        persons = (
+            db.query(Person).filter(Person.person_id.in_(person_ids)).all()
+        )
+        for person in persons:
+            clients.append({
+                "id": str(person.person_id),
+                "firstName": person.first_name,
+                "lastName": person.last_name,
+                "dateOfBirth": str(person.dob) if person.dob else None,
+                "isVulnerable": person.vulnerability_flag,
+                "isTaxSensitive": person.tax_sensitive_udf,
+            })
+
+    accounts_rows = (
+        db.query(Account)
+        .filter(Account.household_id == meeting.household_id)
+        .all()
+    )
+    accounts = []
+    for acct in accounts_rows:
+        accounts.append({
+            "id": str(acct.account_id),
+            "name": acct.name,
+            "balance": float(acct.balance),
+            "cumulativeDistributions": (
+                float(acct.cumulative_distributions)
+                if acct.cumulative_distributions
+                else 0
+            ),
+            "beneficiaries": [],
+        })
+
+    net_worth = None
+    if household and household.net_worth is not None:
+        net_worth = {
+            "amount": float(household.net_worth),
+            "asOfDate": str(meeting.meeting_date),
+        }
+
+    return {
+        "meeting": {
+            "id": str(meeting.meeting_id),
+            "date": str(meeting.meeting_date),
+            "teamNotes": meeting.team_notes,
+        },
+        "household": {
+            "id": str(meeting.household_id),
+            "clients": clients,
+            "accounts": accounts,
+            "netWorth": net_worth,
+            "riskProfile": household.risk_tolerance if household else None,
+            "primaryResidenceValue": (
+                float(household.primary_residence_value)
+                if household and household.primary_residence_value
+                else None
+            ),
+        },
+    }
 
 
 def compass_exists_for_meeting(db: Session, meeting_id: UUID) -> bool:
