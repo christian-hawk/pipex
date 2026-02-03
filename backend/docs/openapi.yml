@@ -87,12 +87,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LoginResponse'
+              example:
+                accessToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.refreshed...
+                refreshToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.newrefresh...
+                expiresIn: 3600
         '401':
           description: Invalid or expired refresh token
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: Unauthorized
+                message: Invalid or expired refresh token
+                statusCode: 401
 
   /compass:
     get:
@@ -173,6 +181,133 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Compass'
+              example:
+                id: 770e8400-e29b-41d4-a716-446655440099
+                status: draft
+                meeting:
+                  id: 880e8400-e29b-41d4-a716-446655440010
+                  date: "2025-03-15"
+                  attendees:
+                    - userId: aa0e8400-e29b-41d4-a716-446655440001
+                      displayName: Sarah Johnson
+                  preparedBy:
+                    - userId: bb0e8400-e29b-41d4-a716-446655440002
+                      displayName: Mike Chen
+                  reviewedBy:
+                    userId: cc0e8400-e29b-41d4-a716-446655440003
+                    displayName: Lisa Park
+                  nextMeeting:
+                    date: "2025-06-15"
+                    topic: Q2 Portfolio Review
+                    notes: Review income department allocation
+                  totalFocusMeetings: 12
+                  wealthCoachingAnniversary: "2020-01-15"
+                  housekeepingList:
+                    - item: Update beneficiary designations
+                      status: pending
+                      dueDate: "2025-04-01"
+                  teamNotes: Initial compass creation from activity
+                household:
+                  id: 660e8400-e29b-41d4-a716-446655440001
+                  clients:
+                    - id: dd0e8400-e29b-41d4-a716-446655440004
+                      firstName: John
+                      lastName: Smith
+                      dateOfBirth: "1965-08-22"
+                      dateOfRetirement: "2030-08-22"
+                      age: 59
+                      ageAtRetirement: 65
+                      isVulnerable: false
+                      hasCapacityIssues: false
+                      isBeingExploited: false
+                      vulnerabilityNotes: ""
+                      isTaxSensitive: true
+                  accounts:
+                    - id: ee0e8400-e29b-41d4-a716-446655440005
+                      name: Smith Joint Brokerage
+                      balance: 1250000.00
+                      allocation:
+                        incomePercent: 40.0
+                        growthPercent: 45.0
+                        reservePercent: 15.0
+                      cumulativeDistributions: 85000.00
+                      incomeYearsSustain: 12.5
+                      beneficiaries:
+                        - personId: ff0e8400-e29b-41d4-a716-446655440006
+                          name: Jane Smith
+                          relationship: Spouse
+                          percentage: 100.0
+                  estatePlan:
+                    hasPlan: true
+                    isManagedByEvexia: true
+                    areDocumentsOnFile: true
+                    lastBeneficiaryReviewDate: "2024-06-15"
+                    notes: Estate plan reviewed annually
+                    powerOfAttorney:
+                      hasFinancialPOA: true
+                      status: active
+                      isOnFileWithEvexia: true
+                      isOnFileWithCustodian: true
+                    trustedContacts:
+                      - personId: 110e8400-e29b-41d4-a716-446655440007
+                        name: Robert Smith
+                        relationship: Son
+                        phone: "+1-555-0123"
+                        isInSchwab: true
+                  incomeDepartment:
+                    lastDiscussedDate: "2025-01-10"
+                    currentIncomeYears: 12.5
+                    desiredIncomeYears: 15.0
+                    withdrawalRate10YearPercentage: 4.2
+                    incomeNeedTravel: 25000.00
+                    otherGoalsAndNotes: Fund grandchildren education
+                    explanation: Current allocation supports 12.5 years of income
+                    wealthCoachNotes: Consider rebalancing toward income
+                    opportunities:
+                      - type: buy_discount
+                        description: Opportunity to add discounted bonds
+                        amount: 50000.00
+                        accountId: ee0e8400-e29b-41d4-a716-446655440005
+                    comfortSpectrum:
+                      isOnFile: true
+                      isInAlignment: true
+                    referencedDocuments:
+                      - name: Income Projection Report
+                        uri: https://docs.evexia.com/reports/income-2025
+                        type: pdf
+                  netWorth:
+                    amount: 2500000.00
+                    asOfDate: "2025-03-01"
+                  riskProfile: moderate
+                  mortality: age 92
+                  primaryResidenceValue: 650000.00
+                  financialGoals: Retire at 65, maintain current lifestyle
+                  isEvexiaAccountingClient: true
+                  hasPermissionToShareWithAccountant: true
+                  permissionToShareDate: "2024-01-15"
+                  taxAndAccountingNotes: Coordinate with CPA on RMD strategy
+                lastMeetingRecap:
+                  whatTheyDid:
+                    - Reviewed and signed updated beneficiary forms
+                    - Provided 2024 tax return to accounting team
+                  whatEvexiaDid:
+                    - Rebalanced growth allocation per Q4 review
+                    - Filed beneficiary update with Schwab
+                  documentsRequested:
+                    - 2024 W-2 statements
+                    - Updated trust documentation
+                meetingAgenda:
+                  - topicNumber: 1
+                    title: Portfolio Performance Review
+                    notesToWealthCoach: Focus on income sustainability
+                    teamNotes: Prepare YTD performance summary
+                  - topicNumber: 2
+                    title: Retirement Timeline Discussion
+                    notesToWealthCoach: Client considering early retirement
+                    teamNotes: Run updated projections
+                createdAt: "2025-03-10T14:30:00Z"
+                updatedAt: "2025-03-10T14:30:00Z"
+                finalizedAt: null
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -183,6 +318,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: Not Found
+                message: Activity not found
+                statusCode: 404
 
   /compass/{id}:
     get:
@@ -276,6 +415,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: Bad Request
+                message: Compass is already finalized and cannot be modified
+                statusCode: 400
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -569,12 +712,15 @@ components:
         error:
           type: string
           description: Error type
+          example: Error
         message:
           type: string
           description: Human-readable error message
+          example: An error occurred
         statusCode:
           type: integer
           description: HTTP status code
+          example: 400
 
     LoginRequest:
       type: object
@@ -717,45 +863,57 @@ components:
           type: string
           format: uuid
           description: Unique client identifier
+          example: dd0e8400-e29b-41d4-a716-446655440004
         firstName:
           type: string
           description: Client first name
+          example: John
         lastName:
           type: string
           description: Client last name
+          example: Smith
         dateOfBirth:
           type: string
           format: date
           description: Client date of birth
+          example: "1965-08-22"
         dateOfRetirement:
           type: string
           format: date
           description: Expected retirement date
+          example: "2030-08-22"
         age:
           type: integer
           minimum: 0
           readOnly: true
           description: Current age (calculated)
+          example: 59
         ageAtRetirement:
           type: integer
           minimum: 0
           readOnly: true
           description: Age at retirement (calculated)
+          example: 65
         isVulnerable:
           type: boolean
           description: Vulnerable client flag
+          example: false
         hasCapacityIssues:
           type: boolean
           description: Diminished capacity flag
+          example: false
         isBeingExploited:
           type: boolean
           description: Financial exploitation flag
+          example: false
         vulnerabilityNotes:
           type: string
           description: Notes about vulnerability status
+          example: ""
         isTaxSensitive:
           type: boolean
           description: Tax sensitive client flag
+          example: true
 
     Beneficiary:
       type: object
@@ -767,17 +925,21 @@ components:
           type: string
           format: uuid
           description: Person ID reference
+          example: ff0e8400-e29b-41d4-a716-446655440006
         name:
           type: string
           description: Beneficiary name
+          example: Jane Smith
         relationship:
           type: string
           description: Relationship to client
+          example: Spouse
         percentage:
           type: number
           minimum: 0
           maximum: 100
           description: Inheritance percentage
+          example: 100.0
 
     AccountAllocation:
       type: object
@@ -786,14 +948,17 @@ components:
           type: number
           minimum: 0
           maximum: 100
+          example: 40.0
         growthPercent:
           type: number
           minimum: 0
           maximum: 100
+          example: 45.0
         reservePercent:
           type: number
           minimum: 0
           maximum: 100
+          example: 15.0
 
     Account:
       type: object
@@ -806,24 +971,29 @@ components:
           type: string
           format: uuid
           description: Account identifier
+          example: ee0e8400-e29b-41d4-a716-446655440005
         name:
           type: string
           description: Account name
+          example: Smith Joint Brokerage
         balance:
           type: number
           minimum: 0
           description: Current market value
+          example: 1250000.00
         allocation:
           $ref: '#/components/schemas/AccountAllocation'
         cumulativeDistributions:
           type: number
           minimum: 0
           description: Total distributions from account
+          example: 85000.00
         incomeYearsSustain:
           type: number
           minimum: 0
           readOnly: true
           description: Years of income this account can sustain (calculated)
+          example: 12.5
         beneficiaries:
           type: array
           items:
@@ -838,15 +1008,20 @@ components:
         personId:
           type: string
           format: uuid
+          example: 110e8400-e29b-41d4-a716-446655440007
         name:
           type: string
+          example: Robert Smith
         relationship:
           type: string
+          example: Son
         phone:
           type: string
+          example: "+1-555-0123"
         isInSchwab:
           type: boolean
           description: Registered in Schwab
+          example: true
 
     PowerOfAttorney:
       type: object
@@ -854,16 +1029,20 @@ components:
         hasFinancialPOA:
           type: boolean
           description: Has financial POA
+          example: true
         status:
           type: string
           enum: [active, springing, none]
           description: POA status
+          example: active
         isOnFileWithEvexia:
           type: boolean
           description: POA copy on file with Evexia
+          example: true
         isOnFileWithCustodian:
           type: boolean
           description: POA registered with custodian
+          example: true
 
     EstatePlan:
       type: object
@@ -871,19 +1050,24 @@ components:
         hasPlan:
           type: boolean
           description: Has formal estate plan
+          example: true
         isManagedByEvexia:
           type: boolean
           description: Plan created through Evexia
+          example: true
         areDocumentsOnFile:
           type: boolean
           description: Documents on file with Evexia
+          example: true
         lastBeneficiaryReviewDate:
           type: string
           format: date
           description: Last beneficiary review date
+          example: "2024-06-15"
         notes:
           type: string
           description: Estate plan notes
+          example: Estate plan reviewed annually
         powerOfAttorney:
           $ref: '#/components/schemas/PowerOfAttorney'
         trustedContacts:
@@ -901,17 +1085,21 @@ components:
           type: string
           enum: [sweep_gains, buy_discount, other]
           description: Opportunity type
+          example: buy_discount
         description:
           type: string
           description: Opportunity description
+          example: Opportunity to add discounted bonds
         amount:
           type: number
           minimum: 0
           description: Dollar amount
+          example: 50000.00
         accountId:
           type: string
           format: uuid
           description: Related account ID
+          example: ee0e8400-e29b-41d4-a716-446655440005
 
     ComfortSpectrum:
       type: object
@@ -919,10 +1107,12 @@ components:
         isOnFile:
           type: boolean
           description: Comfort Spectrum analysis on file
+          example: true
         isInAlignment:
           type: boolean
           readOnly: true
           description: Plan aligned with Comfort Spectrum (calculated)
+          example: true
 
     ReferencedDocument:
       type: object
@@ -933,13 +1123,16 @@ components:
         name:
           type: string
           description: Document display name
+          example: Income Projection Report
         type:
           type: string
           description: Document type (spreadsheet, diagram, pdf, doc, img)
+          example: pdf
         uri:
           type: string
           format: uri
           description: Document URL
+          example: https://docs.evexia.com/reports/income-2025
 
     IncomeDepartment:
       type: object
@@ -948,31 +1141,39 @@ components:
           type: string
           format: date
           description: Last income plan discussion date
+          example: "2025-01-10"
         currentIncomeYears:
           type: number
           readOnly: true
           description: Projected income years with current plan (calculated)
+          example: 12.5
         desiredIncomeYears:
           type: number
           description: Desired years of income to fund
+          example: 15.0
         withdrawalRate10YearPercentage:
           type: number
           minimum: 0
           maximum: 100
           description: 10-year sustainable withdrawal rate
+          example: 4.2
         incomeNeedTravel:
           type: number
           minimum: 0
           description: Additional annual income need for travel
+          example: 25000.00
         otherGoalsAndNotes:
           type: string
           description: Notes about housing, vehicles, other goals
+          example: Fund grandchildren education
         explanation:
           type: string
           description: Income strategy notes
+          example: Current allocation supports 12.5 years of income
         wealthCoachNotes:
           type: string
           description: Additional notes for Wealth Coach
+          example: Consider rebalancing toward income
         opportunities:
           type: array
           items:
@@ -993,9 +1194,11 @@ components:
         amount:
           type: number
           minimum: 0
+          example: 2500000.00
         asOfDate:
           type: string
           format: date
+          example: "2025-03-01"
 
     HousekeepingItem:
       type: object
@@ -1005,12 +1208,15 @@ components:
         item:
           type: string
           description: Housekeeping item description
+          example: Update beneficiary designations
         status:
           type: string
           enum: [pending, in_progress, completed]
+          example: pending
         dueDate:
           type: string
           format: date
+          example: "2025-04-01"
 
     TeamMember:
       type: object
@@ -1018,8 +1224,10 @@ components:
         userId:
           type: string
           format: uuid
+          example: aa0e8400-e29b-41d4-a716-446655440001
         displayName:
           type: string
+          example: Sarah Johnson
 
     NextMeeting:
       type: object
@@ -1029,10 +1237,13 @@ components:
         date:
           type: string
           format: date
+          example: "2025-06-15"
         topic:
           type: string
+          example: Q2 Portfolio Review
         notes:
           type: string
+          example: Review income department allocation
 
     Meeting:
       type: object
@@ -1043,9 +1254,11 @@ components:
         id:
           type: string
           format: uuid
+          example: 880e8400-e29b-41d4-a716-446655440010
         date:
           type: string
           format: date
+          example: "2025-03-15"
         attendees:
           type: array
           items:
@@ -1061,15 +1274,18 @@ components:
         totalFocusMeetings:
           type: integer
           minimum: 0
+          example: 12
         wealthCoachingAnniversary:
           type: string
           format: date
+          example: "2020-01-15"
         housekeepingList:
           type: array
           items:
             $ref: '#/components/schemas/HousekeepingItem'
         teamNotes:
           type: string
+          example: Review all account allocations before next meeting
 
     Household:
       type: object
@@ -1080,6 +1296,7 @@ components:
         id:
           type: string
           format: uuid
+          example: 660e8400-e29b-41d4-a716-446655440001
         clients:
           type: array
           items:
@@ -1098,23 +1315,31 @@ components:
         riskProfile:
           type: string
           enum: [conservative, moderate, balanced, growth, aggressive]
+          example: moderate
         mortality:
           type: string
           description: Mortality assumption for planning
+          example: age 92
         primaryResidenceValue:
           type: number
           minimum: 0
+          example: 650000.00
         financialGoals:
           type: string
+          example: Retire at 65, maintain current lifestyle
         isEvexiaAccountingClient:
           type: boolean
+          example: true
         hasPermissionToShareWithAccountant:
           type: boolean
+          example: true
         permissionToShareDate:
           type: string
           format: date
+          example: "2024-01-15"
         taxAndAccountingNotes:
           type: string
+          example: Coordinate with CPA on RMD strategy
 
     LastMeetingRecap:
       type: object
@@ -1124,16 +1349,25 @@ components:
           items:
             type: string
           description: Client actions
+          example:
+            - Reviewed and signed updated beneficiary forms
+            - Provided 2024 tax return to accounting team
         whatEvexiaDid:
           type: array
           items:
             type: string
           description: Evexia actions
+          example:
+            - Rebalanced growth allocation per Q4 review
+            - Filed beneficiary update with Schwab
         documentsRequested:
           type: array
           items:
             type: string
           description: Documents requested from client
+          example:
+            - 2024 W-2 statements
+            - Updated trust documentation
 
     MeetingAgendaItem:
       type: object
@@ -1143,12 +1377,16 @@ components:
       properties:
         topicNumber:
           type: integer
+          example: 1
         title:
           type: string
+          example: Portfolio Performance Review
         notesToWealthCoach:
           type: string
+          example: Focus on income sustainability
         teamNotes:
           type: string
+          example: Prepare YTD performance summary
 
     Compass:
       type: object
@@ -1161,10 +1399,12 @@ components:
           type: string
           format: uuid
           description: Compass unique identifier
+          example: 770e8400-e29b-41d4-a716-446655440099
         status:
           type: string
           enum: [draft, finalized]
           readOnly: true
+          example: draft
         meeting:
           $ref: '#/components/schemas/Meeting'
         household:
@@ -1179,14 +1419,17 @@ components:
           type: string
           format: date-time
           readOnly: true
+          example: "2025-03-10T14:30:00Z"
         updatedAt:
           type: string
           format: date-time
           readOnly: true
+          example: "2025-03-10T14:30:00Z"
         finalizedAt:
           type: string
           format: date-time
           readOnly: true
+          example: null
 
     # ==================== UPDATE SCHEMAS (for PATCH) ====================
     # All fields optional, no readOnly/calculated fields
