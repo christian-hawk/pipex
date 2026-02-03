@@ -54,3 +54,32 @@ class TestGetActivityWithHousehold:
         )
         assert meeting.meeting_id == sample_meeting_with_household.meeting_id
         assert meeting.household_id is not None
+
+
+class TestCompassExistsForMeeting:
+
+    def test_returns_true_when_compass_exists(
+        self, db_session, sample_meeting_with_household
+    ) -> None:
+        from src.services.compass import compass_exists_for_meeting
+
+        from src.db.models.compass.snapshots import CompassSnapshot
+
+        snapshot = CompassSnapshot(
+            report_id=uuid4(),
+            meeting_id=sample_meeting_with_household.meeting_id,
+            trigger_type="manual",
+            status="draft",
+            payload={},
+        )
+        db_session.add(snapshot)
+        db_session.flush()
+
+        assert compass_exists_for_meeting(
+            db_session, sample_meeting_with_household.meeting_id
+        ) is True
+
+    def test_returns_false_when_no_compass(self, db_session) -> None:
+        from src.services.compass import compass_exists_for_meeting
+
+        assert compass_exists_for_meeting(db_session, uuid4()) is False
