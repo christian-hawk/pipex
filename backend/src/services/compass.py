@@ -1,7 +1,7 @@
 """Compass business logic for creating and managing compass reports."""
 
 import logging
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy.orm import Session
 
@@ -209,6 +209,23 @@ def assemble_compass_payload(db: Session, meeting: Meeting) -> dict:
             ),
         },
     }
+
+
+def create_compass(
+    db: Session, meeting: Meeting, created_by: UUID | None = None
+) -> CompassSnapshot:
+    payload = assemble_compass_payload(db, meeting)
+    snapshot = CompassSnapshot(
+        report_id=uuid4(),
+        meeting_id=meeting.meeting_id,
+        trigger_type="manual",
+        status="draft",
+        created_by=created_by,
+        payload=payload,
+    )
+    db.add(snapshot)
+    db.flush()
+    return snapshot
 
 
 def compass_exists_for_meeting(db: Session, meeting_id: UUID) -> bool:
