@@ -1,79 +1,54 @@
 # Evexia Compass Backend
 
 Backend API for Evexia Compass.
-# Backend configuration
 
-This backend loads non-secret configuration directly from environment variables and loads secrets from AWS Secrets Manager.
+## Configuration
 
-## Non-secret environment variables
+Configuration is split into two layers managed by `src/config/`:
 
-These are read as-is from the environment:
+| File | Purpose | Loaded by |
+|------|---------|-----------|
+| `.env` | App settings (non-secret) | `config/app.py` → `AppSettings` |
+| `.env.secrets` | Secret values (local only) | `config/secrets.py` → `LocalSecretSettings` |
+| AWS Secrets Manager | Secret values (non-local) | `config/secrets.py` → `_load_from_aws()` |
 
-- `CORS_ORIGINS`: Comma-separated list of allowed origins.
-- `DATABASE_URL`: Full database URL if you use it directly.
-
-Example:
-
-```bash
-export CORS_ORIGINS="https://app.example.com,https://admin.example.com"
-export APP_ENV="dev"
-```
-
-## Secret environment variables
-
-Secret values are stored in AWS Secrets Manager as a JSON object (string). The app fetches that JSON and then looks up specific keys based on env vars you provide.
-
-### Secret source
-
-By default, the app reads from this ARN:
-
-- `arn:aws:secretsmanager:us-east-1:752995910791:secret:dev-evexia-secret-manager-ixEUNJ`
-
-You can override the ARN by setting:
-
-- `SECRETS_MANAGER_ARN`
-
-### Secret key indirection (env vars vs secret keys)
-
-For each secret, the **environment variable** does **not** hold the secret value. It holds the **key name** to look up in the Secrets Manager JSON.
-
-Example Secrets Manager JSON:
-
-```json
-{
-  "DATABASE_USERNAME": "username-example",
-  "DATABASE_PASSWORD": "password-example",
-  "APIGW_API_KEY": "key-example"
-}
-```
-
-Example environment variables:
+### Quick start (local)
 
 ```bash
-export SECRETS_MANAGER_ARN="arn:aws:secretsmanager:us-east-1:752995910791:secret:dev-evexia-secret-manager-ixEUNJ"
-export DATABASE_USERNAME="DATABASE_USERNAME"
-export DATABASE_PASSWORD="DATABASE_PASSWORD"
-export APIGW_API_KEY="APIGW_API_KEY"
+cp .env.example .env
+cp .env.secrets.example .env.secrets
+# Edit .env.secrets with your local database credentials
 ```
 
-This means:
+### `.env` variables
 
-- `DATABASE_USERNAME` env var -> look up key `DATABASE_USERNAME` in the secret JSON
-- `DATABASE_PASSWORD` env var -> look up key `DATABASE_PASSWORD` in the secret JSON
-- `APIGW_API_KEY` env var -> look up key `APIGW_API_KEY` in the secret JSON
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `ENV` | yes | — | Environment name (`local`, `dev`, `staging`, `prod`) |
+| `CORS_ORIGINS` | no | `""` | Comma-separated allowed origins |
+| `DEBUG` | no | `false` | Enable debug mode |
 
-If you want different key names inside the secret JSON, set the env vars to those key names instead:
+### `.env.secrets` variables (local only)
+
+When `ENV=local`, secrets are read directly from `.env.secrets`:
+
+| Variable | Description |
+|----------|-------------|
+| `DATABASE_URL` | Full PostgreSQL connection string |
+| `DATABASE_USERNAME` | Database username |
+| `DATABASE_PASSWORD` | Database password |
+| `APIGW_API_KEY` | API Gateway key |
+
+### AWS Secrets Manager (non-local)
+
+When `ENV` is anything other than `local`, secrets are fetched from AWS Secrets Manager.
+
+The default ARN is configured in `config/secrets.py`. Override it with:
 
 ```bash
-export DATABASE_USERNAME="dbUser"
-export DATABASE_PASSWORD="dbPass"
-export APIGW_API_KEY="apiKey"
+export SECRETS_MANAGER_ARN="arn:aws:secretsmanager:..."
 ```
 
-## AWS permissions
+Each env var (`DATABASE_URL`, `DATABASE_USERNAME`, etc.) holds the **key name** to look up inside the Secrets Manager JSON payload, not the value itself.
 
-The process running the backend must have permission to read the secret:
-
-- `secretsmanager:GetSecretValue` on the configured ARN.
-
-AWS credentials and region can be provided by the usual AWS environment variables or instance role.
+Required IAM permission: `secretsmanager:GetSecretValue` on the configured ARN.
