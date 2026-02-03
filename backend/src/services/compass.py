@@ -4,6 +4,7 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
+from src.db.models.compass.snapshots import CompassSnapshot
 from src.db.models.external_data.meetings import Meeting
 
 
@@ -33,3 +34,12 @@ def get_activity_with_household(db: Session, activity_id: UUID) -> Meeting:
     if meeting is None:
         raise ActivityNotFoundError(activity_id)
     return meeting
+
+
+def compass_exists_for_meeting(db: Session, meeting_id: UUID) -> bool:
+    return (
+        db.query(CompassSnapshot)
+        .filter(CompassSnapshot.meeting_id == meeting_id)
+        .first()
+        is not None
+    )
