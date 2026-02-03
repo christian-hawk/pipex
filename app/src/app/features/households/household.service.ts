@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HouseholdApi } from './household.api';
-import { iHousehold, iHouseholdMember } from './household.interface';
+import { iActivity, iHousehold, iHouseholdMember } from './household.interface';
 import { map, Observable, tap } from 'rxjs';
 
 export interface MembersData {
@@ -29,13 +29,30 @@ export class HouseholdService {
 			role: data["role"],
 		};
 	}
+	// private dataToHousehold(data: any): iHousehold {
+	// 	return {
+	// 		household_id: data["household_id"],
+	// 		household_name: data["household_name"],
+	// 		members: data["members"].map((m: any) => this.dataToHouseholdMember(m)),
+	// 		servicing_advisor: data["servicing_advisor"],
+	// 		total_aum: data["total_aum"],
+	// 	};
+	// }
 	private dataToHousehold(data: any): iHousehold {
 		return {
-			household_id: data["household_id"],
-			household_name: data["household_name"],
-			members: data["members"].map((m: any) => this.dataToHouseholdMember(m)),
-			servicing_advisor: data["servicing_advisor"],
-			total_aum: data["total_aum"],
+			household_id: data["id"],
+			household_name: data["name"],
+			members: data["clientNames"],
+			total_aum: data["netWorth"],
+		};
+	}
+	private dataToActivity(data: any): iActivity {
+		return {
+			id: data["id"],
+			householdId: data["householdId"],
+			meetingType: data["meetingType"],
+			meetingDate: data["meetingDate"],
+			clientNames: data["clientNames"],
 		};
 	}
 
@@ -48,7 +65,7 @@ export class HouseholdService {
 
 	public searchByEmail(email: string): Observable<iHousehold> {
 		return this.api.searchByEmail(email)
-			.pipe( map((rs: any) => rs["households"]) )
+			.pipe( map((rs: any) => rs["data"]) )
 			.pipe(
 				map((rs: any[]) => this.dataToHousehold(rs[0]))
 			);
@@ -58,10 +75,15 @@ export class HouseholdService {
 		const advisor = h.servicing_advisor;
 		return {
 			members: h.members,
-			advisor: advisor,
+			advisor: advisor ?? "--",
 			total_aum: h.total_aum ?? 0,
 			total_members: h.members.length
 		};
+	}
+
+	public getActivitiesByClientId(id: string): Observable<iActivity[]> {
+		return this.api.getMeetingsById(id)
+			.pipe( map((rs: any) => rs["data"].map((a: any) => this.dataToActivity(a))) );
 	}
 
 	public getRandomHousehold(): iHousehold {

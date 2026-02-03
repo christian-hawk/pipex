@@ -10,7 +10,15 @@ export class HouseholdApi extends BaseApi {
 	}
 
 	public searchByEmail(email: string): Observable<any> {
-		return this.post(this.url("households/search").queryParams({ email}), null);
+		return this.get(this.url("households").queryParams({ client_email: email }));
+	}
+
+	public searchById(client_id: string): Observable<any> {
+		return this.post(this.url("households").queryParams({ client_id }), null);
+	}
+
+	public getMeetingsById(client_id: string): Observable<any> {
+		return this.get(this.url("activities").queryParams({ client_id }));
 	}
 
 }

@@ -167,10 +167,12 @@ export const EvexiaTheme = definePreset(Material, {
 			root: {
 				...panelColors,
 				borderRadius: '10px',
+				borderColor: 'var(--surface-border)',
 			},
 			header: {
 				...panelColors,
 				borderRadius: '10px',
+				borderColor: 'var(--surface-border)',
 			},
 		},
 		paginator: {
@@ -205,7 +207,7 @@ export const EvexiaTheme = definePreset(Material, {
 				activeBackground: 'var(--background-color)',
 			},
 			stepTitle: {
-				color: 'var(--surface-border)',
+				color: 'var(--surface-detail)',
 				activeColor: 'var(--primary)',
 			},
 		},

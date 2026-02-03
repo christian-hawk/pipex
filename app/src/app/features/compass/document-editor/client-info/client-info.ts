@@ -26,7 +26,6 @@ import { debounceTime, Subject } from 'rxjs';
 })
 export class ClientInfo extends BaseAppComponent implements OnInit {
 	@Input() collapsed: boolean = true;
-	@Input({ required: true }) client!: iClient;
 	public advisors: iSelectOption[] = [];
 
 	@Output() onChange: EventEmitter<any> = new EventEmitter<any>();

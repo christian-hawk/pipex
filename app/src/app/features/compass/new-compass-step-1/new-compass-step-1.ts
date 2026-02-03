@@ -14,8 +14,6 @@ import { SharedModule } from '@app/shared/shared.module';
 	selector: 'app-new-compass-step-1',
 	imports: [
 		SharedModule,
-		ClientDetails,
-		ClientSelector,
 		SearchBox,
 		HouseholdCard,
 	],
@@ -26,18 +24,16 @@ import { SharedModule } from '@app/shared/shared.module';
 	styleUrl: './new-compass-step-1.scss',
 })
 export class NewCompassStep1 extends BaseAppComponent {
-	public client?: iClient;
 	public household?: iHousehold;
-	@Output() clientSelected: EventEmitter<iClient> = new EventEmitter<iClient>();
+	@Output() onMeetingSelected: EventEmitter<string> = new EventEmitter<string>();
 	@Output() householdSelected: EventEmitter<iHousehold> = new EventEmitter<iHousehold>();
 
 	constructor (
 		private householdService: HouseholdService,
 	) { super(); }
 
-	public selectedClient(c: iClient) {
-		this.client = c;
-		this.clientSelected.emit(c);
+	public onCompassCreate(id: string) {
+		this.onMeetingSelected.emit(id);
 	}
 
 	public search(query: string) {

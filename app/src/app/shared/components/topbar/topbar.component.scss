@@ -55,7 +55,8 @@
 		display: inline-flex;
 		justify-content: center;
 		align-items: center;
-		color: var(--secondary);
+		color: var(--secondary-color);
+		background-color: vars.$surface-color;
 		border-radius: 50%;
 		width: 2.5rem;
 		height: 2.5rem;

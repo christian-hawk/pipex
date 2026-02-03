@@ -5,17 +5,17 @@ import { Observable } from "rxjs";
 @Injectable()
 export class CompassApi extends BaseApi {
 
-	public createCompass(data: any): Observable<any> {
-		return this.post(this.url("compass-workflow/initiate"), data);
+	public createCompass(activityId: string): Observable<any> {
+		return this.post(this.url("compass"), { activityId });
 	}
 
 	public getCompass(session_id: string): Observable<any> {
-		return this.get(this.url("compass-workflow/session/:session_id").params({ session_id }));
+		return this.get(this.url("compass/:session_id").params({ session_id }));
 	}
 
 	public compassUpdate(session: string, data: any): Observable<any> {
-		const url = this.url("compass-workflow/session/:session_id/fields").params({ session_id: session });
-		return this.put(url, data);
+		const url = this.url("compass/:session_id").params({ session_id: session });
+		return this.patch(url, data);
 	}
 
 	public getAdvisors(): Observable<string[]> {

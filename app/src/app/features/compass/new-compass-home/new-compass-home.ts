@@ -9,6 +9,7 @@ import { NewCompassStep2 } from '../new-compass-step-2/new-compass-step-2';
 import { NewCompassStep3 } from '../new-compass-step-3/new-compass-step-3';
 import { NewCompassStep4 } from '../new-compass-step-4/new-compass-step-4';
 import { NewCompassStepButtons } from '../new-compass-step-buttons/new-compass-step-buttons';
+import { iCompass } from '../compass.interface';
 
 @Component({
 	selector: 'app-new-compass-home',
@@ -26,10 +27,11 @@ import { NewCompassStepButtons } from '../new-compass-step-buttons/new-compass-s
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewCompassHome extends BaseAppComponent implements OnInit {
-	public step: number = 0;
+	public step: number = 1;
 	public showNext: boolean = false;
 	public showBack: boolean = false;
-	public client?: iClient;
+	public meetingId?: string;
+	public compass?: iCompass;
 
 	constructor (
 		public router: Router,
@@ -44,13 +46,14 @@ export class NewCompassHome extends BaseAppComponent implements OnInit {
 		this.router.navigate(["app"]);
 	}
 
-	public onClientSelect(client: iClient) {
-		this.client = client;
-		this.showNext = true;
-		this.refresh();
+	public onMeetingSelected(meetingId: string) {
+		this.meetingId = meetingId;
+		this.nextStep();
+		this.showNext = false;
 	}
-	public step2Ready() {
-		this.showNext = true;
+	public onCompassCreated(c: iCompass) {
+		this.compass = c;
+		this.showNext = (this.compass != null);
 		this.refresh();
 	}
 
@@ -63,6 +66,7 @@ export class NewCompassHome extends BaseAppComponent implements OnInit {
 		this.step--;
 		if (this.step === 1) {
 			this.showBack = false;
+			this.showNext = false;
 		}
 		this.refresh();
 	}

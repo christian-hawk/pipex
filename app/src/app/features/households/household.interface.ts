@@ -13,6 +13,14 @@ export interface iHousehold extends IObjectKeys {
 	household_id: string;
 	household_name: string;
 	members: iHouseholdMember[];
-	servicing_advisor: string;
-	total_aum: number | null;
+	servicing_advisor?: string;
+	total_aum?: number | null;
+}
+
+export interface iActivity extends IObjectKeys {
+	id: string;
+	householdId: string;
+	meetingType: string;
+	meetingDate?: Date;
+	clientNames?: string[];
 }

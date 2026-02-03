@@ -11,12 +11,12 @@ export class CompassService {
 		private api: CompassApi,
 	) { }
 
-	public createCompass(): Promise<any> {
-		return firstValueFrom(this.api.createCompass({}));
+	public createCompass(activityId: string): Promise<any> {
+		return firstValueFrom(this.api.createCompass(activityId));
 	}
 
 	public updateFields(session: string, data: any): Promise<any> {
-		console.log("updateing " + session, data);
+		console.log("updating " + session, data);
 
 		return new Promise((resolve, reject) => {
 			resolve(true);

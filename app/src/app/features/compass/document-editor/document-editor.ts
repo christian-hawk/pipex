@@ -1,5 +1,4 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { iClient } from '@app/features/clients/client.interface';
 import { BaseAppComponent } from '@app/shared/components/base-app.component';
 import { SharedModule } from '@app/shared/shared.module';
 import { ClientInfo } from "./client-info/client-info";
@@ -16,6 +15,7 @@ import { NextMeeting } from './next-meeting/next-meeting';
 import { MeetingCompletion } from './meeting-completion/meeting-completion';
 import { CompassService } from '../compass.service';
 import { CompassApi } from '../compass.api';
+import { iCompass } from '../compass.interface';
 
 @Component({
 	selector: 'app-document-editor',
@@ -41,7 +41,7 @@ import { CompassApi } from '../compass.api';
 	styleUrl: './document-editor.scss',
 })
 export class DocumentEditor extends BaseAppComponent implements OnInit {
-	@Input({ required: true }) client!: iClient;
+	@Input({ required: true }) compass!: iCompass;
 	public session: string = "";
 	public lastSave?: Date;
 

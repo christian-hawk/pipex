@@ -28,12 +28,12 @@ export class AuthService {
 				.subscribe({
 					next: (rs) => {
 						console.log("login rs: ", rs);
-						const token = rs.access_token;
+						const token = rs.accessToken;
 						if(!token) {
 							resolve(false);
 						}
 						this.store.setToken(token);
-						this.store.setExpiration(rs.expires_in);
+						// this.store.setExpiration(rs.expires_in);
 						resolve(true);
 					},
 					error: (err) => {
