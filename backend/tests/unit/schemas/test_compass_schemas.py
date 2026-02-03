@@ -77,6 +77,60 @@ class TestDataFetchResultHappyPath:
         assert result.errors == []
 
 
+class TestCompassResponseSerialization:
+
+    def test_full_compass_schema_serializes_correctly(self) -> None:
+        from src.schemas.compass import CompassResponse
+
+        data = {
+            "id": str(uuid4()),
+            "status": "draft",
+            "meeting": {
+                "id": str(uuid4()),
+                "date": "2025-03-15",
+                "teamNotes": "Review portfolio",
+            },
+            "household": {
+                "id": str(uuid4()),
+                "clients": [],
+            },
+            "createdAt": "2025-03-15T10:00:00Z",
+            "updatedAt": "2025-03-15T10:00:00Z",
+        }
+        response = CompassResponse.model_validate(data)
+        assert response.status == "draft"
+        assert response.meeting is not None
+        assert response.household is not None
+
+    def test_camel_case_aliases_work(self) -> None:
+        from src.schemas.compass import CompassResponse
+
+        compass_id = str(uuid4())
+        meeting_id = str(uuid4())
+        household_id = str(uuid4())
+        data = {
+            "id": compass_id,
+            "status": "draft",
+            "meeting": {
+                "id": meeting_id,
+                "date": "2025-03-15",
+                "teamNotes": "Notes here",
+            },
+            "household": {
+                "id": household_id,
+                "clients": [],
+            },
+            "createdAt": "2025-03-15T10:00:00Z",
+            "updatedAt": "2025-03-15T10:00:00Z",
+            "finalizedAt": None,
+        }
+        response = CompassResponse.model_validate(data)
+        serialized = response.model_dump(by_alias=True)
+        assert "createdAt" in serialized
+        assert "updatedAt" in serialized
+        assert serialized["meeting"]["teamNotes"] == "Notes here"
+
+
 class TestClientResponseSchemaErrors:
 
     def test_client_without_date_of_birth_raises_validation_error(self) -> None:
