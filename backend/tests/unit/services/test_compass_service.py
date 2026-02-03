@@ -154,3 +154,65 @@ class TestAssembleCompassPayloadErrors:
             db_session, sample_meeting_with_household
         )
         assert payload["household"]["accounts"] == []
+
+
+class TestAssembleCompassPayloadHappyPath:
+
+    def test_payload_contains_meeting_section(
+        self, db_session, compass_full_fixture
+    ) -> None:
+        from src.services.compass import assemble_compass_payload
+
+        meeting = compass_full_fixture["meeting"]
+        payload = assemble_compass_payload(db_session, meeting)
+        assert "meeting" in payload
+        assert payload["meeting"]["id"] == str(meeting.meeting_id)
+        assert payload["meeting"]["date"] == str(meeting.meeting_date)
+
+    def test_payload_contains_household_section(
+        self, db_session, compass_full_fixture
+    ) -> None:
+        from src.services.compass import assemble_compass_payload
+
+        meeting = compass_full_fixture["meeting"]
+        payload = assemble_compass_payload(db_session, meeting)
+        assert "household" in payload
+        household_id = str(compass_full_fixture["household"].household_id)
+        assert payload["household"]["id"] == household_id
+
+    def test_payload_contains_clients_array(
+        self, db_session, compass_full_fixture
+    ) -> None:
+        from src.services.compass import assemble_compass_payload
+
+        meeting = compass_full_fixture["meeting"]
+        payload = assemble_compass_payload(db_session, meeting)
+        assert len(payload["household"]["clients"]) == 2
+
+    def test_payload_contains_accounts_array(
+        self, db_session, compass_full_fixture
+    ) -> None:
+        from src.services.compass import assemble_compass_payload
+
+        meeting = compass_full_fixture["meeting"]
+        payload = assemble_compass_payload(db_session, meeting)
+        assert len(payload["household"]["accounts"]) == 1
+        assert payload["household"]["accounts"][0]["name"] == "Joint Investment"
+
+    def test_payload_contains_estate_plan_section(
+        self, db_session, compass_full_fixture
+    ) -> None:
+        from src.services.compass import assemble_compass_payload
+
+        meeting = compass_full_fixture["meeting"]
+        payload = assemble_compass_payload(db_session, meeting)
+        assert "estatePlan" in payload["household"]
+
+    def test_payload_contains_income_department_section(
+        self, db_session, compass_full_fixture
+    ) -> None:
+        from src.services.compass import assemble_compass_payload
+
+        meeting = compass_full_fixture["meeting"]
+        payload = assemble_compass_payload(db_session, meeting)
+        assert "incomeDepartment" in payload["household"]

@@ -245,3 +245,88 @@ def sample_meeting_with_household(db_session: Session, sample_household):
     db_session.add(meeting)
     db_session.flush()
     return meeting
+
+
+@pytest.fixture
+def compass_full_fixture(db_session: Session):
+    """Create a complete set of data for compass payload assembly tests."""
+    from decimal import Decimal
+
+    from src.db.models.external_data.accounts import Account
+    from src.db.models.external_data.household_members import HouseholdMember
+    from src.db.models.external_data.households import Household
+    from src.db.models.external_data.meetings import Meeting
+    from src.db.models.external_data.persons import Person
+
+    household = Household(
+        household_id=uuid4(),
+        name="Smith Family",
+        net_worth=Decimal("1500000.00"),
+        primary_residence_value=Decimal("500000.00"),
+        risk_tolerance="balanced",
+    )
+    db_session.add(household)
+    db_session.flush()
+
+    person_one = Person(
+        person_id=uuid4(),
+        first_name="John",
+        last_name="Smith",
+        dob=date(1970, 5, 20),
+        email="john@example.com",
+        vulnerability_flag=False,
+        tax_sensitive_udf=True,
+    )
+    person_two = Person(
+        person_id=uuid4(),
+        first_name="Jane",
+        last_name="Smith",
+        dob=date(1972, 8, 10),
+        email="jane@example.com",
+        vulnerability_flag=False,
+        tax_sensitive_udf=False,
+    )
+    db_session.add_all([person_one, person_two])
+    db_session.flush()
+
+    db_session.add_all([
+        HouseholdMember(
+            household_id=household.household_id,
+            person_id=person_one.person_id,
+            client_index=1,
+        ),
+        HouseholdMember(
+            household_id=household.household_id,
+            person_id=person_two.person_id,
+            client_index=2,
+        ),
+    ])
+    db_session.flush()
+
+    account = Account(
+        account_id=uuid4(),
+        household_id=household.household_id,
+        owner_id=person_one.person_id,
+        name="Joint Investment",
+        balance=Decimal("750000.00"),
+        cumulative_distributions=Decimal("25000.00"),
+    )
+    db_session.add(account)
+    db_session.flush()
+
+    meeting = Meeting(
+        meeting_id=uuid4(),
+        household_id=household.household_id,
+        meeting_type="investment",
+        meeting_date=date(2025, 3, 15),
+        team_notes="Review portfolio allocation",
+    )
+    db_session.add(meeting)
+    db_session.flush()
+
+    return {
+        "household": household,
+        "persons": [person_one, person_two],
+        "account": account,
+        "meeting": meeting,
+    }
