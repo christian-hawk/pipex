@@ -40,7 +40,7 @@ module "ecr" {
   source = "../../modules/ecr"
 
   scan_on_push = true
-  repositories = ["evexia/app", "evexia/api"]
+  repositories = ["evexia/app", "evexia/backend"]
 
   additional_tags = var.additional_tags
 }
@@ -313,7 +313,7 @@ module "ecs" {
   env_in_header_condition = true
   idle_timeout            = 600
   vpc_cidr                = var.vpc_cidr
-
+  secrets_manager_arn     = module.secret_manager.secret_arn
   # ALB Configurations
   alb_security_groups = [module.security_groups.security_group_info["ecs_load_balancer_security_group"].id]
 
@@ -323,29 +323,30 @@ module "ecs" {
   # ECS Task & Service Configuration
   containers = [
     {
-      name   = "api"
-      image  = "${data.aws_caller_identity.current.account_id}.dkr.ecr.${var.region}.amazonaws.com/evexia/api:latest"
+      name   = "backend"
+      image  = "${data.aws_caller_identity.current.account_id}.dkr.ecr.${var.region}.amazonaws.com/evexia/backend:latest"
       cpu    = 512
       memory = 1024
-      port   = 80
+      port   = 443
       environment = [
-        { name = "DATABASE_URL", value = "postgresql://${local.secrets["DATABASE_USERNAME"]}:${local.secrets["DATABASE_PASSWORD"]}@${module.rds.rds_address}:5432/${module.rds.db_name}" },
+        { name = "SECRET_MANAGER_ARN", value = module.secret_manager.secret_arn },
+        { name = "DATABASE_URL_SECRET_KEY", value = "DATABASE_URL" },
         { name = "PORT", value = "8000" },
         { name = "JWT_ALGORITHM", value = "HS256" },
         { name = "JWT_ACCESS_TOKEN_EXPIRES_MINUTES", value = "15" },
         { name = "JWT_REFRESH_TOKEN_EXPIRES_DAYS", value = "7" },
-        { name = "CORS_ORIGINS", value = "https://${var.environment}-${var.name}-api.onteammateai.com,https://${var.environment}-${var.name}-app.onteammateai.com" },
+        { name = "CORS_ORIGINS", value = "https://${var.environment}-${var.name}-backend.onteammateai.com,https://${var.environment}-${var.name}-app.onteammateai.com,http://localhost:4200" },  #remove localhost in stagin and production
       ]
       port_mapping = [
         {
-          containerPort = 80
-          hostPort      = 80
+          containerPort = 443
+          hostPort      = 443
         }
       ]
-      log_stream_name      = "api"
+      log_stream_name      = "backend"
       health_check_path    = "/"
       enable_load_balancer = true
-      use_https_tg         = false
+      use_https_tg         = true
       desired_count        = 1
     },
     {
@@ -538,6 +539,36 @@ module "step_functions_pipelines" {
       ]
     }
   ]
+
+  additional_tags = var.additional_tags
+}
+
+module "rds_monitoring" {
+  source = "../../modules/rds_monitoring"
+
+  name        = var.name
+  environment = var.environment
+  region      = var.region
+
+  db_instance_identifier = module.rds.identifier
+
+  additional_tags = var.additional_tags
+}
+
+module "ecs_monitoring" {
+  source = "../../modules/ecs_monitoring"
+
+  name        = var.name
+  environment = var.environment
+  region      = var.region
+
+  cluster_arn   = module.ecs.ecs_cluster_arn
+  service_names = module.ecs.ecs_service_names
+  alb_arn       = module.ecs.alb_arn
+  log_group_name = module.ecs.log_group_name
+  service_log_stream_prefixes = module.ecs.service_log_stream_prefixes
+
+  enable_alb_widgets = true
 
   additional_tags = var.additional_tags
 }
