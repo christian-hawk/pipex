@@ -23,7 +23,7 @@ import { Toaster } from '@app/services/toaster/toaster.service';
 	styleUrl: './new-compass-step-2.scss',
 })
 export class NewCompassStep2 extends BaseAppComponent implements OnInit {
-	@Input() meetingId?: string = "550e8400-e29b-41d4-a716-446655440000";
+	@Input({ required: true }) meetingId?: string = "";
 	@Output() ready: EventEmitter<boolean> = new EventEmitter<boolean>();
 	@Output() onCompassCreated: EventEmitter<iCompass> = new EventEmitter<iCompass>();
 

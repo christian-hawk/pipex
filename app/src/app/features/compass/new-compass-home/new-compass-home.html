@@ -18,7 +18,7 @@
 				<app-new-compass-step-1 (onMeetingSelected)="onMeetingSelected($event)" />
 			}
 			@case(2) {
-				<app-new-compass-step-2 (onCompassCreated)="onCompassCreated($event)" />
+				<app-new-compass-step-2 [meetingId]="meetingId" (onCompassCreated)="onCompassCreated($event)" />
 			}
 			@case(3) {
 				<app-new-compass-step-3 [compass]="compass!" />
