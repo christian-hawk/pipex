@@ -9,7 +9,7 @@ export class BaseAppComponent {
 	public setLoading(l:boolean, update:boolean=true): void {
 		this.loading = l;
 		if(!update) return;
-		this.cdr.detectChanges();
+		this.refresh();
 	}
 
 	public refresh = () => this.cdr.detectChanges();

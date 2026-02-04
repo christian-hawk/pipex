@@ -5,7 +5,7 @@ import { IsLogged } from './services/auth/auth-guard.service';
 import { Home } from './features/home/home/home';
 
 export const routes: Routes = [
-	{ path: '', redirectTo: 'app', pathMatch: 'full' },
+	{ path: '', redirectTo: 'login', pathMatch: 'full' },
 	{ path: 'login', component: LoginComponent, },
 	{
 		path: 'app',

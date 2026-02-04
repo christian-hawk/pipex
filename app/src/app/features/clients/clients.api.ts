@@ -6,7 +6,7 @@ import { Observable } from "rxjs";
 export class ClientsApi extends BaseApi {
 
 	public getClients(): Observable<any> {
-		return this.get(this.url("/clients"));
+		return this.get(this.url("clients"));
 	}
 
 }

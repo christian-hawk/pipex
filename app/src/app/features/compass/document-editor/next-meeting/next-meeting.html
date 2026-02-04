@@ -26,31 +26,39 @@
 		</div>
 		<div class="form-row">
 			<div class="half-width">
-				<app-switcher id="strategist" (checkedChange)="this.showStrategist = $event">Strategist at Next Meeting?</app-switcher>
+				<app-switcher id="strategist" (checkedChange)="onFieldChange('showStrategist', $event)">Strategist at Next Meeting?</app-switcher>
 			</div>
 			<div class="half-width strategist">
 				@if(showStrategist) {
-					<app-input
-						label="Strategist Name"
-					/>
+					   <app-input
+						   id="nextMeeting-strategistName"
+						   label="Strategist Name"
+						   (valueChange)="onFieldChange('strategistName', $event)"
+					   />
 				}
 			</div>
 			<div class="half-width">
-				<app-input
-					label="Next Meeting Date/Time"
-					type="datetime-local"
-				/>
+				   <app-input
+					   id="nextMeeting-dateTime"
+					   label="Next Meeting Date/Time"
+					   type="datetime-local"
+					   (valueChange)="onFieldChange('nextMeetingDateTime', $event)"
+				   />
 			</div>
 			<div class="half-width">
-				<app-input
-					label="Meeting Type"
-				/>
+				   <app-input
+					   id="nextMeeting-type"
+					   label="Meeting Type"
+					   (valueChange)="onFieldChange('meetingType', $event)"
+				   />
 			</div>
 			<div class="half-width">
-				<app-input
-					label="Location"
-					placeholder="e.g., Zoom"
-				/>
+				   <app-input
+					   id="nextMeeting-location"
+					   label="Location"
+					   placeholder="e.g., Zoom"
+					   (valueChange)="onFieldChange('location', $event)"
+				   />
 			</div>
 		</div>
 	</div>

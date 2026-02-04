@@ -28,20 +28,13 @@ export class AdvisorsChips extends BaseAppComponent implements OnInit {
 	) { super(); }
 
 	ngOnInit(): void {
-		if (this.type === "preparation") {
-			const advisors = this.compassService.getAdvisors();
-			// Shuffle advisors array
-			const shuffled = advisors
-				.map(value => ({ value, sort: Math.random() }))
-				.sort((a, b) => a.sort - b.sort)
-				.map(({ value }) => value);
-			// Pick half (rounded down)
-			const half = Math.floor(shuffled.length / 2);
-			this.advisors = shuffled.slice(0, half);
-		} else if (this.type === "reviewers") {
-			this.advisors = this.compassService.getAdvisors();
-		}
+		this.loadAdvisors();
 	}
+
+	public async loadAdvisors() {
+		this.advisors = await this.compassService.getAdvisors();
+	}
+
 	public toggleAdvisor(advisor: string) {
 		const idx = this.selected.indexOf(advisor);
 		if (idx > -1) {

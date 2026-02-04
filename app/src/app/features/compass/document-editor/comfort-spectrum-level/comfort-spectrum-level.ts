@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { SharedModule } from '@app/shared/shared.module';
 import { SelectModule } from 'primeng/select';
 import { FormsModule } from '@angular/forms';
@@ -18,6 +18,7 @@ import { FloatLabelModule } from 'primeng/floatlabel';
 })
 export class ComfortSpectrumLevel {
 	@Input() currentLevel: string = "green";
+	@Output() onChange: EventEmitter<any> = new EventEmitter<any>();
 
 	levels: any[];
 
@@ -30,4 +31,6 @@ export class ComfortSpectrumLevel {
 			{ name: 'Red - Needs Attention', code: 'red', color: '#F44336' }
 		];
 	}
+
+
 }

@@ -15,13 +15,13 @@
 	<div class="compass-content">
 		@switch (step) {
 			@case(1) {
-				<app-new-compass-step-1 (clientSelected)="onClientSelect($event)" />
+				<app-new-compass-step-1 (onMeetingSelected)="onMeetingSelected($event)" />
 			}
 			@case(2) {
-				<app-new-compass-step-2 (ready)="step2Ready()" />
+				<app-new-compass-step-2 [meetingId]="meetingId" (onCompassCreated)="onCompassCreated($event)" />
 			}
 			@case(3) {
-				<app-new-compass-step-3 [client]="client" />
+				<app-new-compass-step-3 [compass]="compass!" />
 			}
 			@case(4) {
 				<app-new-compass-step-4 />

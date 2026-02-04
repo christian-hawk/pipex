@@ -1,54 +1,49 @@
 <app-window
-	title="Last Meeting Recap"
-	[icon]="['fas', 'history']"
-	iconColor="orange"
-	[collapsable]="true"
-	[hideContent]="collapsed"
+  title="Last Meeting Recap"
+  [icon]="['fas', 'history']"
+  iconColor="orange"
+  [collapsable]="true"
+  [hideContent]="collapsed"
 >
-	<div class="panel-content">
-
-		<div class="form-row">
-			<h3>What They Did <app-badge type="redtail"/></h3>
-		</div>
-		<div>
-			@for (item of theyDid; let i = $index; track $index) {
-				<app-last-meeting-recap-item (onRemoveClick)="removeThey(i)" />
-			}
-		</div>
-		<div class="form-row">
-			<div class="button-add">
-				<app-button
-					type="secondary"
-					icon="plus"
-					caption="Add Item"
-					(action)="addThey()"
-				/>
-			</div>
-		</div>
-
-		<div class="form-row">
-			<h3>What Evexia Did <app-badge type="redtail"/></h3>
-		</div>
-		<div>
-			@for (item of weDid; let i = $index; track $index) {
-				<app-last-meeting-recap-item (onRemoveClick)="removeWe(i)" />
-			}
-		</div>
-		<div class="form-row">
-			<div class="button-add">
-				<app-button
-					type="secondary"
-					icon="plus"
-					caption="Add Item"
-					(action)="addWe()"
-				/>
-			</div>
-		</div>
-
-		<div class="form-row text-documents">
-			<app-text
-				label="Documents Requested"
-			/>
-		</div>
-	</div>
+  <div class="panel-content">
+    <div class="form-row">
+      <h3>What They Did <app-badge type="redtail"/></h3>
+    </div>
+    <div>
+      @for (item of theyDid; let i = $index; track $index) {
+        <app-last-meeting-recap-item (onRemoveClick)="removeThey(i)" />
+      }
+    </div>
+    <div class="form-row">
+      <div class="button-add">
+        <app-button
+          type="secondary"
+          icon="plus"
+          caption="Add Item"
+          (action)="addThey()"
+        />
+      </div>
+    </div>
+    <div class="form-row">
+      <h3>What Evexia Did <app-badge type="redtail"/></h3>
+    </div>
+    <div>
+      @for (item of weDid; let i = $index; track $index) {
+        <app-last-meeting-recap-item (onRemoveClick)="removeWe(i)" />
+      }
+    </div>
+    <div class="form-row">
+      <div class="button-add">
+        <app-button
+          type="secondary"
+          icon="plus"
+          caption="Add Item"
+          (action)="addWe()"
+        />
+      </div>
+    </div>
+    <div class="form-row text-documents">
+      <app-text id="lastMeeting-documentsRequested-text" label="Documents Requested" (valueChange)="onFieldChange('documentsRequested', $event)"/>
+    </div>
+  </div>
 </app-window>

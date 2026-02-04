@@ -1,0 +1,141 @@
+import { IObjectKeys } from "@app/shared/_general";
+
+export interface iCompass extends IObjectKeys {
+	id?: string;
+	meeting?: {
+		id?: string;
+		date?: string;
+		attendees?: Array<{
+			userId?: string;
+			displayName?: string;
+		}>;
+		preparedBy?: Array<{
+			userId?: string;
+			displayName?: string;
+		}>;
+		reviewedBy?: {
+			userId?: string;
+			displayName?: string;
+		};
+		nextMeeting?: {
+			date?: string;
+			topic?: string;
+			notes?: string;
+		};
+		totalFocusMeetings?: number;
+		wealthCoachingAnniversary?: string;
+		housekeepingList?: Array<{
+			item?: string;
+			status?: string;
+			dueDate?: string;
+		}>;
+		teamNotes?: string;
+	};
+	household?: {
+		id?: string;
+		clients?: Array<{
+			id?: string;
+			firstName?: string;
+			lastName?: string;
+			dateOfBirth?: string;
+			dateOfRetirement?: string;
+			age?: number;
+			ageAtRetirement?: number;
+			isVulnerable?: boolean;
+			hasCapacityIssues?: boolean;
+			isBeingExploited?: boolean;
+			vulnerabilityNotes?: string;
+			isTaxSensitive?: boolean;
+		}>;
+		accounts?: Array<{
+			id?: string;
+			name?: string;
+			balance?: number;
+			allocation?: {
+				incomePercent?: number;
+				growthPercent?: number;
+				reservePercent?: number;
+			};
+			cumulativeDistributions?: number;
+			incomeYearsSustain?: number;
+			beneficiaries?: Array<{
+				personId?: string;
+				name?: string;
+				relationship?: string;
+				percentage?: number;
+			}>;
+		}>;
+		estatePlan?: {
+			hasPlan?: boolean;
+			isManagedByEvexia?: boolean;
+			areDocumentsOnFile?: boolean;
+			lastBeneficiaryReviewDate?: string;
+			notes?: string;
+			powerOfAttorney?: {
+				hasFinancialPOA?: boolean;
+				status?: string;
+				isOnFileWithEvexia?: boolean;
+				isOnFileWithCustodian?: boolean;
+			};
+			trustedContacts?: Array<{
+				personId?: string;
+				name?: string;
+				relationship?: string;
+				phone?: string;
+				isInSchwab?: boolean;
+			}>;
+		};
+		incomeDepartment?: {
+			lastDiscussedDate?: string;
+			currentIncomeYears?: number;
+			desiredIncomeYears?: number;
+			withdrawalRate10YearPercentage?: number;
+			incomeNeedTravel?: number;
+			otherGoalsAndNotes?: string;
+			explanation?: string;
+			wealthCoachNotes?: string;
+			opportunities?: Array<{
+				type?: string;
+				description?: string;
+				amount?: number;
+				accountId?: string;
+			}>;
+			comfortSpectrum?: {
+				isOnFile?: boolean;
+				isInAlignment?: boolean;
+			};
+			referencedDocuments?: Array<{
+				name?: string;
+				uri?: string;
+				type?: string;
+			}>;
+		};
+		netWorth?: {
+			amount?: number;
+			asOfDate?: string;
+		};
+		riskProfile?: string;
+		mortality?: string;
+		primaryResidenceValue?: number;
+		financialGoals?: string;
+		isEvexiaAccountingClient?: boolean;
+		hasPermissionToShareWithAccountant?: boolean;
+		permissionToShareDate?: string;
+		taxAndAccountingNotes?: string;
+	};
+	status?: string;
+	lastMeetingRecap?: {
+		whatTheyDid?: string[];
+		whatEvexiaDid?: string[];
+		documentsRequested?: string[];
+	};
+	meetingAgenda?: Array<{
+		topicNumber?: number;
+		title?: string;
+		notesToWealthCoach?: string;
+		teamNotes?: string;
+	}>;
+	createdAt?: string;
+	updatedAt?: string;
+	finalizedAt?: string;
+}

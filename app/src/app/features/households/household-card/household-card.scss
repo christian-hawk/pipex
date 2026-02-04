@@ -27,7 +27,6 @@
 	justify-content: space-around;
 	margin-top: 20px;
 	padding: 20px 0;
-	border-bottom: 1px solid vars.$surface-border;
 	.info-box {
 		display: flex;
 		flex-direction: row;
@@ -46,14 +45,25 @@
 	}
 }
 
-.members-info {
+.members-info, .meetings-info {
+	border-top: 1px solid vars.$surface-border;
+	padding: 30px 0;
+	app-loading {
+		display: block;
+		position: relative;
+		min-height: 50px;
+		margin: 20px;
+	}
 	h5 {
 		font-size: 1rem;
 		margin: 0;
-		margin-top: 20px;
+		margin-bottom: 10px;
 	}
+	
 	.member-info {
 		font-weight: bold;
+		height: 30px;
+		padding-left: 5px;
 		.name {
 			font-weight: bold;
 		}
@@ -66,6 +76,23 @@
 			float: right;
 		}
 	}
+
+	.meeting {
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		.meeting-info {
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+			.name {
+				font-weight: bold;
+			}
+		}
+		.meeting-action {
+			flex: 0;
+			min-width: 200px;
+		}
+	}
+
 }
-
-

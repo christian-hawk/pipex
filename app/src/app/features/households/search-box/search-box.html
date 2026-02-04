@@ -1,12 +1,14 @@
 <div class="info-card">
 	<div class="form-row">
 		<app-input
+			[(value)]="query"
 			[preIcon]="['fas', 'search']"
 		/>
 		<app-button
 			type="primary"
 			caption="search"
 			icon="search"
+			(action)="search()"
 		/>
 	</div>
 </div>

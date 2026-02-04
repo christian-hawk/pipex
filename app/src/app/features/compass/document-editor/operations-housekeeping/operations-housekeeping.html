@@ -7,7 +7,9 @@
 >
 	<div class="form-row panel-content">
 		<app-text
+			id="adminNotes-text"
 			label="Administrative items to address"
+			(valueChange)="onFieldChange('adminNotes', $event)"
 		/>
 	</div>
 </app-window>

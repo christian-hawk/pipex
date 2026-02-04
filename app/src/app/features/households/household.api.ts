@@ -6,7 +6,19 @@ import { Observable } from "rxjs";
 export class HouseholdApi extends BaseApi {
 
 	public getHouseholds(): Observable<any> {
-		return this.get(this.url("/households"));
+		return this.get(this.url("households"));
+	}
+
+	public searchByEmail(email: string): Observable<any> {
+		return this.get(this.url("households").queryParams({ client_email: email }));
+	}
+
+	public searchById(client_id: string): Observable<any> {
+		return this.post(this.url("households").queryParams({ client_id }), null);
+	}
+
+	public getMeetingsById(client_id: string): Observable<any> {
+		return this.get(this.url("activities").queryParams({ client_id }));
 	}
 
 }

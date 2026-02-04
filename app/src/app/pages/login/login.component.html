@@ -24,10 +24,17 @@
 				/>
 				<app-button
 					caption="Entrar"
-					icon="monument"
+					icon="sign-in"
+					type="primary"
 					[loading]="loading"
+					(action)="login()"
 				/>
 			</div>
 		</form>
+		<hr style="margin: 2rem 0;">
+		<div style="display: flex; gap: 1rem; justify-content: space-around; width: 100%;">
+			<app-button caption="Simulate Admin" (action)="simulateAdmin()" style="flex: 1;"></app-button>
+			<app-button caption="Simulate User" (action)="simulateUser()" style="flex: 1;"></app-button>
+		</div>
 	</div>
 </div>
