@@ -344,7 +344,7 @@ module "ecs" {
         }
       ]
       log_stream_name      = "backend"
-      health_check_path    = "/"
+      health_check_path    = "/api/v1/health"
       enable_load_balancer = true
       use_https_tg         = true
       desired_count        = 1
