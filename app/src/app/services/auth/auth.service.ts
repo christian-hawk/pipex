@@ -38,7 +38,7 @@ export class AuthService {
 					},
 					error: (err) => {
 						this.toaster.error("error on login!");
-						reject();
+                        reject(err);
 					},
 	
 				})
