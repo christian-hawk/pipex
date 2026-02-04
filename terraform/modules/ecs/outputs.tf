@@ -21,3 +21,13 @@ output "alb_arn" {
   description = "The ARN of the Application Load Balancer."
   value       = aws_lb.this.arn
 }
+
+output "log_group_name" {
+  description = "CloudWatch log group name for ECS container logs."
+  value       = aws_cloudwatch_log_group.ecs.name
+}
+
+output "service_log_stream_prefixes" {
+  description = "Map of ECS service name to log stream prefix."
+  value       = { for container in var.containers : container.name => container.log_stream_name }
+}
