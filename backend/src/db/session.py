@@ -3,10 +3,10 @@ from collections.abc import Generator
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from src.config import settings
+from src.config import secrets
 
 
-engine = create_engine(settings.DATABASE_URL)
+engine = create_engine(secrets.database_url)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 
