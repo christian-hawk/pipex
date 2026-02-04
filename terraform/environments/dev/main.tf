@@ -329,6 +329,7 @@ module "ecs" {
       memory = 1024
       port   = 443
       environment = [
+        { name = "ENV", value = "dev" },
         { name = "SECRET_MANAGER_ARN", value = module.secret_manager.secret_arn },
         { name = "DATABASE_URL_SECRET_KEY", value = "DATABASE_URL" },
         { name = "PORT", value = "8000" },
