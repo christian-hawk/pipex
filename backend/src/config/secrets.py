@@ -79,7 +79,7 @@ def _load_from_aws() -> SecretSettings:
         database_url=_get_secret_value("DATABASE_URL"),
         database_username=_get_secret_value("DATABASE_USERNAME"),
         database_password=_get_secret_value("DATABASE_PASSWORD"),
-        api_gw_api_key=_get_secret_value("APIGW_API_KEY"),
+        apigw_api_key=_get_secret_value("APIGW_API_KEY"),
     )
 
 
