@@ -68,6 +68,16 @@ export class ApiService {
 			);
 	}
 
+	public patchApi(request: RequestBuilder, payload: any): Observable<any> {
+		const url = request.get();
+		this.debug(url, "PUT", payload);
+		return this.http
+			.patch(url, payload, this.ContentType(request))
+			.pipe(
+				catchError((err) => this.error(err))
+			);
+	}
+
 	public deleteApi(request: RequestBuilder): Observable<any> {
 		const url = request.get();
 		this.debug(url, "DELETE", null);

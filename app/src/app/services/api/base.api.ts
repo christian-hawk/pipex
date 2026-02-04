@@ -141,6 +141,15 @@ export class BaseApi {
 			.putApi(url, data);
 	}
 	/**
+	 * Performs a PATCH request.
+	 * @param url The `UrlBuilder` instance for the request.
+	 * @param data The payload to send.
+	 */
+	protected patch(url: RequestBuilder, data: any): Observable<any> {
+		return this.ApiService
+			.patchApi(url, data);
+	}
+	/**
 	 * Performs a DELETE request.
 	 * @param url The `UrlBuilder` instance for the request.
 	 */

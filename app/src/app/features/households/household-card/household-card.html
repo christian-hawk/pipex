@@ -4,12 +4,12 @@
 			<h4><fa-icon [icon]="['far', 'building']" /> {{household?.household_name}}</h4>
 			<span class="subtitle">Household ID: {{household?.household_id}}</span>
 		</div>
-		<app-button
-			type="success"
-		>
-			Start Compass
-			<fa-icon [icon]="['fas', 'arrow-right']" />
-		</app-button>
+		@if(defaultActivityId) {
+			<app-button type="success" (action)="createDefaultCompass()" >
+				Start Compass
+				<fa-icon [icon]="['fas', 'arrow-right']" />
+			</app-button>
+		}
 	</div>
 
 	<div class="house-info">
@@ -42,9 +42,31 @@
 		<h5>Household Members</h5>
 		@for(h of household?.members; track $index) {
 			<div class="member-info">
-				<span class="name">{{ h.full_name }}</span>
-				<span class="role">({{ h.role }})</span>
+				<span class="name">{{ h }}</span>
+				<!-- <span class="role">({{ h.role }})</span> -->
 				<app-badge type="orion" />
+			</div>
+		}
+	</div>
+
+	<div class="meetings-info">
+		<h5><fa-icon icon="calendar" /> Meetings & Activities</h5>
+		@if(loadingMeetings) {
+			<app-loading />
+		}
+		@for(m of meetings; track $index) {
+			<div class="meeting">
+				<div class="meeting-info">
+					<span class="name">{{ m.meetingType }}</span>
+					<span class="date">{{ m.meetingDate | date: 'longDate' }}</span>
+				</div>
+				<div class="meeting-action">
+					<app-button
+						type="primary"
+						caption="Create Compass"
+						(action)="createCompassById(m.id)"
+					/>
+				</div>
 			</div>
 		}
 	</div>
