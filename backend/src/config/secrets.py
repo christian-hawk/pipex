@@ -65,18 +65,8 @@ def _load_secret_payload() -> dict[str, str]:
     return json.loads(secret_str)
 
 
-def _get_secret_value(env_var_name: str) -> str:
-    """Resolve a secret value from AWS Secrets Manager.
-
-    The env var holds the KEY name inside the Secrets Manager JSON payload,
-    not the secret value itself.
-    Example: DATABASE_URL="db_connection_string"
-    → looks up payload["db_connection_string"] in AWS.
-    """
-    key = os.getenv(env_var_name)
-    if not key:
-        raise ValueError(f"Env var '{env_var_name}' is not set")
-
+def _get_secret_value(key: str) -> str:
+    """Resolve a secret value from AWS Secrets Manager."""
     payload = _load_secret_payload()
     value = payload.get(key)
     if value is None:
