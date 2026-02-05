@@ -1,34 +1,21 @@
-<app-window title="Client & Meeting Information" [icon]="['far', 'user']" iconColor="blue" [collapsable]="true" [hideContent]="collapsed">
-	<div class="panel-content">
+<p-panel
+	[toggleable]="false"
+	[collapsed]="hideContent"
+	class="w-full client-info"
+>
 
-		<div class="form-row">
-			<app-input label="Client Name"
-				[required]="true"
-				(valueChange)="onFieldChange('client_name', $event)" />
-			<app-input label="Last Meeting" type="date"
-				(valueChange)="onFieldChange('last_meeting', $event)" />
-			<app-input label="Date of Birth" type="date"
-				(valueChange)="onFieldChange('date_of_birth', $event)" />
-		</div>
-		<div class="form-row">
-			<div class="advisors">
-				<h3>Meeting Attendees</h3>
-				<app-advisors-chips />
-			</div>
-		</div>
-		<div class="form-row">
-			<div class="preparation">
-				<h3>Prepared By</h3>
-				<app-advisors-chips
-					type="preparation"
-				/>
-			</div>
-			<div class="reviewers">
-				<app-select
-					label="Reviewed By"
-					[options]="advisors"
-				/>
-			</div>
-		</div>
+	<div class="form-row">
+		<app-input label="First Name" [value]="client.firstName"
+			(valueChange)="onFieldChange('firstName', $event)" />
+		<app-input label="Last Name" [value]="client.lastName"
+			(valueChange)="onFieldChange('lastName', $event)" />
+		<app-input label="Date of Birth" type="date" [value]="client.dateOfBirth"
+			(valueChange)="onFieldChange('dateOfBirth', $event)" />
+		<app-input label="Date of Retirement" type="date" [value]="client.dateOfRetirement"
+			(valueChange)="onFieldChange('dateOfRetirement', $event)" />
 	</div>
-</app-window>
+
+	<div class="form-row">
+	</div>
+
+</p-panel>

@@ -16,12 +16,13 @@ import { MeetingCompletion } from './meeting-completion/meeting-completion';
 import { CompassService } from '../compass.service';
 import { CompassApi } from '../compass.api';
 import { iCompass } from '../compass.interface';
+import { HouseholdInfo } from './household-info/household-info';
 
 @Component({
 	selector: 'app-document-editor',
 	imports: [
 		SharedModule,
-		ClientInfo,
+		HouseholdInfo,
 		IncomeDepartment,
 		EstateInfo,
 		VulnerableStatus,
@@ -50,6 +51,7 @@ export class DocumentEditor extends BaseAppComponent implements OnInit {
 	) { super(); }
 
 	ngOnInit(): void {
+		console.log("edting compass ", this.compass);
 	}
 
 	public save(data: any) {
