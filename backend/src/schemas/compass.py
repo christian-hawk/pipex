@@ -1,0 +1,113 @@
+"""Pydantic schemas for Compass report creation and response."""
+
+from datetime import date, datetime
+from typing import Literal
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class CreateCompassRequest(BaseModel):
+    activity_id: UUID = Field(..., alias="activityId")
+
+
+class DataFetchResult(BaseModel):
+    status: Literal["success", "failed"]
+    activity_id: UUID | None = None
+    entities_created: int = Field(default=0, ge=0)
+    errors: list[str] = Field(default_factory=list)
+
+
+class ClientResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    id: UUID
+    first_name: str = Field(..., alias="firstName")
+    last_name: str = Field(..., alias="lastName")
+    date_of_birth: date = Field(..., alias="dateOfBirth")
+    date_of_retirement: date | None = Field(None, alias="dateOfRetirement")
+    is_vulnerable: bool = Field(False, alias="isVulnerable")
+    has_capacity_issues: bool = Field(False, alias="hasCapacityIssues")
+    is_tax_sensitive: bool = Field(False, alias="isTaxSensitive")
+
+
+class AccountResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    id: UUID
+    name: str
+    balance: float = Field(..., ge=0)
+    cumulative_distributions: float = Field(0, ge=0, alias="cumulativeDistributions")
+    beneficiaries: list[dict] = Field(default_factory=list)
+
+
+class PowerOfAttorneyResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    has_financial_poa: bool = Field(False, alias="hasFinancialPOA")
+    status: Literal["active", "springing", "none"] = "none"
+
+
+class EstatePlanResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    has_plan: bool = Field(False, alias="hasPlan")
+    is_managed_by_evexia: bool = Field(False, alias="isManagedByEvexia")
+    are_documents_on_file: bool = Field(False, alias="areDocumentsOnFile")
+    power_of_attorney: PowerOfAttorneyResponse | None = Field(
+        None, alias="powerOfAttorney"
+    )
+
+
+class IncomeDepartmentResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    desired_income_years: float | None = Field(None, alias="desiredIncomeYears")
+    withdrawal_rate_10_year_percentage: float | None = Field(
+        None, alias="withdrawalRate10YearPercentage"
+    )
+    financial_goals: str | None = Field(None, alias="financialGoals")
+
+
+class NetWorthResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    amount: float = Field(..., ge=0)
+    as_of_date: date = Field(..., alias="asOfDate")
+
+
+class MeetingResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    id: UUID
+    date: date
+    team_notes: str | None = Field(None, alias="teamNotes")
+
+
+class HouseholdResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    id: UUID
+    clients: list[ClientResponse] = Field(default_factory=list)
+    accounts: list[AccountResponse] = Field(default_factory=list)
+    estate_plan: EstatePlanResponse | None = Field(None, alias="estatePlan")
+    income_department: IncomeDepartmentResponse | None = Field(
+        None, alias="incomeDepartment"
+    )
+    net_worth: NetWorthResponse | None = Field(None, alias="netWorth")
+    risk_profile: str | None = Field(None, alias="riskProfile")
+    primary_residence_value: float | None = Field(
+        None, alias="primaryResidenceValue"
+    )
+
+
+class CompassResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    id: UUID
+    status: Literal["draft", "finalized"]
+    meeting: MeetingResponse
+    household: HouseholdResponse
+    created_at: datetime = Field(..., alias="createdAt")
+    updated_at: datetime = Field(..., alias="updatedAt")
+    finalized_at: datetime | None = Field(None, alias="finalizedAt")

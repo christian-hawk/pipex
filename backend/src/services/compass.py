@@ -1,0 +1,237 @@
+"""Compass business logic for creating and managing compass reports."""
+
+import logging
+from uuid import UUID, uuid4
+
+from sqlalchemy.orm import Session
+
+from src.db.models.app.client_assumptions import ClientAssumption
+from src.db.models.app.household_planning import HouseholdPlanning
+from src.db.models.compass.snapshots import CompassSnapshot
+from src.db.models.external_data.accounts import Account
+from src.db.models.external_data.household_members import HouseholdMember
+from src.db.models.external_data.households import Household
+from src.db.models.external_data.meetings import Meeting
+from src.db.models.external_data.persons import Person
+from src.schemas.compass import DataFetchResult
+from src.services.data_fetcher import DataFetcherService
+
+logger = logging.getLogger(__name__)
+
+
+class ActivityNotFoundError(Exception):
+
+    def __init__(self, activity_id: UUID) -> None:
+        self.activity_id = activity_id
+        super().__init__(f"Activity not found: {activity_id}")
+
+
+class CompassAlreadyExistsError(Exception):
+
+    def __init__(self, meeting_id: UUID) -> None:
+        self.meeting_id = meeting_id
+        super().__init__(f"Compass already exists for meeting: {meeting_id}")
+
+
+class ActivityHasNoHouseholdError(Exception):
+
+    def __init__(self, activity_id: UUID) -> None:
+        self.activity_id = activity_id
+        super().__init__(f"Activity has no household: {activity_id}")
+
+
+def get_activity_with_household(db: Session, activity_id: UUID) -> Meeting:
+    meeting = db.query(Meeting).filter(Meeting.meeting_id == activity_id).first()
+    if meeting is None:
+        raise ActivityNotFoundError(activity_id)
+    return meeting
+
+
+async def invoke_data_fetcher(
+    fetcher: DataFetcherService, activity_id: UUID
+) -> DataFetchResult:
+    try:
+        result = await fetcher.fetch_data_for_activity(activity_id)
+    except Exception:
+        logger.warning("Data fetcher failed for activity %s", activity_id)
+        return DataFetchResult(
+            status="failed", activity_id=activity_id, errors=["Data fetch failed"]
+        )
+    if result.status == "failed":
+        logger.warning(
+            "Data fetcher returned failure for activity %s: %s",
+            activity_id,
+            result.errors,
+        )
+    return result
+
+
+def _assemble_meeting_payload(meeting: Meeting) -> dict:
+    return {
+        "id": str(meeting.meeting_id),
+        "date": str(meeting.meeting_date),
+        "teamNotes": meeting.team_notes,
+    }
+
+
+def _fetch_assumptions_by_person(
+    db: Session, person_ids: list[UUID]
+) -> dict[UUID, ClientAssumption]:
+    if not person_ids:
+        return {}
+    rows = (
+        db.query(ClientAssumption)
+        .filter(ClientAssumption.person_id.in_(person_ids))
+        .all()
+    )
+    return {a.person_id: a for a in rows}
+
+
+def _assemble_clients_payload(
+    persons: list[Person],
+    assumptions_by_person: dict[UUID, ClientAssumption],
+) -> list[dict]:
+    clients = []
+    for person in persons:
+        assumption = assumptions_by_person.get(person.person_id)
+        clients.append({
+            "id": str(person.person_id),
+            "firstName": person.first_name,
+            "lastName": person.last_name,
+            "dateOfBirth": str(person.dob) if person.dob else None,
+            "dateOfRetirement": str(assumption.dor) if assumption and assumption.dor else None,
+            "isVulnerable": person.vulnerability_flag,
+            "hasCapacityIssues": assumption.diminished_capacity if assumption else False,
+            "isTaxSensitive": person.tax_sensitive_udf,
+        })
+    return clients
+
+
+def _assemble_accounts_payload(db: Session, household_id: UUID) -> list[dict]:
+    rows = db.query(Account).filter(Account.household_id == household_id).all()
+    accounts = []
+    for acct in rows:
+        accounts.append({
+            "id": str(acct.account_id),
+            "name": acct.name,
+            "balance": float(acct.balance),
+            "cumulativeDistributions": (
+                float(acct.cumulative_distributions)
+                if acct.cumulative_distributions
+                else 0
+            ),
+            "beneficiaries": [],
+        })
+    return accounts
+
+
+def _assemble_estate_plan_payload(
+    assumptions_by_person: dict[UUID, ClientAssumption],
+) -> dict:
+    assumptions = list(assumptions_by_person.values())
+    has_plan = any(a.estate_done_through_evexia for a in assumptions)
+    docs_on_file = any(a.docs_on_file for a in assumptions)
+    poa_active = any(a.poa_active for a in assumptions)
+    return {
+        "hasPlan": has_plan,
+        "isManagedByEvexia": has_plan,
+        "areDocumentsOnFile": docs_on_file,
+        "powerOfAttorney": {
+            "hasFinancialPOA": poa_active,
+            "status": "active" if poa_active else "none",
+        },
+    }
+
+
+def _assemble_income_department_payload(
+    db: Session, household_id: UUID
+) -> dict:
+    planning = (
+        db.query(HouseholdPlanning)
+        .filter(HouseholdPlanning.household_id == household_id)
+        .first()
+    )
+    if not planning:
+        return {}
+    return {
+        "desiredIncomeYears": planning.income_years,
+        "withdrawalRate10YearPercentage": (
+            float(planning.withdrawal_rate) if planning.withdrawal_rate else None
+        ),
+        "financialGoals": planning.financial_goals,
+    }
+
+
+def assemble_compass_payload(db: Session, meeting: Meeting) -> dict:
+    household = (
+        db.query(Household)
+        .filter(Household.household_id == meeting.household_id)
+        .first()
+    )
+
+    members = (
+        db.query(HouseholdMember)
+        .filter(HouseholdMember.household_id == meeting.household_id)
+        .all()
+    )
+    person_ids = [m.person_id for m in members]
+
+    persons = (
+        db.query(Person).filter(Person.person_id.in_(person_ids)).all()
+        if person_ids
+        else []
+    )
+    assumptions_by_person = _fetch_assumptions_by_person(db, person_ids)
+
+    net_worth = None
+    if household and household.net_worth is not None:
+        net_worth = {
+            "amount": float(household.net_worth),
+            "asOfDate": str(meeting.meeting_date),
+        }
+
+    return {
+        "meeting": _assemble_meeting_payload(meeting),
+        "household": {
+            "id": str(meeting.household_id),
+            "clients": _assemble_clients_payload(persons, assumptions_by_person),
+            "accounts": _assemble_accounts_payload(db, meeting.household_id),
+            "estatePlan": _assemble_estate_plan_payload(assumptions_by_person),
+            "incomeDepartment": _assemble_income_department_payload(
+                db, meeting.household_id
+            ),
+            "netWorth": net_worth,
+            "riskProfile": household.risk_tolerance if household else None,
+            "primaryResidenceValue": (
+                float(household.primary_residence_value)
+                if household and household.primary_residence_value
+                else None
+            ),
+        },
+    }
+
+
+def create_compass(
+    db: Session, meeting: Meeting, created_by: UUID | None = None
+) -> CompassSnapshot:
+    payload = assemble_compass_payload(db, meeting)
+    snapshot = CompassSnapshot(
+        report_id=uuid4(),
+        meeting_id=meeting.meeting_id,
+        trigger_type="manual",
+        status="draft",
+        created_by=created_by,
+        payload=payload,
+    )
+    db.add(snapshot)
+    db.flush()
+    return snapshot
+
+
+def compass_exists_for_meeting(db: Session, meeting_id: UUID) -> bool:
+    return (
+        db.query(CompassSnapshot)
+        .filter(CompassSnapshot.meeting_id == meeting_id)
+        .first()
+        is not None
+    )
