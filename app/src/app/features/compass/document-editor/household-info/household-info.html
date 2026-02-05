@@ -6,6 +6,18 @@
 				<app-client-info [client]="c" (onChange)="clientChange($index, $event)" />
 			}
 		</div>
+
+		<div class="form-row">
+			<app-input label="Next Meeting" type="date" [value]="meeting.nextMeeting?.date"
+				(valueChange)="onFieldChange('meeting.nextMeeting.date', $event)" />
+			<app-input label="Next Meeting Topic" [value]="meeting.nextMeeting?.topic"
+				(valueChange)="onFieldChange('meeting.nextMeeting.topic', $event)" />
+		</div>
+		<div class="form-row">
+			<app-text [value]="meeting.nextMeeting?.notes" label="Next Meeting Notes"
+				(valueChange)="onFieldChange('meeting.nextMeeting.notes', $event)"/>
+		</div>
+
 		<div class="form-row">
 			<div class="advisors">
 				<h3>Meeting Attendees</h3>

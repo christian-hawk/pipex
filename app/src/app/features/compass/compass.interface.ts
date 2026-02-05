@@ -72,12 +72,33 @@ export interface iCompassIncome extends IObjectKeys {
 	}>;
 }
 
+export interface iCompassEstate extends IObjectKeys {
+	hasPlan?: boolean;
+	isManagedByEvexia?: boolean;
+	areDocumentsOnFile?: boolean;
+	lastBeneficiaryReviewDate?: string;
+	notes?: string;
+	powerOfAttorney?: {
+		hasFinancialPOA?: boolean;
+		status?: string;
+		isOnFileWithEvexia?: boolean;
+		isOnFileWithCustodian?: boolean;
+	};
+	trustedContacts?: Array<{
+		personId?: string;
+		name?: string;
+		relationship?: string;
+		phone?: string;
+		isInSchwab?: boolean;
+	}>;
+}
+
 export interface iCompass extends IObjectKeys {
 	id?: string;
 	meeting?: iCompassMeeting;
 	household?: {
 		id?: string;
-		clients: iCompassClient[];
+		clients?: iCompassClient[];
 		accounts?: Array<{
 			id?: string;
 			name?: string;
@@ -96,26 +117,7 @@ export interface iCompass extends IObjectKeys {
 				percentage?: number;
 			}>;
 		}>;
-		estatePlan?: {
-			hasPlan?: boolean;
-			isManagedByEvexia?: boolean;
-			areDocumentsOnFile?: boolean;
-			lastBeneficiaryReviewDate?: string;
-			notes?: string;
-			powerOfAttorney?: {
-				hasFinancialPOA?: boolean;
-				status?: string;
-				isOnFileWithEvexia?: boolean;
-				isOnFileWithCustodian?: boolean;
-			};
-			trustedContacts?: Array<{
-				personId?: string;
-				name?: string;
-				relationship?: string;
-				phone?: string;
-				isInSchwab?: boolean;
-			}>;
-		};
+		estatePlan?: iCompassEstate;
 		incomeDepartment?: iCompassIncome;
 		netWorth?: {
 			amount?: number;
