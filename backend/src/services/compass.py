@@ -246,7 +246,14 @@ def compass_exists_for_meeting(db: Session, meeting_id: UUID) -> bool:
 
 def get_compass_by_id(db: Session, report_id: UUID) -> CompassSnapshot:
     """Retrieve a compass snapshot by its report ID."""
-    raise NotImplementedError
+    snapshot = (
+        db.query(CompassSnapshot)
+        .filter(CompassSnapshot.report_id == report_id)
+        .first()
+    )
+    if snapshot is None:
+        raise CompassNotFoundError(report_id)
+    return snapshot
 
 
 SECTION_MAPPING: dict[str, tuple[str, ...]] = {
@@ -272,4 +279,15 @@ def build_compass_response(
     snapshot: CompassSnapshot, sections: list[str] | None = None
 ) -> dict:
     """Build a compass response dict from a snapshot and optional sections filter."""
-    raise NotImplementedError
+    payload = snapshot.payload or {}
+    return {
+        "id": str(snapshot.report_id),
+        "status": snapshot.status,
+        "meeting": payload.get("meeting"),
+        "household": payload.get("household"),
+        "lastMeetingRecap": payload.get("lastMeetingRecap"),
+        "meetingAgenda": payload.get("meetingAgenda", []),
+        "createdAt": snapshot.created_at.isoformat() if snapshot.created_at else None,
+        "updatedAt": snapshot.updated_at.isoformat() if snapshot.updated_at else None,
+        "finalizedAt": snapshot.finalized_at.isoformat() if snapshot.finalized_at else None,
+    }
