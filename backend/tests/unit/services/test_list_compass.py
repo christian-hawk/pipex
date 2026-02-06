@@ -190,3 +190,30 @@ class TestListCompassFilters:
 
         assert summaries == []
         assert total == 0
+
+    def test_combined_filters_use_and_logic(
+        self, db_session: Session
+    ) -> None:
+        household = Household(household_id=uuid4(), name="Combined HH")
+        db_session.add(household)
+        db_session.flush()
+
+        _create_snapshot(
+            db_session, household_id=household.household_id, status="draft"
+        )
+        _create_snapshot(
+            db_session, household_id=household.household_id, status="finalized"
+        )
+        _create_snapshot(db_session, status="draft")  # different household
+
+        summaries, total = list_compass_reports(
+            db_session,
+            page=1,
+            limit=20,
+            household_id=household.household_id,
+            status="draft",
+        )
+
+        assert total == 1
+        assert summaries[0].household_name == "Combined HH"
+        assert summaries[0].status == "draft"

@@ -165,3 +165,28 @@ class TestListCompassFiltersEndpoint:
         body = response.json()
         assert len(body["data"]) == 1
         assert body["data"][0]["householdName"] == "Client HH"
+
+    def test_combined_filters(
+        self, client: TestClient, db_session: Session
+    ) -> None:
+        household = Household(household_id=uuid4(), name="Combined HH")
+        db_session.add(household)
+        db_session.flush()
+
+        _insert_compass_fixture(
+            db_session, household_id=household.household_id, status="draft"
+        )
+        _insert_compass_fixture(
+            db_session, household_id=household.household_id, status="finalized"
+        )
+        _insert_compass_fixture(db_session, status="draft")  # other household
+
+        response = client.get(
+            f"/api/v1/compass?household_id={household.household_id}&status=draft"
+        )
+
+        assert response.status_code == 200
+        body = response.json()
+        assert len(body["data"]) == 1
+        assert body["data"][0]["householdName"] == "Combined HH"
+        assert body["data"][0]["status"] == "draft"
