@@ -169,6 +169,9 @@ export class DocumentEditor extends BaseAppComponent implements OnInit, OnDestro
 		
 		this.setLoading(true);
 		try {
+			// First save any pending changes
+			await this.service.updateFields(this.session, this.compassData);
+			
 			const response = await fetch(`http://localhost:8000/api/v1/compass/${this.session}/calculate-fields`, {
 				method: 'POST',
 				headers: {
@@ -179,13 +182,16 @@ export class DocumentEditor extends BaseAppComponent implements OnInit, OnDestro
 			const result = await response.json();
 			
 			if (result.success) {
-				console.log('Computed fields calculated:', result.computed_fields);
+				console.log('Computed fields calculated:', result);
 				
 				// Reload the compass data to get the calculated fields
 				this.loadSavedData();
 				
 				// Show success message
-				alert(`Successfully calculated ${result.computed_fields?.length || 0} computed fields`);
+				alert(`Successfully calculated ${result.fields?.length || 0} computed fields`);
+			} else if (result.error) {
+				console.error('Failed to calculate fields:', result);
+				alert(result.error + (result.details ? ': ' + result.details : ''));
 			} else {
 				console.error('Failed to calculate fields:', result);
 				alert('Failed to calculate computed fields. Check console for details.');
@@ -240,8 +246,8 @@ export class DocumentEditor extends BaseAppComponent implements OnInit, OnDestro
 		this.loading = true;
 		try {
 			// Call the export endpoint
-			const response = await fetch(`http://localhost:8000/api/v1/compass/${this.session}/export-excel`, {
-				method: 'POST',
+			const response = await fetch(`http://localhost:8000/api/v1/compass/${this.session}/export/excel`, {
+				method: 'GET',
 				headers: {
 					'Content-Type': 'application/json'
 				}

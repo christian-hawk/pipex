@@ -10,12 +10,20 @@ export class CompassApi extends BaseApi {
 	}
 
 	public getCompass(session_id: string): Observable<any> {
-		return this.get(this.url("compass/:session_id").params({ session_id }));
+		return this.get(this.url("compass/session/:session_id").params({ session_id }));
 	}
 
 	public compassUpdate(session: string, data: any): Observable<any> {
 		const url = this.url("compass/:session_id").params({ session_id: session });
 		return this.patch(url, data);
+	}
+	
+	public calculateFields(session_id: string): Observable<any> {
+		return this.post(this.url("compass/:session_id/calculate-fields").params({ session_id }), {});
+	}
+	
+	public exportExcel(session_id: string): Observable<any> {
+		return this.get(this.url("compass/:session_id/export/excel").params({ session_id }));
 	}
 
 	public getAdvisors(): Observable<string[]> {

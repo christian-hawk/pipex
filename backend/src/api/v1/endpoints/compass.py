@@ -1,5 +1,6 @@
 """Compass endpoints for creating and retrieving compass reports."""
 
+from datetime import datetime
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -39,7 +40,6 @@ def create_compass(
     # For demo purposes, create a simple compass response
     # In production, this would integrate with the database
     import uuid
-    from datetime import datetime
     
     # Check if compass already exists for this activity
     if request.activity_id in activity_to_compass_map:
@@ -81,7 +81,6 @@ def create_compass(
 @router.get("/compass/session/{session_id}")
 def get_compass_by_session(session_id: str, activity_id: str = None) -> dict:
     """Get compass data by session ID (in-memory version for development)"""
-    from datetime import datetime
     import logging
     
     logger = logging.getLogger(__name__)
@@ -210,7 +209,6 @@ def update_compass_fields(session_id: str, data: dict) -> dict:
 def update_compass(session_id: str, data: dict) -> dict:
     """Update a compass document."""
     import logging
-    from datetime import datetime
     
     logger = logging.getLogger(__name__)
     
