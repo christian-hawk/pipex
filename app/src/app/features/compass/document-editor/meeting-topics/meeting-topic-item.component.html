@@ -17,24 +17,69 @@
 		</ng-template>
 		@if(!hideContent) {
 			<div class="panel-content">
+				<!-- Priority and Duration -->
+				@if(data.priority || data.duration) {
+					<div class="topic-meta">
+						@if(data.priority) {
+							<span class="priority-badge priority-{{data.priority}}">
+								<i class="pi pi-flag"></i> {{data.priority}}
+							</span>
+						}
+						@if(data.duration) {
+							<span class="duration-badge">
+								<i class="pi pi-clock"></i> {{data.duration}} min
+							</span>
+						}
+					</div>
+				}
+				
 				<div class="form-row">
 					<app-input
 						label="Topic Title"
 						[value]="data.title"
+						(valueChange)="updateField('title', $event)"
 					/>
 				</div>
 				<div class="form-row">
 					<app-text
 						label="Notes to Wealth Coach"
 						[value]="data.notes"
+						(valueChange)="updateField('notes', $event)"
 					/>
 				</div>
+				
+				<!-- Talking Points (if AI-generated) -->
+				@if(data.talking_points && data.talking_points.length > 0) {
+					<div class="talking-points">
+						<h5><i class="pi pi-comments"></i> Talking Points</h5>
+						<ul>
+							@for(point of data.talking_points; track point) {
+								<li>{{ point }}</li>
+							}
+						</ul>
+					</div>
+				}
+				
+				<!-- Action Items (if AI-generated) -->
+				@if(data.action_items && data.action_items.length > 0) {
+					<div class="action-items">
+						<h5><i class="pi pi-check-square"></i> Action Items</h5>
+						<ul>
+							@for(item of data.action_items; track item) {
+								<li>{{ item }}</li>
+							}
+						</ul>
+					</div>
+				}
+				
 				<div class="form-row">
 					<app-text
 						label="Live Meeting Notes"
 						[value]="data.live_notes"
+						(valueChange)="updateField('live_notes', $event)"
 					/>
 				</div>
+				
 				@if(data.type != "other" && data.type != "tax") {
 					<div class="item-checks">
 						@switch(data.type) {

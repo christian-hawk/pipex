@@ -10,15 +10,12 @@
 	user-select: none;
 	top: vars.$top-height;
 	left: 0;
-	transition:
-		transform var(--layout-section-transition-duration),
-		left var(--layout-section-transition-duration);
-	background-color: vars.$menu-color;
+	background-color: var(--menu-color);
 	border-radius: 0;
-	padding: 0;
+	padding: 1rem;
 	transform: translateX(0);
-	transition: transform 0.3s ease-in-out, width 0.3s ease-in-out; // Add width transition
-	padding-top: 20px;
+	transition: transform 0.3s ease-in-out, width 0.3s ease-in-out;
+	box-shadow: 2px 0 4px 0 rgba(0, 0, 0, 0.05);
 
 	.top-button {
 		padding: 5px 10px;

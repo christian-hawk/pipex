@@ -1,0 +1,160 @@
+{
+  "Comment": "TAI-Evexia Compass Data Extraction and Processing State Machine",
+  "StartAt": "ValidateInput",
+  "States": {
+    "ValidateInput": {
+      "Type": "Pass",
+      "Comment": "Validate and prepare input data",
+      "Parameters": {
+        "client_email.$": "$.client_email",
+        "client_id.$": "$.client_id",
+        "orion_key.$": "$.orion_key",
+        "meeting_id.$": "$.meeting_id",
+        "trigger_type.$": "$.trigger_type"
+      },
+      "ResultPath": "$.validated",
+      "Next": "ExtractDataParallel"
+    },
+    
+    "ExtractDataParallel": {
+      "Type": "Parallel",
+      "Comment": "Extract data from multiple sources in parallel",
+      "Branches": [
+        {
+          "StartAt": "ExtractRedtailData",
+          "States": {
+            "ExtractRedtailData": {
+              "Type": "Task",
+              "Comment": "Extract client demographics from Redtail CRM",
+              "Resource": "${ExtractRedtailFunctionArn}",
+              "Parameters": {
+                "client_email.$": "$.validated.client_email",
+                "client_id.$": "$.validated.client_id"
+              },
+              "ResultPath": "$.redtail",
+              "Retry": [
+                {
+                  "ErrorEquals": ["States.TaskFailed"],
+                  "IntervalSeconds": 2,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2.0
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "ResultPath": "$.error",
+                  "Next": "RedtailError"
+                }
+              ],
+              "End": true
+            },
+            "RedtailError": {
+              "Type": "Pass",
+              "Comment": "Handle Redtail extraction error",
+              "Result": {
+                "statusCode": 500,
+                "source": "redtail",
+                "error": "Redtail extraction failed",
+                "data": {}
+              },
+              "ResultPath": "$.redtail",
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "ExtractOrionData",
+          "States": {
+            "ExtractOrionData": {
+              "Type": "Task",
+              "Comment": "Extract portfolio data from Orion Advisor",
+              "Resource": "${ExtractOrionFunctionArn}",
+              "Parameters": {
+                "orion_key.$": "$.validated.orion_key",
+                "skip_orion.$": "$.skip_orion"
+              },
+              "ResultPath": "$.orion",
+              "Retry": [
+                {
+                  "ErrorEquals": ["States.TaskFailed"],
+                  "IntervalSeconds": 2,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2.0
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "ResultPath": "$.error",
+                  "Next": "OrionError"
+                }
+              ],
+              "End": true
+            },
+            "OrionError": {
+              "Type": "Pass",
+              "Comment": "Handle Orion extraction error",
+              "Result": {
+                "statusCode": 500,
+                "source": "orion",
+                "error": "Orion extraction failed",
+                "data": {
+                  "aum_total": 0,
+                  "qualified_balance": 0,
+                  "non_qualified_balance": 0,
+                  "account_count": 0,
+                  "accounts": []
+                }
+              },
+              "ResultPath": "$.orion",
+              "End": true
+            }
+          }
+        }
+      ],
+      "ResultPath": "$.extractionResults",
+      "Next": "ConsolidateData"
+    },
+    
+    "ConsolidateData": {
+      "Type": "Task",
+      "Comment": "Consolidate data from all sources",
+      "Resource": "${ConsolidateDataFunctionArn}",
+      "Parameters": {
+        "extractionResults.$": "$.extractionResults",
+        "meeting_id.$": "$.validated.meeting_id",
+        "trigger_type.$": "$.validated.trigger_type"
+      },
+      "ResultPath": "$.consolidation",
+      "Next": "PrepareOutput"
+    },
+    
+    "PrepareOutput": {
+      "Type": "Pass",
+      "Comment": "Prepare final output structure",
+      "Parameters": {
+        "statusCode": 200,
+        "message": "Compass data extraction completed successfully",
+        "meeting_id.$": "$.validated.meeting_id",
+        "extraction_timestamp.$": "$$.State.EnteredTime",
+        "demographics.$": "$.consolidation.consolidatedData.demographics",
+        "portfolio.$": "$.consolidation.consolidatedData.portfolio",
+        "accounts.$": "$.consolidation.consolidatedData.accounts",
+        "metadata": {
+          "sources.$": "$.consolidation.sources",
+          "field_count.$": "$.consolidation.field_count",
+          "execution_id.$": "$$.Execution.Id",
+          "state_machine_arn.$": "$$.StateMachine.Id"
+        }
+      },
+      "ResultPath": "$.finalOutput",
+      "Next": "Success"
+    },
+    
+    "Success": {
+      "Type": "Succeed",
+      "Comment": "Compass extraction completed successfully"
+    }
+  }
+}

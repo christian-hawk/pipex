@@ -26,13 +26,14 @@
 		</div>
 		<div class="form-row">
 			<div class="half-width">
-				<app-switcher id="strategist" (checkedChange)="onFieldChange('showStrategist', $event)">Strategist at Next Meeting?</app-switcher>
+				<app-switcher id="strategist" [checked]="showStrategist" (checkedChange)="onFieldChange('showStrategist', $event)">Strategist at Next Meeting?</app-switcher>
 			</div>
 			<div class="half-width strategist">
 				@if(showStrategist) {
 					   <app-input
 						   id="nextMeeting-strategistName"
 						   label="Strategist Name"
+						   [value]="strategistName"
 						   (valueChange)="onFieldChange('strategistName', $event)"
 					   />
 				}
@@ -42,6 +43,7 @@
 					   id="nextMeeting-dateTime"
 					   label="Next Meeting Date/Time"
 					   type="datetime-local"
+					   [value]="nextMeetingDateTime"
 					   (valueChange)="onFieldChange('nextMeetingDateTime', $event)"
 				   />
 			</div>
@@ -49,6 +51,7 @@
 				   <app-input
 					   id="nextMeeting-type"
 					   label="Meeting Type"
+					   [value]="meetingType"
 					   (valueChange)="onFieldChange('meetingType', $event)"
 				   />
 			</div>
@@ -57,6 +60,7 @@
 					   id="nextMeeting-location"
 					   label="Location"
 					   placeholder="e.g., Zoom"
+					   [value]="location"
 					   (valueChange)="onFieldChange('location', $event)"
 				   />
 			</div>

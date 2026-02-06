@@ -18,13 +18,17 @@
 				<app-new-compass-step-1 (onMeetingSelected)="onMeetingSelected($event)" />
 			}
 			@case(2) {
-				<app-new-compass-step-2 (onCompassCreated)="onCompassCreated($event)" />
+				<app-new-compass-step-2 
+					[meetingId]="meetingId"
+					[clientEmail]="clientEmail"
+					[clientId]="householdId"
+					(onCompassCreated)="onCompassCreated($event)" />
 			}
 			@case(3) {
 				<app-new-compass-step-3 [compass]="compass!" />
 			}
 			@case(4) {
-				<app-new-compass-step-4 />
+				<app-new-compass-step-4 [compass]="compass!" />
 			}
 		}
 	</div>

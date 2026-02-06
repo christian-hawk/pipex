@@ -22,6 +22,10 @@ class HouseholdSummary(BaseModel):
         serialization_alias="netWorth",
         description="Total household net worth",
     )
+    advisor: str | None = Field(
+        default="TeammateAI",
+        description="Advisor name"
+    )
 
 
 class HouseholdListResponse(BaseModel):

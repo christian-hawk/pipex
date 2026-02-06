@@ -1,1 +1,69 @@
-<p>new-compass-step-4 works!</p>
+<div class="export-container">
+	<div class="export-header">
+		<h2>Export Compass Document</h2>
+		<p class="subtitle">Your Compass document has been saved. Choose how you'd like to export it:</p>
+	</div>
+
+	<div class="export-options">
+		<!-- Excel Export -->
+		<div class="export-card">
+			<div class="export-icon excel">
+				<fa-icon [icon]="['fas', 'file-excel']" size="3x"></fa-icon>
+			</div>
+			<h3>Excel Document</h3>
+			<p>Professional spreadsheet with multiple tabs for detailed analysis</p>
+			<button class="btn btn-success" (click)="exportExcel()" [disabled]="loading">
+				<fa-icon [icon]="['fas', 'download']"></fa-icon>
+				Export to Excel
+			</button>
+		</div>
+
+		<!-- PDF Export -->
+		<div class="export-card">
+			<div class="export-icon pdf">
+				<fa-icon [icon]="['fas', 'file-pdf']" size="3x"></fa-icon>
+			</div>
+			<h3>PDF Document</h3>
+			<p>Print-ready document perfect for client meetings</p>
+			<button class="btn btn-danger" (click)="exportPDF()" [disabled]="loading || !pdfAvailable">
+				<fa-icon [icon]="['fas', 'download']"></fa-icon>
+				{{ pdfAvailable ? 'Export to PDF' : 'Coming Soon' }}
+			</button>
+		</div>
+
+		<!-- Email Export -->
+		<div class="export-card">
+			<div class="export-icon email">
+				<fa-icon [icon]="['fas', 'envelope']" size="3x"></fa-icon>
+			</div>
+			<h3>Email Document</h3>
+			<p>Send the document directly to client or team members</p>
+			<button class="btn btn-primary" (click)="emailDocument()" [disabled]="loading || !emailAvailable">
+				<fa-icon [icon]="['fas', 'paper-plane']"></fa-icon>
+				{{ emailAvailable ? 'Send Email' : 'Coming Soon' }}
+			</button>
+		</div>
+	</div>
+
+	<!-- Actions -->
+	<div class="export-actions">
+		<button class="btn btn-outline-primary" (click)="editDocument()">
+			<fa-icon [icon]="['fas', 'edit']"></fa-icon>
+			Edit Document
+		</button>
+		<button class="btn btn-primary" (click)="finishAndClose()">
+			<fa-icon [icon]="['fas', 'check']"></fa-icon>
+			Finish
+		</button>
+	</div>
+
+	<!-- Loading indicator -->
+	@if(loading) {
+		<div class="loading-overlay">
+			<div class="spinner-border text-primary" role="status">
+				<span class="sr-only">Processing...</span>
+			</div>
+			<p>Generating document...</p>
+		</div>
+	}
+</div>

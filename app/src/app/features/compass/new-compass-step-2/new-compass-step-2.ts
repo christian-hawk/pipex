@@ -24,6 +24,9 @@ import { Toaster } from '@app/services/toaster/toaster.service';
 })
 export class NewCompassStep2 extends BaseAppComponent implements OnInit {
 	@Input() meetingId?: string = "550e8400-e29b-41d4-a716-446655440000";
+	@Input() clientEmail?: string;
+	@Input() clientId?: string;
+	@Input() orionKey?: string;
 	@Output() ready: EventEmitter<boolean> = new EventEmitter<boolean>();
 	@Output() onCompassCreated: EventEmitter<iCompass> = new EventEmitter<iCompass>();
 
@@ -52,14 +55,42 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit {
 		this.load();
 	}
 
-	private load(): void {
+	private async load(): Promise<void> {
 		this.setLoading(true);
+		
+		// Check if compass already exists for this activity
+		const existingCompass = await this.checkExistingCompass();
+		if (existingCompass && !existingCompass.error) {
+			// Compass already exists, emit it and let the parent navigate to document editor
+			console.log("Found existing compass:", existingCompass);
+			this.onCompassCreated.emit(existingCompass);
+			this.setSync();
+			this.setLoading(false);
+			return;
+		}
+		
+		// No existing compass, create a new one
 		Promise.all([
 			this.refreshSources(),
 			this.createCompass(),
 		]).then(() => {
 			this.setLoading(false);
 		});
+	}
+	
+	private async checkExistingCompass(): Promise<any> {
+		if (!this.meetingId) {
+			return null;
+		}
+		
+		try {
+			const response = await fetch(`http://localhost:8000/api/v1/compass/by-activity/${this.meetingId}`);
+			const data = await response.json();
+			return data;
+		} catch (error) {
+			console.error("Error checking for existing compass:", error);
+			return null;
+		}
 	}
 
 	public setSync() {
@@ -88,19 +119,147 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit {
 		});
 	}
 
-	public createCompass(): Promise<void> {
-		return this.service.createCompass(this.meetingId!)
-			.then((rs) => {
-				console.log("rs ", rs);
-				this.onCompassCreated.emit(rs);
-				this.setSync();
-			})
-			.catch((err) => {
-				this.setFailedSync();
-				this.toaster.error("Error creating compass!");
-				console.error(err);
+	public async createCompass(): Promise<void> {
+		try {
+			// Update status for each sync card as we progress
+			this.updateSyncCardStatus('redtail', 'Syncing...', 'syncing');
+			
+			// Execute Step Functions with the provided parameters
+			const result = await this.service.executeStepFunctions({
+				client_email: this.clientEmail,
+				client_id: this.clientId || '9214', // Default to test client
+				orion_key: this.orionKey || 'GP-001', // Default to test key
+				meeting_id: this.meetingId
 			});
 
+			console.log("Step Functions result:", result);
+			
+			// Process the result and create compass document
+			const compassData = this.processStepFunctionsResult(result);
+			
+			// Create the actual compass document
+			const compass = await this.service.createCompass(this.meetingId!);
+			
+			// Merge the extracted data with the compass
+			const mergedCompass = { ...compass, ...compassData };
+			
+			this.onCompassCreated.emit(mergedCompass);
+			this.setSync();
+		} catch (err) {
+			this.setFailedSync();
+			this.toaster.error("Error creating compass!");
+			console.error(err);
+		}
+	}
+
+	private processStepFunctionsResult(result: any): any {
+		// Extract relevant data from Step Functions result
+		if (!result) {
+			return {};
+		}
+
+		// Get household data from localStorage for additional context
+		const householdData = localStorage.getItem('selectedHousehold');
+		let household = null;
+		if (householdData) {
+			household = JSON.parse(householdData);
+		}
+
+		// Map Step Functions data to compass interface structure
+		const demographics = result.demographics || {};
+		const portfolio = result.portfolio || {};
+		const accounts = result.accounts || [];
+		const metadata = result.metadata || {};
+		
+		// Build compass data structure matching iCompass interface
+		const compassData = {
+			household: {
+				id: household?.household_id || metadata.execution_id,
+				clients: [
+					{
+						id: household?.contact_id || '1',
+						firstName: demographics.client_name?.split(' ')[0] || household?.client_names?.[0]?.split(' ')[0] || '',
+						lastName: demographics.client_name?.split(' ').slice(1).join(' ') || household?.client_names?.[0]?.split(' ').slice(1).join(' ') || '',
+						dateOfBirth: demographics.client_dob,
+						age: this.calculateAge(demographics.client_dob),
+						email: demographics.email || household?.email
+					}
+				],
+				accounts: accounts.map((acc: any, index: number) => ({
+					id: acc.account_id || `account-${index}`,
+					name: acc.account_name || acc.name,
+					balance: acc.balance || 0,
+					allocation: {
+						incomePercent: acc.allocation?.income || 0,
+						growthPercent: acc.allocation?.growth || 0,
+						reservePercent: acc.allocation?.reserve || 0
+					}
+				})),
+				estatePlan: {
+					powerOfAttorney: {
+						hasFinancialPOA: !!demographics.poa_financial,
+						status: demographics.poa_financial ? 'active' : 'pending'
+					},
+					trustedContacts: demographics.trusted_contact ? [{
+						name: demographics.trusted_contact
+					}] : []
+				},
+				netWorth: {
+					amount: portfolio.total_assets || household?.net_worth || 0,
+					asOfDate: new Date().toISOString()
+				},
+				riskProfile: portfolio.risk_tolerance || 'moderate',
+				primaryResidenceValue: portfolio.primary_residence_value || 0,
+				taxAndAccountingNotes: demographics.notes || ''
+			},
+			meeting: {
+				id: this.meetingId,
+				date: new Date().toISOString(),
+				attendees: household?.advisor ? [{ displayName: household.advisor }] : [],
+				preparedBy: [{ displayName: household?.advisor || 'TeammateAI' }]
+			},
+			status: 'draft',
+			createdAt: new Date().toISOString(),
+			updatedAt: new Date().toISOString()
+		};
+
+		// Add spouse if present
+		if (demographics.spouse_name) {
+			compassData.household.clients.push({
+				id: '2',
+				firstName: demographics.spouse_name.split(' ')[0] || '',
+				lastName: demographics.spouse_name.split(' ').slice(1).join(' ') || '',
+				dateOfBirth: demographics.spouse_dob,
+				age: this.calculateAge(demographics.spouse_dob),
+				email: null
+			});
+		}
+
+		return compassData;
+	}
+
+	private calculateAge(dob: string | null): number | undefined {
+		if (!dob) return undefined;
+		const birthDate = new Date(dob);
+		const today = new Date();
+		let age = today.getFullYear() - birthDate.getFullYear();
+		const monthDiff = today.getMonth() - birthDate.getMonth();
+		if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+			age--;
+		}
+		return age;
+	}
+
+	private updateSyncCardStatus(type: string, status: string, state?: 'syncing' | 'synced' | 'failed'): void {
+		const cardIndex = this.syncCards.findIndex(card => card.type === type);
+		if (cardIndex !== -1) {
+			this.syncCards[cardIndex] = {
+				...this.syncCards[cardIndex],
+				status: status,
+				state: state,
+				last_sync: state === 'synced' ? new Date() : this.syncCards[cardIndex].last_sync
+			};
+		}
 	}
 
 }

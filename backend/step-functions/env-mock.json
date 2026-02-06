@@ -1,0 +1,19 @@
+{
+  "ExtractRedtailFunction": {
+    "USE_MOCK_DATA": "true",
+    "LOG_LEVEL": "INFO"
+  },
+  "ExtractOrionFunction": {
+    "USE_MOCK_DATA": "true",
+    "LOG_LEVEL": "INFO"
+  },
+  "ConsolidateDataFunction": {
+    "LOG_LEVEL": "INFO"
+  },
+  "CalculateRMDFunction": {
+    "LOG_LEVEL": "INFO"
+  },
+  "StoreDataFunction": {
+    "LOG_LEVEL": "INFO"
+  }
+}

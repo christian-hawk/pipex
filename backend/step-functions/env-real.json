@@ -1,0 +1,26 @@
+{
+  "ExtractRedtailFunction": {
+    "REDTAIL_API_KEY": "62888bde-f4db-49b4-92f4-f3c739e5f646",
+    "REDTAIL_USERNAME": "TeammateAI",
+    "REDTAIL_PASSWORD": "TeammateAI#2025",
+    "REDTAIL_USER_TOKEN": "643F8365-A2B8-4952-B4A7-FDF916DCA624",
+    "USE_MOCK_DATA": "false",
+    "LOG_LEVEL": "INFO"
+  },
+  "ExtractOrionFunction": {
+    "ORION_CLIENT_ID": "your_orion_username_here",
+    "ORION_CLIENT_SECRET": "your_orion_password_here",
+    "USE_MOCK_DATA": "true",
+    "LOG_LEVEL": "INFO"
+  },
+  "ConsolidateDataFunction": {
+    "LOG_LEVEL": "INFO"
+  },
+  "CalculateRMDFunction": {
+    "LOG_LEVEL": "INFO"
+  },
+  "StoreDataFunction": {
+    "DATABASE_URL": "postgresql://christophercampbell@localhost/compass_etl",
+    "LOG_LEVEL": "INFO"
+  }
+}

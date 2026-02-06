@@ -11,5 +11,6 @@
 @if(household) {
 	<app-household-card
 		[household]="household"
+		(createCompass)="onCreateCompass($event)"
 	/>
 }

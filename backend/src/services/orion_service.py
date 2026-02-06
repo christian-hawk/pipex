@@ -1,0 +1,166 @@
+"""Service layer for Orion Advisor integration."""
+
+import os
+import requests
+import logging
+from typing import Dict, Any, Optional, List
+from decimal import Decimal
+from datetime import datetime
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
+
+logger = logging.getLogger(__name__)
+
+class OrionService:
+    """Service for interacting with Orion Advisor API"""
+    
+    def __init__(self):
+        # Get session token from environment or Orion env file
+        self.session_token = os.getenv("ORION_SESSION_TOKEN")
+        
+        if not self.session_token:
+            # Try loading from evexia-dagster's .env.orion file
+            orion_env_path = "/Users/christophercampbell/Desktop/lemonade-stand/evexia-wealth/develop/evexia-dagster/.env.orion"
+            if os.path.exists(orion_env_path):
+                with open(orion_env_path, 'r') as f:
+                    for line in f:
+                        if line.startswith('API_TOKEN='):
+                            self.session_token = line.split('=', 1)[1].strip()
+                            break
+        
+        self.base_url = os.getenv("ORION_BASE_URL", "https://api.cloud.orionadvisor.com/api")
+        self.headers = {}
+        
+        if not self.session_token:
+            logger.warning("Orion session token not configured")
+        else:
+            self.headers = {
+                "accept": "application/json",
+                "cancellationToken": "demo",
+                "Authorization": f"Session {self.session_token}"
+            }
+            logger.info("Successfully configured Orion API")
+    
+    def search_clients(self, email: Optional[str] = None) -> List[Dict[str, Any]]:
+        """Search for clients in Orion by email"""
+        
+        if not self.session_token:
+            logger.warning("Orion not configured, returning empty list")
+            return []
+        
+        url = f"{self.base_url}/Clients"
+        
+        try:
+            # Orion client search endpoint
+            params = {}
+            if email:
+                params["search"] = email
+            
+            response = requests.get(url, headers=self.headers, params=params, timeout=30)
+            response.raise_for_status()
+            
+            data = response.json()
+            return data if isinstance(data, list) else []
+        except Exception as e:
+            logger.error(f"Failed to search Orion clients: {e}")
+            return []
+    
+    def get_client_accounts(self, client_id: str) -> List[Dict[str, Any]]:
+        """Get accounts for a specific client"""
+        
+        if not self.session_token:
+            logger.warning("Orion not configured, returning empty list")
+            return []
+        
+        url = f"{self.base_url}/Clients/{client_id}/Accounts"
+        
+        try:
+            response = requests.get(url, headers=self.headers, timeout=30)
+            response.raise_for_status()
+            
+            data = response.json()
+            return data if isinstance(data, list) else []
+        except Exception as e:
+            logger.error(f"Failed to get Orion accounts for client {client_id}: {e}")
+            return []
+    
+    def get_household_aum(self, household_id: str) -> Decimal:
+        """Get total AUM for a household"""
+        
+        if not self.session_token:
+            logger.warning("Orion not configured, returning 0")
+            return Decimal(0)
+        
+        # Try to get household data
+        url = f"{self.base_url}/Households/{household_id}"
+        
+        try:
+            response = requests.get(url, headers=self.headers, timeout=30)
+            response.raise_for_status()
+            
+            data = response.json()
+            
+            # Look for AUM or total value fields
+            aum = data.get("totalValue", data.get("aum", data.get("marketValue", 0)))
+            return Decimal(str(aum))
+        except Exception as e:
+            logger.error(f"Failed to get Orion AUM for household {household_id}: {e}")
+            
+            # Try alternative: get all accounts for the household
+            try:
+                accounts_url = f"{self.base_url}/Households/{household_id}/Accounts"
+                response = requests.get(accounts_url, headers=self.headers, timeout=30)
+                response.raise_for_status()
+                
+                accounts = response.json()
+                if isinstance(accounts, list):
+                    total_aum = Decimal(0)
+                    for account in accounts:
+                        value = account.get("marketValue", account.get("value", 0))
+                        total_aum += Decimal(str(value))
+                    return total_aum
+            except Exception as e2:
+                logger.error(f"Failed to get accounts for household: {e2}")
+            
+            return Decimal(0)
+    
+    def get_client_by_email(self, email: str) -> Optional[Dict[str, Any]]:
+        """Get client data by email from Orion"""
+        
+        clients = self.search_clients(email=email)
+        if clients:
+            # Return first matching client
+            return clients[0]
+        return None
+    
+    def get_client_aum(self, email: str) -> Decimal:
+        """Get total AUM for a client by email"""
+        
+        client = self.get_client_by_email(email)
+        if not client:
+            return Decimal(0)
+        
+        client_id = client.get("id")
+        if not client_id:
+            return Decimal(0)
+        
+        # Get all accounts for the client
+        accounts = self.get_client_accounts(client_id)
+        
+        total_aum = Decimal(0)
+        for account in accounts:
+            value = account.get("marketValue", account.get("value", 0))
+            total_aum += Decimal(str(value))
+        
+        return total_aum
+
+# Singleton instance - lazy initialization
+_orion_service_instance = None
+
+def get_orion_service():
+    global _orion_service_instance
+    if _orion_service_instance is None:
+        _orion_service_instance = OrionService()
+    return _orion_service_instance

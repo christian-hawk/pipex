@@ -14,16 +14,16 @@
 			<div class="login-form">
 				<app-input
 					formControlName="email"
-					label="e-mail:"
+					label="Email:"
 				/>
 				<app-input
 					formControlName="password"
 					type="password"
-					label="password:"
+					label="Password:"
 					autocomplete="current-password"
 				/>
 				<app-button
-					caption="Entrar"
+					caption="Sign In"
 					icon="monument"
 					[loading]="loading"
 					(action)="login()"

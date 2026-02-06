@@ -1,0 +1,553 @@
+// Compass Component Styles - Matching evexia-demo exactly
+@use "../../../assets/styles/vars";
+
+// Override PrimeNG Stepper to match evexia-demo
+.stepper-container {
+  background-color: white;
+  border: 1px solid #E2E8F0;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  
+  // Override PrimeNG stepper completely
+  p-stepper {
+    .p-stepper-nav {
+      .p-stepper-header {
+        flex: 1;
+        padding: 0;
+        
+        &:not(:last-child)::after {
+          content: '';
+          position: absolute;
+          top: 1.25rem;
+          left: calc(50% + 2.5rem);
+          right: calc(-50% + 2.5rem);
+          height: 2px;
+          background: #E2E8F0;
+          z-index: 0;
+        }
+        
+        &.p-stepper-header-active::after,
+        &.p-disabled::after {
+          background: #0891B2;
+        }
+      }
+      
+      .p-stepper-action {
+        display: flex;
+        align-items: center;
+        background: transparent !important;
+        border: none !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        
+        &:focus {
+          box-shadow: none !important;
+        }
+      }
+      
+      .p-stepper-number {
+        width: 2.5rem !important;
+        height: 2.5rem !important;
+        border-radius: 9999px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 0.875rem !important;
+        font-weight: 500 !important;
+        transition: all 0.2s !important;
+        box-shadow: none !important;
+        z-index: 1;
+        position: relative;
+        
+        // Inactive state
+        background: white !important;
+        border: 2px solid #E2E8F0 !important;
+        color: #94A3B8 !important;
+        
+        // Active state
+        &.p-stepper-number-active {
+          background: white !important;
+          border: 2px solid #0891B2 !important;
+          color: #0891B2 !important;
+        }
+        
+        // Completed state
+        &.p-disabled {
+          background: #0891B2 !important;
+          border: 2px solid #0891B2 !important;
+          color: white !important;
+          
+          &::after {
+            content: '✓';
+            position: absolute;
+            font-size: 1.25rem;
+          }
+          
+          span {
+            display: none;
+          }
+        }
+      }
+      
+      .p-stepper-title {
+        margin-left: 0.75rem !important;
+        text-align: left !important;
+        
+        .title {
+          display: block;
+          font-size: 0.875rem !important;
+          font-weight: 500 !important;
+          color: #0F172A !important;
+          margin-bottom: 0.125rem !important;
+        }
+        
+        .subtitle {
+          display: block;
+          font-size: 0.75rem !important;
+          color: #94A3B8 !important;
+        }
+        
+        // Active title
+        .p-stepper-header-active & .title {
+          color: #0891B2 !important;
+        }
+      }
+    }
+  }
+  
+  // Remove panel styling
+  .p-stepper-panels {
+    display: none;
+  }
+}
+
+// Client selector specific styles
+.panel-content.step-1 {
+  app-client-selector {
+    .card {
+      background: white;
+      border: 1px solid #E2E8F0;
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      box-shadow: none !important;
+      
+      .card-header {
+        padding: 0 0 1rem 0;
+        border-bottom: 1px solid #E2E8F0;
+        margin-bottom: 1rem;
+        
+        h2, h3, h4 {
+          font-size: 1.125rem;
+          font-weight: 600;
+          color: #0F172A;
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          
+          fa-icon {
+            color: #0891B2;
+            font-size: 1.25rem;
+          }
+        }
+      }
+      
+      .card-body {
+        padding: 0;
+      }
+    }
+    
+    // Search input
+    .search-container {
+      position: relative;
+      margin-bottom: 1rem;
+      
+      input {
+        width: 100%;
+        padding: 0.5rem 0.75rem 0.5rem 2.5rem;
+        font-size: 0.875rem;
+        border: 1px solid #E2E8F0;
+        border-radius: 0.5rem;
+        background: white;
+        transition: all 0.2s;
+        
+        &:focus {
+          outline: none;
+          border-color: #0891B2;
+          box-shadow: 0 0 0 2px rgba(8, 145, 178, 0.2);
+        }
+        
+        &::placeholder {
+          color: #94A3B8;
+        }
+      }
+      
+      fa-icon {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94A3B8;
+        font-size: 1rem;
+      }
+    }
+    
+    // Client list
+    .clients-container {
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 0.25rem;
+      
+      &::-webkit-scrollbar {
+        width: 6px;
+      }
+      
+      &::-webkit-scrollbar-track {
+        background: #F1F5F9;
+        border-radius: 3px;
+      }
+      
+      &::-webkit-scrollbar-thumb {
+        background: #CBD5E1;
+        border-radius: 3px;
+        
+        &:hover {
+          background: #94A3B8;
+        }
+      }
+      
+      app-client-row {
+        .client-row {
+          padding: 1rem;
+          border: 1px solid #E2E8F0;
+          border-radius: 0.5rem;
+          margin-bottom: 0.5rem;
+          cursor: pointer;
+          transition: all 0.2s;
+          background: white;
+          
+          &:hover {
+            background: #F8FAFC;
+            border-color: #0891B2;
+          }
+          
+          &.selected {
+            background: rgba(8, 145, 178, 0.05);
+            border-color: #0891B2;
+            
+            &::before {
+              content: '✓';
+              position: absolute;
+              left: -1.5rem;
+              color: #0891B2;
+              font-weight: bold;
+            }
+          }
+          
+          .client-info {
+            .client-name {
+              font-size: 0.9375rem;
+              font-weight: 500;
+              color: #0F172A;
+              margin-bottom: 0.125rem;
+            }
+            
+            .client-email {
+              font-size: 0.8125rem;
+              color: #64748B;
+            }
+          }
+          
+          .client-badges {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            
+            app-badge p-badge {
+              display: inline-flex;
+              padding: 0.125rem 0.5rem;
+              font-size: 0.75rem;
+              font-weight: 500;
+              border-radius: 9999px;
+              background: #F1F5F9;
+              color: #475569;
+              border: 1px solid #E2E8F0;
+            }
+          }
+        }
+      }
+    }
+  }
+  
+  app-client-details {
+    .card {
+      background: white;
+      border: 1px solid #E2E8F0;
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      box-shadow: none !important;
+      
+      .card-header {
+        padding: 0 0 1rem 0;
+        border-bottom: 1px solid #E2E8F0;
+        margin-bottom: 1rem;
+        
+        h3 {
+          font-size: 1.125rem;
+          font-weight: 600;
+          color: #0F172A;
+        }
+      }
+    }
+    
+    .client-details-icon-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 300px;
+      color: #CBD5E1;
+      
+      fa-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+      }
+      
+      span {
+        font-size: 0.875rem;
+        color: #94A3B8;
+      }
+    }
+    
+    .client-details {
+      .name-container {
+        background: rgba(8, 145, 178, 0.05);
+        border: 1px solid #0891B2;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        
+        .name {
+          font-size: 1rem;
+          font-weight: 600;
+          color: #0F172A;
+        }
+        
+        .email {
+          font-size: 0.875rem;
+          color: #64748B;
+          margin-top: 0.25rem;
+        }
+      }
+      
+      .other-data {
+        .data-row {
+          display: flex;
+          justify-content: space-between;
+          padding: 0.75rem 0;
+          border-bottom: 1px solid #F1F5F9;
+          
+          &:last-child {
+            border-bottom: none;
+          }
+          
+          .data-title {
+            font-size: 0.875rem;
+            color: #64748B;
+            font-weight: 500;
+          }
+          
+          .data-value {
+            font-size: 0.875rem;
+            color: #0F172A;
+            font-weight: 600;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Data sync step styles
+.panel-content.step-2 {
+  .header-action {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 1.5rem;
+    
+    app-button {
+      .p-button {
+        background: #0891B2;
+        border: 1px solid #0891B2;
+        color: white;
+        padding: 0.5rem 1.25rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        box-shadow: none !important;
+        
+        &:hover {
+          background: #0E7490;
+          border-color: #0E7490;
+        }
+        
+        fa-icon {
+          margin-right: 0.5rem;
+        }
+      }
+    }
+  }
+  
+  .sources {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    
+    app-sync-card {
+      .sync-card {
+        background: white;
+        border: 1px solid #E2E8F0;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        transition: all 0.2s;
+        
+        &:hover {
+          border-color: #CBD5E1;
+        }
+        
+        .sync-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 1rem;
+          
+          h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #0F172A;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            
+            .icon {
+              width: 1.5rem;
+              height: 1.5rem;
+            }
+          }
+          
+          .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border-radius: 9999px;
+            
+            &.synced {
+              background: rgba(16, 185, 129, 0.1);
+              color: #10B981;
+              border: 1px solid rgba(16, 185, 129, 0.2);
+            }
+            
+            &.syncing {
+              background: rgba(8, 145, 178, 0.1);
+              color: #0891B2;
+              border: 1px solid rgba(8, 145, 178, 0.2);
+            }
+            
+            &.error {
+              background: rgba(239, 68, 68, 0.1);
+              color: #EF4444;
+              border: 1px solid rgba(239, 68, 68, 0.2);
+            }
+          }
+        }
+        
+        .sync-content {
+          .sync-info {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #F1F5F9;
+            
+            &:last-child {
+              border-bottom: none;
+            }
+            
+            .label {
+              font-size: 0.875rem;
+              color: #64748B;
+            }
+            
+            .value {
+              font-size: 0.875rem;
+              color: #0F172A;
+              font-weight: 600;
+            }
+          }
+        }
+        
+        .sync-footer {
+          margin-top: 1rem;
+          padding-top: 1rem;
+          border-top: 1px solid #F1F5F9;
+          
+          .last-sync {
+            font-size: 0.75rem;
+            color: #94A3B8;
+            text-align: center;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Navigation buttons
+.compass-navigation {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 1.5rem;
+  border-top: 1px solid #E2E8F0;
+  margin-top: 2rem;
+  
+  .p-button {
+    box-shadow: none !important;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    
+    &.p-button-outlined {
+      background: white;
+      border: 1px solid #E2E8F0;
+      color: #475569;
+      
+      &:hover {
+        background: #F8FAFC;
+        border-color: #CBD5E1;
+      }
+    }
+    
+    &.p-button-primary {
+      background: #0891B2;
+      border: 1px solid #0891B2;
+      color: white;
+      
+      &:hover {
+        background: #0E7490;
+        border-color: #0E7490;
+      }
+      
+      &:disabled {
+        background: #CBD5E1;
+        border-color: #CBD5E1;
+        opacity: 0.5;
+      }
+    }
+  }
+}

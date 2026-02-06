@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { SharedModule } from '@app/shared/shared.module';
 import { SearchBox } from '../search-box/search-box';
 import { HouseholdService } from '../household.service';
@@ -25,6 +26,7 @@ export class SearchHome extends BaseAppComponent implements OnInit {
 
 	constructor(
 		private householdService: HouseholdService,
+		private router: Router,
 	) {
 		super();
 	}
@@ -43,6 +45,23 @@ export class SearchHome extends BaseAppComponent implements OnInit {
 				error: (err: any) => console.error(err),
 				complete: () => this.setLoading(false),
 			});
+	}
+
+	public onCreateCompass(activityId: string) {
+		// Navigate to compass generation with household and activity info
+		if (this.household) {
+			// Store household data for compass generation
+			localStorage.setItem('selectedHousehold', JSON.stringify(this.household));
+			localStorage.setItem('selectedActivityId', activityId);
+			
+			// Navigate to compass generation page
+			this.router.navigate(['/app/compass/new'], {
+				queryParams: {
+					householdId: this.household.household_id,
+					activityId: activityId
+				}
+			});
+		}
 	}
 
 }

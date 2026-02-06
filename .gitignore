@@ -3,3 +3,26 @@
 #Ignore cursor AI rules
 .cursor/rules/codacy.mdc
 *.zip
+
+# IDE files
+.idea/
+
+# Documentation (local)
+*.md
+!README.md
+
+# Test/Debug files
+test_*.py
+debug_*.py
+*.test.html
+
+# Database files
+*.db
+*.sqlite
+
+# GPG setup
+setup-gpg-signing.sh
+
+# Environment files
+.env
+.env.local

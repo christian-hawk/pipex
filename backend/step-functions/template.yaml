@@ -1,0 +1,303 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: TAI-Evexia Compass Step Functions Implementation
+
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+    Description: Environment name
+
+Globals:
+  Function:
+    Runtime: python3.11
+    Timeout: 60
+    MemorySize: 512
+    Environment:
+      Variables:
+        ENVIRONMENT: !Ref Environment
+        POWERTOOLS_SERVICE_NAME: compass-extraction
+        POWERTOOLS_METRICS_NAMESPACE: TAI-Evexia
+        LOG_LEVEL: INFO
+
+Resources:
+  # Secrets Manager for API Credentials
+  RedtailCredentials:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: !Sub "${Environment}-redtail-credentials"
+      Description: Redtail CRM API credentials
+      SecretString: !Sub |
+        {
+          "api_key": "62888bde-f4db-49b4-92f4-f3c739e5f646",
+          "username": "TeammateAI",
+          "password": "TeammateAI#2025"
+        }
+
+  OrionCredentials:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: !Sub "${Environment}-orion-credentials"
+      Description: Orion Advisor API credentials
+      SecretString: !Sub |
+        {
+          "client_id": "YOUR_ORION_CLIENT_ID",
+          "client_secret": "YOUR_ORION_CLIENT_SECRET"
+        }
+
+  # Lambda Layer for Common Dependencies
+  CompassLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      LayerName: !Sub "${Environment}-compass-common"
+      Description: Common libraries for Compass Lambda functions
+      ContentUri: layers/common/
+      CompatibleRuntimes:
+        - python3.11
+    Metadata:
+      BuildMethod: python3.11
+
+  # Lambda Function: Extract Redtail Data
+  ExtractRedtailFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${Environment}-extract-redtail-data"
+      Description: Extract client data from Redtail CRM
+      CodeUri: functions/extract_redtail/
+      Handler: handler.lambda_handler
+      Timeout: 120
+      MemorySize: 1024
+      Layers:
+        - !Ref CompassLayer
+      Environment:
+        Variables:
+          # REDTAIL_SECRET_ARN: !Ref RedtailCredentials  # Commented for local testing with env-real.json
+          PLACEHOLDER: "true"  # SAM requires at least one variable
+      Policies:
+        - SecretsManagerReadWrite
+        - AWSXRayDaemonWriteAccess
+        - CloudWatchLogsFullAccess
+
+  # Lambda Function: Extract Orion Data
+  ExtractOrionFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${Environment}-extract-orion-data"
+      Description: Extract portfolio data from Orion Advisor
+      CodeUri: functions/extract_orion/
+      Handler: handler.lambda_handler
+      Timeout: 60
+      MemorySize: 512
+      Layers:
+        - !Ref CompassLayer
+      Environment:
+        Variables:
+          ORION_SECRET_ARN: !Ref OrionCredentials
+      Policies:
+        - SecretsManagerReadWrite
+        - AWSXRayDaemonWriteAccess
+        - CloudWatchLogsFullAccess
+
+  # Lambda Function: Consolidate Data
+  ConsolidateDataFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${Environment}-consolidate-compass-data"
+      Description: Consolidate data from multiple sources
+      CodeUri: functions/consolidate_data/
+      Handler: handler.lambda_handler
+      Layers:
+        - !Ref CompassLayer
+      Policies:
+        - CloudWatchLogsFullAccess
+
+  # Lambda Function: Calculate RMD
+  CalculateRMDFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${Environment}-calculate-rmd"
+      Description: Calculate Required Minimum Distributions
+      CodeUri: functions/calculate_rmd/
+      Handler: handler.lambda_handler
+      Layers:
+        - !Ref CompassLayer
+      Policies:
+        - CloudWatchLogsFullAccess
+
+  # Lambda Function: Store Data
+  StoreDataFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${Environment}-store-compass-data"
+      Description: Store compass data in database
+      CodeUri: functions/store_data/
+      Handler: handler.lambda_handler
+      Layers:
+        - !Ref CompassLayer
+      Environment:
+        Variables:
+          DATABASE_URL: "{{resolve:secretsmanager:database-url}}"
+      Policies:
+        - CloudWatchLogsFullAccess
+        - SecretsManagerReadWrite
+      VpcConfig:
+        SecurityGroupIds:
+          - !Ref LambdaSecurityGroup
+        SubnetIds:
+          - !Ref PrivateSubnet1
+          - !Ref PrivateSubnet2
+
+  # Step Functions State Machine
+  CompassStateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Name: !Sub "${Environment}-compass-extraction"
+      DefinitionUri: statemachine/compass.asl.json
+      DefinitionSubstitutions:
+        ExtractRedtailFunctionArn: !GetAtt ExtractRedtailFunction.Arn
+        ExtractOrionFunctionArn: !GetAtt ExtractOrionFunction.Arn
+        ConsolidateDataFunctionArn: !GetAtt ConsolidateDataFunction.Arn
+        CalculateRMDFunctionArn: !GetAtt CalculateRMDFunction.Arn
+        StoreDataFunctionArn: !GetAtt StoreDataFunction.Arn
+      Role: !GetAtt StepFunctionsExecutionRole.Arn
+      Logging:
+        Destinations:
+          - CloudWatchLogsLogGroup:
+              LogGroupArn: !GetAtt StepFunctionsLogGroup.Arn
+        Level: ALL
+        IncludeExecutionData: true
+      Tracing:
+        Enabled: true
+
+  # IAM Role for Step Functions
+  StepFunctionsExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: states.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/CloudWatchLogsFullAccess
+        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+      Policies:
+        - PolicyName: LambdaInvokePolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - lambda:InvokeFunction
+                Resource:
+                  - !GetAtt ExtractRedtailFunction.Arn
+                  - !GetAtt ExtractOrionFunction.Arn
+                  - !GetAtt ConsolidateDataFunction.Arn
+                  - !GetAtt CalculateRMDFunction.Arn
+                  - !GetAtt StoreDataFunction.Arn
+
+  # CloudWatch Log Group for Step Functions
+  StepFunctionsLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/stepfunctions/${Environment}-compass-extraction"
+      RetentionInDays: 30
+
+  # API Gateway for triggering Step Functions
+  CompassApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: !Sub "${Environment}-compass-api"
+      StageName: !Ref Environment
+      TracingEnabled: true
+      Cors:
+        AllowOrigin: "'*'"
+        AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key'"
+        AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
+      Auth:
+        ApiKeyRequired: true
+        UsagePlan:
+          CreateUsagePlan: PER_API
+          UsagePlanData:
+            UsagePlanName: !Sub "${Environment}-compass-usage-plan"
+            Throttle:
+              BurstLimit: 100
+              RateLimit: 50
+
+  # Lambda Function: API Trigger
+  ApiTriggerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${Environment}-compass-api-trigger"
+      Description: Trigger Step Functions from API Gateway
+      CodeUri: functions/api_trigger/
+      Handler: handler.lambda_handler
+      Environment:
+        Variables:
+          STATE_MACHINE_ARN: !Ref CompassStateMachine
+      Policies:
+        - StepFunctionsExecutionPolicy:
+            StateMachineName: !GetAtt CompassStateMachine.Name
+      Events:
+        CreateCompass:
+          Type: Api
+          Properties:
+            RestApiId: !Ref CompassApi
+            Path: /compass/create
+            Method: POST
+        GetStatus:
+          Type: Api
+          Properties:
+            RestApiId: !Ref CompassApi
+            Path: /compass/{compass_id}/status
+            Method: GET
+
+  # VPC Configuration for RDS Access (Optional)
+  VPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsHostnames: true
+      EnableDnsSupport: true
+
+  PrivateSubnet1:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      AvailabilityZone: !Select [0, !GetAZs ""]
+      CidrBlock: 10.0.1.0/24
+
+  PrivateSubnet2:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      AvailabilityZone: !Select [1, !GetAZs ""]
+      CidrBlock: 10.0.2.0/24
+
+  LambdaSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Security group for Lambda functions
+      VpcId: !Ref VPC
+      SecurityGroupEgress:
+        - IpProtocol: -1
+          CidrIp: 0.0.0.0/0
+
+Outputs:
+  StateMachineArn:
+    Description: ARN of the Compass Step Functions State Machine
+    Value: !Ref CompassStateMachine
+
+  ApiEndpoint:
+    Description: API Gateway endpoint URL
+    Value: !Sub "https://${CompassApi}.execute-api.${AWS::Region}.amazonaws.com/${Environment}"
+
+  ApiKeyId:
+    Description: API Key ID for authentication
+    Value: !Ref CompassApiApiKey

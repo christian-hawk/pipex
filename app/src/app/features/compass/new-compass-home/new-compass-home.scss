@@ -1,37 +1,59 @@
+@use '../compass-styles';
+
 .compass-home {
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 2rem 1rem;
+	
 	.compass-content {
-		margin-top: 2rem;
+		margin-top: 1.5rem;
 	}
 
 	.compass-top {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		margin-bottom: 2rem;
+		margin-bottom: 1.5rem;
 
 		.title {
-			display: flex;
-			flex-direction: column;
-
 			h2 {
-				font-size: 2rem;
-				font-weight: 700;
+				font-size: 1.5rem;
+				font-weight: 600;
+				color: #0F172A;
 				margin: 0;
 			}
 
 			h3 {
-				font-size: 1rem;
+				font-size: 0.875rem;
 				font-weight: 400;
-				color: #666;
+				color: #94A3B8;
+				margin-top: 0.25rem;
 			}
 		}
 
 		app-button {
-			width: 200px;
-			min-width: 120px;
-			align-self: flex-start;
-			margin-top: 20px;
+			.p-button {
+				background: transparent;
+				border: 1px solid #E2E8F0;
+				color: #475569;
+				padding: 0.5rem 1rem;
+				border-radius: 0.5rem;
+				font-size: 0.875rem;
+				font-weight: 500;
+				box-shadow: none !important;
+				display: inline-flex;
+				align-items: center;
+				gap: 0.5rem;
+				
+				&:hover {
+					background: #F8FAFC;
+					border-color: #CBD5E1;
+				}
+				
+				fa-icon {
+					font-size: 1rem;
+				}
+			}
 		}
 	}
-
 }
