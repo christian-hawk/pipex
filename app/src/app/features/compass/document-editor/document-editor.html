@@ -28,9 +28,11 @@
 	<app-last-meeting-recap
 		[recap]="compass.lastMeetingRecap ?? {}"
 		[collapsed]="false" (onChange)="save($event)" />
+	<app-tax-info
+		[compass]="compass"
+		[collapsed]="false" (onChange)="save($event)" />
 
 	<app-vulnerable-status [collapsed]="true" (onChange)="save($event)" />
-	<app-tax-info [collapsed]="true" (onChange)="save($event)" />
 	<app-wealth-journey [collapsed]="true" (onChange)="save($event)" />
 	<app-operations-housekeeping [collapsed]="true" (onChange)="save($event)" />
 	<app-meeting-topics [collapsed]="true" (onChange)="save($event)" />
