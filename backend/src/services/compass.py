@@ -48,6 +48,13 @@ class CompassNotFoundError(Exception):
         super().__init__(f"Compass not found: {report_id}")
 
 
+class CompassFinalizedError(Exception):
+
+    def __init__(self, report_id: UUID) -> None:
+        self.report_id = report_id
+        super().__init__(f"Compass is finalized and cannot be modified: {report_id}")
+
+
 def get_activity_with_household(db: Session, activity_id: UUID) -> Meeting:
     meeting = db.query(Meeting).filter(Meeting.meeting_id == activity_id).first()
     if meeting is None:
@@ -392,3 +399,52 @@ def list_compass_reports(
     summaries = [CompassSummary.model_validate(row) for row in rows]
 
     return summaries, total
+
+
+def deep_merge_payload(base: dict, updates: dict) -> dict:
+    """Recursively merge updates into base dict.
+
+    Dicts are merged recursively. All other types (lists, scalars, None)
+    replace the existing value entirely.
+    """
+    merged = dict(base)
+    for key, value in updates.items():
+        if isinstance(value, dict) and isinstance(merged.get(key), dict):
+            merged[key] = deep_merge_payload(merged[key], value)
+        else:
+            merged[key] = value
+    return merged
+
+
+def update_compass(
+    db: Session, report_id: UUID, sections: dict
+) -> CompassSnapshot:
+    """Update a draft compass snapshot with the provided sections.
+
+    Args:
+        db: Database session.
+        report_id: The compass report UUID.
+        sections: Dict of section updates (keys: meeting, household,
+            lastMeetingRecap, meetingAgenda). Only non-None values are merged.
+
+    Returns:
+        The updated CompassSnapshot.
+
+    Raises:
+        ValueError: If no updateable sections are provided.
+        CompassNotFoundError: If the compass does not exist.
+        CompassFinalizedError: If the compass is finalized.
+    """
+    if not sections:
+        raise ValueError("No updateable sections provided")
+
+    snapshot = get_compass_by_id(db, report_id)
+
+    if snapshot.status == "finalized":
+        raise CompassFinalizedError(report_id)
+
+    payload = snapshot.payload or {}
+    snapshot.payload = deep_merge_payload(payload, sections)
+    snapshot.updated_at = func.now()
+    db.flush()
+    return snapshot
