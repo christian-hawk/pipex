@@ -325,8 +325,6 @@ def build_compass_response(
         metadata.update(filtered)
         return metadata
 
-    metadata["meeting"] = payload.get("meeting")
-    metadata["household"] = payload.get("household")
-    metadata["lastMeetingRecap"] = payload.get("lastMeetingRecap")
-    metadata["meetingAgenda"] = payload.get("meetingAgenda", [])
+    # Include all fields from payload, not just predefined ones
+    metadata.update(payload)
     return metadata

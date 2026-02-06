@@ -109,10 +109,11 @@ export class CompassService {
 	}
 
 	public updateFields(session: string, update: any): Promise<any> {
-		const data = this.fieldValueToObject(update);
+		// If update is already an object (from auto-save), use it directly
+		// Otherwise convert field/value format to object
+		const data = update.field ? this.fieldValueToObject(update) : update;
 		console.log("updating " + session, data);
 		return new Promise((resolve, reject) => {
-			resolve(true);
 			this.api.compassUpdate(session, data)
 				.subscribe({
 					next: (res) => { resolve(res); },

@@ -125,10 +125,16 @@ export class ClientInfo extends BaseAppComponent implements OnInit, OnChanges {
 				this.dateOfBirth = value;
 				break;
 			case 'meeting_attendees':
+				// Handle both object format from chips and direct array
 				this.meetingAttendees = value.value || value;
+				// Always emit just the array value
+				value = this.meetingAttendees;
 				break;
 			case 'prepared_by':
+				// Handle both object format from chips and direct array
 				this.preparedBy = value.value || value;
+				// Always emit just the array value
+				value = this.preparedBy;
 				break;
 		}
 		

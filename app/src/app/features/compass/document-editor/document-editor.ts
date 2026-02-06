@@ -58,12 +58,16 @@ export class DocumentEditor extends BaseAppComponent implements OnInit, OnDestro
 		console.log('DocumentEditor ngOnInit - initial compass:', this.compass);
 		if (this.compass) {
 			this.compassData = { ...this.compass };
-			this.session = this.compass.id || this.generateSessionId();
+			// Use the compass ID from the database (report_id)
+			this.session = this.compass.id;
+			
+			if (!this.session) {
+				console.error('Compass ID not found. Cannot save changes.');
+				return;
+			}
 			
 			// Save current session to localStorage
-			if (this.session) {
-				localStorage.setItem('currentCompassId', this.session);
-			}
+			localStorage.setItem('currentCompassId', this.session);
 			
 			// Load any previously saved data for this session
 			this.loadSavedData();
@@ -77,9 +81,7 @@ export class DocumentEditor extends BaseAppComponent implements OnInit, OnDestro
 		}
 	}
 
-	private generateSessionId(): string {
-		return 'compass-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
-	}
+	// Removed generateSessionId as we should always use the compass ID from the database
 
 	public onFieldChange(fieldName: string, value: any): void {
 		// Update the local data

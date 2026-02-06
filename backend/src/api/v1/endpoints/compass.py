@@ -1,5 +1,6 @@
 """Compass endpoints for creating and retrieving compass reports."""
 
+import logging
 from datetime import datetime
 from uuid import UUID
 
@@ -21,15 +22,14 @@ from src.services.compass import (
     get_activity_with_household,
     get_compass_by_id,
 )
+from src.db.models.compass.snapshots import CompassSnapshot
 from src.services.computed_fields_service import computed_fields_service
 from src.services.excel_export_service import excel_export_service
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
 
-# In-memory storage for compass data (for demo purposes)
-compass_storage = {}
-# Map activity_id to compass_id for retrieval
-activity_to_compass_map = {}
+# Legacy in-memory storage removed - now using database persistence
 
 
 @router.post("/compass", status_code=201)
@@ -37,109 +37,113 @@ def create_compass(
     request: CreateCompassRequest,
     db: Session = Depends(get_db),
 ) -> dict:
-    # For demo purposes, create a simple compass response
-    # In production, this would integrate with the database
-    import uuid
-    
-    # Check if compass already exists for this activity
-    if request.activity_id in activity_to_compass_map:
-        compass_id = activity_to_compass_map[request.activity_id]
-        if compass_id in compass_storage:
-            return compass_storage[compass_id]
-    
-    compass_id = str(uuid.uuid4())
-    
-    # Map activity to compass for future retrieval
-    activity_to_compass_map[request.activity_id] = compass_id
-    
-    # Get household data from localStorage (passed via activity_id)
-    # For now, return a mock compass creation response
-    compass_data = {
-        "id": compass_id,
-        "activity_id": request.activity_id,
-        "status": "created",
-        "meeting": {
-            "id": request.activity_id,
-            "type": "Annual Review",
-            "date": datetime.now().isoformat()
-        },
-        "household": {
-            "id": request.activity_id.split('-')[0] if '-' in request.activity_id else request.activity_id,
-            "name": "Household"
-        },
-        "createdAt": datetime.now().isoformat(),
-        "updatedAt": datetime.now().isoformat(),
-        "finalizedAt": None,
-    }
-    
-    # Store the compass data
-    compass_storage[compass_id] = compass_data
-    
-    return compass_data
+    """Create a new compass report for an activity/meeting."""
+    try:
+        # Convert activity_id string to UUID
+        meeting_id = UUID(request.activity_id)
+        
+        # Check if compass already exists
+        if compass_exists_for_meeting(db, meeting_id):
+            # Get existing compass
+            existing = db.query(CompassSnapshot).filter(
+                CompassSnapshot.meeting_id == meeting_id
+            ).first()
+            if existing:
+                return build_compass_response(existing)
+        
+        # Get meeting with household
+        meeting = get_activity_with_household(db, meeting_id)
+        
+        # Create new compass
+        snapshot = create_compass_service(db, meeting)
+        db.commit()
+        
+        return build_compass_response(snapshot)
+        
+    except ActivityNotFoundError:
+        raise HTTPException(status_code=404, detail="Activity not found")
+    except ActivityHasNoHouseholdError:
+        raise HTTPException(status_code=400, detail="Activity has no household")
+    except Exception as e:
+        db.rollback()
+        logger.error(f"Error creating compass: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.get("/compass/session/{session_id}")
-def get_compass_by_session(session_id: str, activity_id: str = None) -> dict:
-    """Get compass data by session ID (in-memory version for development)"""
-    import logging
-    
-    logger = logging.getLogger(__name__)
-    
-    # If activity_id is provided, try to find by activity first
-    if activity_id and activity_id in activity_to_compass_map:
-        actual_compass_id = activity_to_compass_map[activity_id]
-        if actual_compass_id in compass_storage:
-            stored_data = compass_storage[actual_compass_id]
-            logger.info(f"Retrieved compass {actual_compass_id} by activity {activity_id}")
-            return stored_data
-    
-    if session_id in compass_storage:
-        stored_data = compass_storage[session_id]
-        logger.info(f"Retrieved compass {session_id} with keys: {list(stored_data.keys())[:10]}")
-        # Check for specific fields
-        if "client_name" in stored_data:
-            logger.info(f"Found client_name: {stored_data['client_name']}")
-        return stored_data
-    
-    logger.info(f"Compass {session_id} not found, creating new entry")
-    # Create a new entry when not found
-    compass_storage[session_id] = {
-        "id": session_id,
-        "status": "draft",
-        "createdAt": datetime.now().isoformat(),
-        "updatedAt": datetime.now().isoformat()
-    }
-    return compass_storage[session_id]
+def get_compass_by_session(
+    session_id: str,
+    activity_id: str = None,
+    db: Session = Depends(get_db),
+) -> dict:
+    """Get compass data by session ID (redirects to database-backed endpoint)."""
+    try:
+        # Try to parse session_id as UUID (report_id)
+        report_id = UUID(session_id)
+        snapshot = get_compass_by_id(db, report_id)
+        return build_compass_response(snapshot)
+    except (ValueError, CompassNotFoundError):
+        # If not a UUID or not found, try to find by meeting_id
+        if activity_id:
+            try:
+                meeting_id = UUID(activity_id)
+                snapshot = db.query(CompassSnapshot).filter(
+                    CompassSnapshot.meeting_id == meeting_id
+                ).first()
+                if snapshot:
+                    return build_compass_response(snapshot)
+            except ValueError:
+                pass
+        
+        # Return empty draft for compatibility
+        return {
+            "id": session_id,
+            "status": "draft",
+            "createdAt": datetime.now().isoformat(),
+            "updatedAt": datetime.now().isoformat()
+        }
 
 
 @router.get("/compass/by-activity/{activity_id}")
-def get_compass_by_activity(activity_id: str) -> dict:
-    """Get compass data by activity ID"""
-    import logging
-    logger = logging.getLogger(__name__)
-    
-    if activity_id in activity_to_compass_map:
-        compass_id = activity_to_compass_map[activity_id]
-        if compass_id in compass_storage:
-            logger.info(f"Found compass {compass_id} for activity {activity_id}")
-            return compass_storage[compass_id]
-    
-    logger.info(f"No compass found for activity {activity_id}")
-    return {"error": "Compass not found for this activity", "activity_id": activity_id}
+def get_compass_by_activity(
+    activity_id: str,
+    db: Session = Depends(get_db),
+) -> dict:
+    """Get compass data by activity/meeting ID."""
+    try:
+        meeting_id = UUID(activity_id)
+        snapshot = db.query(CompassSnapshot).filter(
+            CompassSnapshot.meeting_id == meeting_id
+        ).first()
+        
+        if snapshot:
+            logger.info(f"Found compass {snapshot.report_id} for activity {activity_id}")
+            return build_compass_response(snapshot)
+        
+        logger.info(f"No compass found for activity {activity_id}")
+        return {"error": "Compass not found for this activity", "activity_id": activity_id}
+    except ValueError:
+        return {"error": "Invalid activity ID format", "activity_id": activity_id}
 
 
 @router.post("/compass/{session_id}/calculate-fields")
-async def calculate_compass_fields(session_id: str) -> dict:
+async def calculate_compass_fields(
+    session_id: str,
+    db: Session = Depends(get_db),
+) -> dict:
     """Calculate computed fields for a compass document."""
-    import logging
-    logger = logging.getLogger(__name__)
-    
     try:
-        # Get the current compass data
-        if session_id not in compass_storage:
+        # Try to find compass by report_id
+        report_id = UUID(session_id)
+        snapshot = db.query(CompassSnapshot).filter(
+            CompassSnapshot.report_id == report_id
+        ).first()
+        
+        if not snapshot:
             return {"error": "Compass not found", "session_id": session_id}
         
-        current_data = compass_storage[session_id]
+        # Get current data from payload
+        current_data = snapshot.payload or {}
         
         # Prepare household data for calculation
         household_data = {
@@ -150,18 +154,22 @@ async def calculate_compass_fields(session_id: str) -> dict:
             # Add more fields as needed for calculations
         }
         
-        # Get the meeting/activity ID
-        meeting_id = current_data.get("activity_id", session_id)
-        
         # Call the computed fields service
         computed_values = await computed_fields_service.initialize_computed_fields(
-            meeting_id=meeting_id,
+            meeting_id=snapshot.meeting_id,
             household_data=household_data
         )
         
         # Merge computed values into compass data
         if computed_values:
-            compass_storage[session_id].update(computed_values)
+            # For JSONB columns, we need to create a new dict to trigger change detection
+            updated_payload = dict(snapshot.payload) if snapshot.payload else {}
+            updated_payload.update(computed_values)
+            snapshot.payload = updated_payload
+            
+            snapshot.updated_at = datetime.now()
+            db.commit()
+            
             logger.info(f"Calculated {len(computed_values)} computed fields for compass {session_id}")
             
             return {
@@ -175,7 +183,10 @@ async def calculate_compass_fields(session_id: str) -> dict:
                 "message": "No computed fields calculated"
             }
             
+    except ValueError:
+        return {"error": "Invalid session ID format", "session_id": session_id}
     except Exception as e:
+        db.rollback()
         logger.error(f"Error calculating fields: {str(e)}")
         return {
             "error": "Failed to calculate fields",
@@ -184,70 +195,111 @@ async def calculate_compass_fields(session_id: str) -> dict:
 
 
 @router.patch("/compass/{session_id}/fields")
-def update_compass_fields(session_id: str, data: dict) -> dict:
+def update_compass_fields(
+    session_id: str,
+    data: dict,
+    db: Session = Depends(get_db),
+) -> dict:
     """Update individual fields in a compass document."""
-    import logging
-    logger = logging.getLogger(__name__)
-    
-    # If session_id doesn't exist, create new entry
-    if session_id not in compass_storage:
-        compass_storage[session_id] = {
-            "id": session_id,
-            "status": "draft",
-            "createdAt": datetime.now().isoformat()
-        }
-    
-    # Update with new data
-    compass_storage[session_id].update(data)
-    compass_storage[session_id]["updatedAt"] = datetime.now().isoformat()
-    
-    logger.info(f"Updated compass {session_id} with {len(data)} fields")
-    return {"success": True, "updated_fields": len(data)}
+    try:
+        # Try to find compass by report_id
+        report_id = UUID(session_id)
+        snapshot = db.query(CompassSnapshot).filter(
+            CompassSnapshot.report_id == report_id
+        ).first()
+        
+        if snapshot:
+            # Update payload with new data
+            # For JSONB columns, we need to create a new dict to trigger change detection
+            updated_payload = dict(snapshot.payload) if snapshot.payload else {}
+            updated_payload.update(data)
+            snapshot.payload = updated_payload
+            
+            snapshot.updated_at = datetime.now()
+            db.commit()
+            
+            logger.info(f"Updated compass {session_id} with {len(data)} fields")
+            return {"success": True, "updated_fields": len(data)}
+        
+        return {"error": "Compass not found", "session_id": session_id}
+        
+    except ValueError:
+        # Not a valid UUID, return error
+        return {"error": "Invalid session ID format", "session_id": session_id}
+    except Exception as e:
+        db.rollback()
+        logger.error(f"Error updating compass fields: {str(e)}")
+        return {"error": str(e)}
 
 
 @router.patch("/compass/{session_id}")
-def update_compass(session_id: str, data: dict) -> dict:
+def update_compass(
+    session_id: str,
+    data: dict,
+    db: Session = Depends(get_db),
+) -> dict:
     """Update a compass document."""
-    import logging
-    
-    logger = logging.getLogger(__name__)
-    
-    # If session_id doesn't exist, create new entry
-    if session_id not in compass_storage:
-        compass_storage[session_id] = {
-            "id": session_id,
-            "status": "draft",
-            "createdAt": datetime.now().isoformat()
-        }
-    
-    # Update with new data
-    compass_storage[session_id].update(data)
-    compass_storage[session_id]["updatedAt"] = datetime.now().isoformat()
-    
-    # Log some specific fields for debugging
-    for field in ["client_name", "last_meeting", "date_of_birth", "meeting_attendees", "prepared_by"]:
-        if field in data:
-            logger.info(f"Updated {field}: {data[field]}")
-    
-    logger.info(f"Updated compass {session_id} with {len(data)} fields")
-    return {"success": True, "updated_fields": len(data)}
+    try:
+        # Try to find compass by report_id
+        report_id = UUID(session_id)
+        snapshot = db.query(CompassSnapshot).filter(
+            CompassSnapshot.report_id == report_id
+        ).first()
+        
+        if snapshot:
+            # Update payload with new data
+            # For JSONB columns, we need to create a new dict to trigger change detection
+            updated_payload = dict(snapshot.payload) if snapshot.payload else {}
+            updated_payload.update(data)
+            snapshot.payload = updated_payload
+            
+            snapshot.updated_at = datetime.now()
+            db.commit()
+            
+            # Log some specific fields for debugging
+            for field in ["client_name", "last_meeting", "date_of_birth", "meeting_attendees", "prepared_by"]:
+                if field in data:
+                    logger.info(f"Updated {field}: {data[field]}")
+            
+            logger.info(f"Updated compass {session_id} with {len(data)} fields")
+            return {"success": True, "updated_fields": len(data)}
+        
+        return {"error": "Compass not found", "session_id": session_id}
+        
+    except ValueError:
+        # Not a valid UUID, return error
+        return {"error": "Invalid session ID format", "session_id": session_id}
+    except Exception as e:
+        db.rollback()
+        logger.error(f"Error updating compass: {str(e)}")
+        return {"error": str(e)}
 
 
 @router.get("/compass/{session_id}/export/excel")
-async def export_compass_excel(session_id: str) -> dict:
+async def export_compass_excel(
+    session_id: str,
+    db: Session = Depends(get_db),
+):
     """Export a compass document to Excel format."""
     from fastapi.responses import StreamingResponse
     import io
-    import logging
-    
-    logger = logging.getLogger(__name__)
     
     try:
-        # Get the compass data
-        if session_id not in compass_storage:
+        # Try to find compass by report_id
+        report_id = UUID(session_id)
+        snapshot = db.query(CompassSnapshot).filter(
+            CompassSnapshot.report_id == report_id
+        ).first()
+        
+        if not snapshot:
             return {"error": "Compass not found", "session_id": session_id}
         
-        compass_data = compass_storage[session_id]
+        # Get compass data from snapshot
+        compass_data = snapshot.payload or {}
+        compass_data["id"] = str(snapshot.report_id)
+        compass_data["status"] = snapshot.status
+        compass_data["createdAt"] = snapshot.created_at.isoformat() if snapshot.created_at else None
+        compass_data["updatedAt"] = snapshot.updated_at.isoformat() if snapshot.updated_at else None
         
         # Generate Excel file
         excel_bytes = excel_export_service.generate_compass_excel(compass_data)
@@ -266,6 +318,8 @@ async def export_compass_excel(session_id: str) -> dict:
             }
         )
         
+    except ValueError:
+        return {"error": "Invalid session ID format", "session_id": session_id}
     except Exception as e:
         logger.error(f"Error exporting Excel: {str(e)}")
         return {
