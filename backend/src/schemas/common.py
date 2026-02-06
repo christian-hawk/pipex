@@ -17,15 +17,15 @@ class PaginationMeta(BaseModel):
 
 
 class ErrorResponse(BaseModel):
-    """Standard error response schema."""
+    """Standard error response schema aligned with OpenAPI ErrorResponse."""
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
-    detail: str = Field(description="Error message describing what went wrong")
-    error_code: str | None = Field(default=None, description="Optional error code")
-    timestamp: datetime = Field(
-        default_factory=datetime.now,
-        description="Timestamp when error occurred",
+    error: str = Field(description="Error type")
+    message: str = Field(description="Human-readable error message")
+    status_code: int = Field(
+        description="HTTP status code",
+        serialization_alias="statusCode",
     )
 
 

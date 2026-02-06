@@ -40,6 +40,13 @@ class ActivityHasNoHouseholdError(Exception):
         super().__init__(f"Activity has no household: {activity_id}")
 
 
+class CompassNotFoundError(Exception):
+
+    def __init__(self, report_id: UUID) -> None:
+        self.report_id = report_id
+        super().__init__(f"Compass not found: {report_id}")
+
+
 def get_activity_with_household(db: Session, activity_id: UUID) -> Meeting:
     meeting = db.query(Meeting).filter(Meeting.meeting_id == activity_id).first()
     if meeting is None:
@@ -235,3 +242,91 @@ def compass_exists_for_meeting(db: Session, meeting_id: UUID) -> bool:
         .first()
         is not None
     )
+
+
+def get_compass_by_id(db: Session, report_id: UUID) -> CompassSnapshot:
+    """Retrieve a compass snapshot by its report ID."""
+    snapshot = (
+        db.query(CompassSnapshot)
+        .filter(CompassSnapshot.report_id == report_id)
+        .first()
+    )
+    if snapshot is None:
+        raise CompassNotFoundError(report_id)
+    return snapshot
+
+
+SECTION_MAPPING: dict[str, tuple[str, ...]] = {
+    "meeting": ("meeting",),
+    "household": ("household",),
+    "clients": ("household", "clients"),
+    "accounts": ("household", "accounts"),
+    "estatePlan": ("household", "estatePlan"),
+    "incomeDepartment": ("household", "incomeDepartment"),
+    "meetingAgenda": ("meetingAgenda",),
+    "lastMeetingRecap": ("lastMeetingRecap",),
+}
+
+
+def filter_payload_sections(
+    payload: dict, sections: list[str] | None
+) -> dict:
+    """Filter payload to include only the requested sections.
+
+    Top-level sections (meeting, household, meetingAgenda, lastMeetingRecap)
+    are copied directly. Sub-household sections (clients, accounts, estatePlan,
+    incomeDepartment) are merged into a single ``household`` wrapper dict.
+    """
+    if not sections:
+        return dict(payload)
+
+    filtered: dict = {}
+    household_sub: dict = {}
+
+    for section in sections:
+        path = SECTION_MAPPING.get(section)
+        if path is None:
+            continue
+
+        if len(path) == 1:
+            top_key = path[0]
+            if top_key in payload:
+                filtered[top_key] = payload[top_key]
+        else:
+            top_key, sub_key = path
+            source = payload.get(top_key, {})
+            if sub_key in source:
+                household_sub[sub_key] = source[sub_key]
+
+    if household_sub:
+        filtered["household"] = household_sub
+
+    return filtered
+
+
+def build_compass_response(
+    snapshot: CompassSnapshot, sections: list[str] | None = None
+) -> dict:
+    """Build a compass response dict from a snapshot and optional sections filter."""
+    payload = snapshot.payload or {}
+
+    metadata: dict = {
+        "id": str(snapshot.report_id),
+        "status": snapshot.status,
+        "createdAt": snapshot.created_at.isoformat() if snapshot.created_at else None,
+        "updatedAt": snapshot.updated_at.isoformat() if snapshot.updated_at else None,
+        "finalizedAt": (
+            snapshot.finalized_at.isoformat() if snapshot.finalized_at else None
+        ),
+    }
+
+    if sections:
+        filtered = filter_payload_sections(payload, sections)
+        metadata.update(filtered)
+        return metadata
+
+    metadata["meeting"] = payload.get("meeting")
+    metadata["household"] = payload.get("household")
+    metadata["lastMeetingRecap"] = payload.get("lastMeetingRecap")
+    metadata["meetingAgenda"] = payload.get("meetingAgenda", [])
+    return metadata
