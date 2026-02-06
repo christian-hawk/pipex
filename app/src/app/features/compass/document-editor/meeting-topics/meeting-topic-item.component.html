@@ -1,108 +1,108 @@
-	<p-panel
-		[toggleable]="false"
-		[collapsed]="hideContent"
-		class="w-full topic-item"
-	>
-		<ng-template pTemplate="header">
-			<app-checkbox id="selected" [checked]="data.checked" />
-			@if(hideContent) {
-				<fa-icon class="btn-icon" icon="chevron-down" (click)="expand()" />
-			} @else {
-				<fa-icon class="btn-icon" icon="chevron-up" (click)="collapse()" />
-			}
-			<span class="title">{{ data.title }}</span>
-		</ng-template>
-		<ng-template pTemplate="icons">
-			<fa-icon class="btn-icon" icon="trash" (click)="remove()" />
-		</ng-template>
-		@if(!hideContent) {
-			<div class="panel-content">
-				<!-- Priority and Duration -->
-				@if(data.priority || data.duration) {
-					<div class="topic-meta">
-						@if(data.priority) {
-							<span class="priority-badge priority-{{data.priority}}">
-								<i class="pi pi-flag"></i> {{data.priority}}
-							</span>
-						}
-						@if(data.duration) {
-							<span class="duration-badge">
-								<i class="pi pi-clock"></i> {{data.duration}} min
-							</span>
-						}
-					</div>
-				}
-				
-				<div class="form-row">
-					<app-input
-						label="Topic Title"
-						[value]="data.title"
-						(valueChange)="updateField('title', $event)"
-					/>
-				</div>
-				<div class="form-row">
-					<app-text
-						label="Notes to Wealth Coach"
-						[value]="data.notes"
-						(valueChange)="updateField('notes', $event)"
-					/>
-				</div>
-				
-				<!-- Talking Points (if AI-generated) -->
-				@if(data.talking_points && data.talking_points.length > 0) {
-					<div class="talking-points">
-						<h5><i class="pi pi-comments"></i> Talking Points</h5>
-						<ul>
-							@for(point of data.talking_points; track point) {
-								<li>{{ point }}</li>
-							}
-						</ul>
-					</div>
-				}
-				
-				<!-- Action Items (if AI-generated) -->
-				@if(data.action_items && data.action_items.length > 0) {
-					<div class="action-items">
-						<h5><i class="pi pi-check-square"></i> Action Items</h5>
-						<ul>
-							@for(item of data.action_items; track item) {
-								<li>{{ item }}</li>
-							}
-						</ul>
-					</div>
-				}
-				
-				<div class="form-row">
-					<app-text
-						label="Live Meeting Notes"
-						[value]="data.live_notes"
-						(valueChange)="updateField('live_notes', $event)"
-					/>
-				</div>
-				
-				@if(data.type != "other" && data.type != "tax") {
-					<div class="item-checks">
-						@switch(data.type) {
-							@case ("growth") {
-								<h4 class="w-full">Compliance Checks - Growth</h4>
-								<app-checkbox id="anual-review">Annual Review Complete</app-checkbox>
-								<app-checkbox id="fees-disclosed">Fees Disclosed</app-checkbox>
-								<app-checkbox id="crypto-discussed">Crypto Discussed</app-checkbox>
-							}
-							@case ("income") {
-								<h4 class="w-full">Compliance Checks - Income</h4>
-								<app-checkbox id="comfort-spectrum">Comfort Spectrum Confirmed</app-checkbox>
-							}
-							@case ("estate") {
-								<h4 class="w-full">Compliance Checks - Estate</h4>
-								<app-checkbox id="beneficiary-review">Beneficiary Review Complete</app-checkbox>
-								<app-checkbox id="trusted-contact">Trusted Contact Captured</app-checkbox>
-								<app-checkbox id="vulnerable-client">Vulnerable Client Board Updated</app-checkbox>
-							}
-						}
-						
-					</div>
-				}
-			</div>
+<p-panel
+	[toggleable]="false"
+	[collapsed]="hideContent"
+	class="w-full topic-item"
+>
+	<ng-template pTemplate="header">
+		<app-checkbox id="selected" [checked]="data.checked" />
+		@if(hideContent) {
+			<fa-icon class="btn-icon" icon="chevron-down" (click)="expand()" />
+		} @else {
+			<fa-icon class="btn-icon" icon="chevron-up" (click)="collapse()" />
 		}
-	</p-panel>
+		<span class="title">{{ data.title }}</span>
+	</ng-template>
+	<ng-template pTemplate="icons">
+		<fa-icon class="btn-icon" icon="trash" (click)="remove()" />
+	</ng-template>
+	@if(!hideContent) {
+		<div class="panel-content">
+			<!-- Priority and Duration -->
+			@if(data.priority || data.duration) {
+				<div class="topic-meta">
+					@if(data.priority) {
+						<span class="priority-badge priority-{{data.priority}}">
+							<i class="pi pi-flag"></i> {{data.priority}}
+						</span>
+					}
+					@if(data.duration) {
+						<span class="duration-badge">
+							<i class="pi pi-clock"></i> {{data.duration}} min
+						</span>
+					}
+				</div>
+			}
+			
+			<div class="form-row">
+				<app-input
+					label="Topic Title"
+					[value]="data.title"
+					(valueChange)="updateField('title', $event)"
+				/>
+			</div>
+			<div class="form-row">
+				<app-text
+					label="Notes to Wealth Coach"
+					[value]="data.notes"
+					(valueChange)="updateField('notes', $event)"
+				/>
+			</div>
+			
+			<!-- Talking Points (if AI-generated) -->
+			@if(data.talking_points && data.talking_points.length > 0) {
+				<div class="talking-points">
+					<h5><i class="pi pi-comments"></i> Talking Points</h5>
+					<ul>
+						@for(point of data.talking_points; track point) {
+							<li>{{ point }}</li>
+						}
+					</ul>
+				</div>
+			}
+			
+			<!-- Action Items (if AI-generated) -->
+			@if(data.action_items && data.action_items.length > 0) {
+				<div class="action-items">
+					<h5><i class="pi pi-check-square"></i> Action Items</h5>
+					<ul>
+						@for(item of data.action_items; track item) {
+							<li>{{ item }}</li>
+						}
+					</ul>
+				</div>
+			}
+			
+			<div class="form-row">
+				<app-text
+					label="Live Meeting Notes"
+					[value]="data.live_notes"
+					(valueChange)="updateField('live_notes', $event)"
+				/>
+			</div>
+			
+			@if(data.type != "other" && data.type != "tax") {
+				<div class="item-checks">
+					@switch(data.type) {
+						@case ("growth") {
+							<h4 class="w-full">Compliance Checks - Growth</h4>
+							<app-checkbox id="anual-review">Annual Review Complete</app-checkbox>
+							<app-checkbox id="fees-disclosed">Fees Disclosed</app-checkbox>
+							<app-checkbox id="crypto-discussed">Crypto Discussed</app-checkbox>
+						}
+						@case ("income") {
+							<h4 class="w-full">Compliance Checks - Income</h4>
+							<app-checkbox id="comfort-spectrum">Comfort Spectrum Confirmed</app-checkbox>
+						}
+						@case ("estate") {
+							<h4 class="w-full">Compliance Checks - Estate</h4>
+							<app-checkbox id="beneficiary-review">Beneficiary Review Complete</app-checkbox>
+							<app-checkbox id="trusted-contact">Trusted Contact Captured</app-checkbox>
+							<app-checkbox id="vulnerable-client">Vulnerable Client Board Updated</app-checkbox>
+						}
+					}
+					
+				</div>
+			}
+		</div>
+	}
+</p-panel>

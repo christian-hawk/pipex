@@ -11,7 +11,8 @@
     </div>
     <div>
       @for (item of theyDid; let i = $index; track $index) {
-        <app-last-meeting-recap-item (onRemoveClick)="removeThey(i)" />
+        <app-last-meeting-recap-item
+					[item]="item" (onRemoveClick)="removeThey(i)" />
       }
     </div>
     <div class="form-row">
@@ -29,7 +30,8 @@
     </div>
     <div>
       @for (item of weDid; let i = $index; track $index) {
-        <app-last-meeting-recap-item (onRemoveClick)="removeWe(i)" />
+        <app-last-meeting-recap-item
+					[item]="item" (onRemoveClick)="removeWe(i)" />
       }
     </div>
     <div class="form-row">

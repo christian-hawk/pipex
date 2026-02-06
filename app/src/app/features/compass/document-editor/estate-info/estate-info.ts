@@ -3,6 +3,7 @@ import { BaseAppComponent } from '@app/shared/components/base-app.component';
 import { SharedModule } from '@app/shared/shared.module';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
+import { iCompassEstate } from '../../compass.interface';
 
 @Component({
   selector: 'app-estate-info',

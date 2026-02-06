@@ -2,6 +2,12 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { BaseAppComponent } from '@app/shared/components/base-app.component';
 import { SharedModule } from '@app/shared/shared.module';
 
+export type recapItem = {
+  checked: boolean;
+  date: string;
+  description: string;
+};
+
 @Component({
 	selector: 'app-last-meeting-recap-item',
 	imports: [
@@ -36,26 +42,32 @@ import { SharedModule } from '@app/shared/shared.module';
 }
 	`,
 	template: `
-	<div class="form-row">
-		<div class="item-check">
-			<app-checkbox id="recap-item" />
+	@if(item) {
+		<div class="form-row">
+			<div class="item-check">
+				<app-checkbox id="recap-item" [checked]="item.checked" />
+			</div>
+			<app-input
+				class="item-date"
+				type="date"
+				[value]="item.date"
+			/>
+			<app-input
+				type="text"
+				class="item-desc"
+				placeholder="Description"
+				[value]="item.description"
+			/>
+			<div class="item-action" (click)="onRemoveClick.emit(true)">
+				<fa-icon [icon]="['fas', 'trash']" />
+			</div>
 		</div>
-		<app-input
-			class="item-date"
-			type="date"
-		/>
-		<app-input
-			type="text"
-			class="item-desc"
-			placeholder="Description"
-		/>
-		<div class="item-action" (click)="onRemoveClick.emit(true)">
-			<fa-icon [icon]="['fas', 'trash']" />
-		</div>
-	</div>
+	}
 	`,
 })
 export class LastMeetingRecapItem extends BaseAppComponent {
 	@Input() collapsed: boolean = true;
+	@Input({ required: true }) item!: recapItem;
 	@Output() onRemoveClick: EventEmitter<boolean> = new EventEmitter<boolean>();
+
 }

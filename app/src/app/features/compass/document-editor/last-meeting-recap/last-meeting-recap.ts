@@ -1,15 +1,9 @@
 import { ChangeDetectionStrategy, Component, Input, OnInit, OnChanges, Output, EventEmitter } from '@angular/core';
 import { BaseAppComponent } from '@app/shared/components/base-app.component';
 import { SharedModule } from '@app/shared/shared.module';
-import { LastMeetingRecapItem } from './last-meeting-recap-item.component';
+import { LastMeetingRecapItem, recapItem } from './last-meeting-recap-item.component';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
-
-type recapItem = {
-  checked: boolean;
-  date: string;
-  description: string;
-};
 
 @Component({
 	selector: 'app-last-meeting-recap',

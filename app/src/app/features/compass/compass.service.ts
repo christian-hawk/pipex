@@ -70,10 +70,55 @@ export class CompassService {
 		});
 	}
 
-	public updateFields(session: string, data: any): Promise<any> {
-		console.log("updating " + session, data);
+	/**
+	 * Converts a field path and value to an object with the path as the key.
+	 * Example: { field: "meeting.household.clients[0].lastName", value: "Smither" }
+	 *   => { "meeting.household.clients[0].lastName": "Smither" }
+	 */
+	public fieldValueToObject(input: { field: string; value: any }): Record<string, any> {
+		const path = input.field
+			.replace(/\[(\d+)\]/g, '.$1') // convert [0] to .0
+			.split('.');
 
-		return firstValueFrom(this.api.compassUpdate(session, data));
+		let result: any = {};
+		let current = result;
+
+		for (let i = 0; i < path.length; i++) {
+			const key = path[i];
+			const isLast = i === path.length - 1;
+			const nextKey = path[i + 1];
+
+			// If nextKey is a number, treat as array
+			if (!isLast && /^\d+$/.test(nextKey)) {
+				current[key] = current[key] || [];
+				current = current[key];
+			} else if (/^\d+$/.test(key)) {
+				// If current key is a number, treat as array index
+				const idx = parseInt(key, 10);
+				current[idx] = current[idx] || {};
+				current = current[idx];
+			} else if (!isLast) {
+				current[key] = current[key] || {};
+				current = current[key];
+			} else {
+				current[key] = input.value;
+			}
+		}
+
+		return result;
+	}
+
+	public updateFields(session: string, update: any): Promise<any> {
+		const data = this.fieldValueToObject(update);
+		console.log("updating " + session, data);
+		return new Promise((resolve, reject) => {
+			resolve(true);
+			this.api.compassUpdate(session, data)
+				.subscribe({
+					next: (res) => { resolve(res); },
+					error: (err) => { reject(err); },
+				});
+		});
 	}
 
 	public getFromSession(session: string): Observable<any> {

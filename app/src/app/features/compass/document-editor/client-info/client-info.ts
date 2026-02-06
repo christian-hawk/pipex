@@ -1,22 +1,21 @@
 import { Component, EventEmitter, Input, OnInit, OnChanges, Output } from '@angular/core';
+import { debounceTime, Subject } from 'rxjs';
+import { ChipModule } from 'primeng/chip';
+import { PanelModule } from 'primeng/panel';
 
 import { BaseAppComponent } from '@app/shared/components/base-app.component';
 import { SharedModule } from '@app/shared/shared.module';
-import { iClient } from '@app/features/clients/client.interface';
-
-import { ChipModule } from 'primeng/chip';
 import { CompassService } from '../../compass.service';
 import { CompassApi } from '../../compass.api';
-import { AdvisorsChips } from '../advisors-chips/advisors-chips';
 import { iSelectOption } from '@app/shared/components/forms/select/select.component';
-import { debounceTime, Subject } from 'rxjs';
+import { iCompassClient } from '../../compass.interface';
 
 @Component({
 	selector: 'app-client-info',
 	imports: [
 		SharedModule,
 		ChipModule,
-		AdvisorsChips,
+		PanelModule,
 	],
 	providers: [
 		CompassService, CompassApi,
@@ -25,8 +24,9 @@ import { debounceTime, Subject } from 'rxjs';
 	styleUrl: './client-info.scss',
 })
 export class ClientInfo extends BaseAppComponent implements OnInit, OnChanges {
-	@Input() collapsed: boolean = true;
+	@Input() hideContent: boolean = false;
 	@Input() compass: any;
+	@Input() client: iCompassClient | undefined;
 	public advisors: iSelectOption[] = [];
 	public clientName: string = '';
 	public lastMeeting: string = '';
@@ -88,6 +88,10 @@ export class ClientInfo extends BaseAppComponent implements OnInit, OnChanges {
 					this.preparedBy = this.compass.meeting.preparedBy.map((a: any) => a.displayName || a);
 				}
 			}
+		} else if (this.client) {
+			// Support client input from other branch
+			this.clientName = `${this.client.firstName || ''} ${this.client.lastName || ''}`.trim();
+			this.dateOfBirth = this.client.dateOfBirth || '';
 		}
 		
 		this.refresh();
@@ -103,7 +107,7 @@ export class ClientInfo extends BaseAppComponent implements OnInit, OnChanges {
 			});
 	}
 
-	public onFieldChange(field: any, value: any) {
+	public onFieldChange(field: string, value: any) {
 		console.log("field change ", field, "value:", value);
 		
 		// Update the local field value immediately

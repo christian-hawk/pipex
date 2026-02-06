@@ -17,6 +17,7 @@ import { CompassService } from '../compass.service';
 import { CompassApi } from '../compass.api';
 import { iCompass } from '../compass.interface';
 import { AutoSaveService } from '../auto-save.service';
+import { HouseholdInfo } from './household-info/household-info';
 
 @Component({
 	selector: 'app-document-editor',
