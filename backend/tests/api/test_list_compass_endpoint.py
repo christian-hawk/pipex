@@ -190,3 +190,29 @@ class TestListCompassFiltersEndpoint:
         assert len(body["data"]) == 1
         assert body["data"][0]["householdName"] == "Combined HH"
         assert body["data"][0]["status"] == "draft"
+
+    def test_page_exceeds_available_returns_empty_data(
+        self, client: TestClient, db_session: Session
+    ) -> None:
+        _insert_compass_fixture(db_session)
+
+        response = client.get("/api/v1/compass?page=999")
+
+        assert response.status_code == 200
+        body = response.json()
+        assert body["data"] == []
+        assert body["pagination"]["total"] == 1
+
+    def test_invalid_uuid_household_returns_422(
+        self, client: TestClient
+    ) -> None:
+        response = client.get("/api/v1/compass?household_id=not-a-uuid")
+
+        assert response.status_code == 422
+
+    def test_limit_exceeds_max_returns_422(
+        self, client: TestClient
+    ) -> None:
+        response = client.get("/api/v1/compass?limit=101")
+
+        assert response.status_code == 422
