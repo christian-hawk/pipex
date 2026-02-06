@@ -43,7 +43,7 @@
       </div>
     </div>
     <div class="form-row text-documents">
-      <app-text id="lastMeeting-documentsRequested-text" label="Documents Requested" (valueChange)="onFieldChange('documentsRequested', $event)"/>
+      <app-text id="lastMeeting-documentsRequested-text" label="Documents Requested" [value]="documentsRequested" (valueChange)="onFieldChange('documentsRequested', $event)"/>
     </div>
   </div>
 </app-window>

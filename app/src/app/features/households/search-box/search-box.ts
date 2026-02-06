@@ -11,7 +11,7 @@ import { SharedModule } from '@app/shared/shared.module';
 	styleUrl: './search-box.scss',
 })
 export class SearchBox extends BaseAppComponent implements OnChanges {
-    @Input() query: string = "";
+	@Input() query: string = "";
 	@Output() searchClick: EventEmitter<string> = new EventEmitter<string>();
 
 	ngOnChanges(changes: SimpleChanges): void {

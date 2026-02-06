@@ -1,29 +1,84 @@
+@use "../../../../../assets/styles/vars";
+
 .form-group {
+	margin-bottom: 1rem;
+	
 	&.pre {
+		position: relative;
+		
 		.pre-icon {
 			position: absolute;
 			z-index: 2;
-			margin: 10px;
+			margin: 0.625rem;
+			color: vars.$text-muted;
 		}
+		
 		input {
-			padding-left: 35px !important;
+			padding-left: 2.5rem !important;
 		}
 	}
+}
+
+.form-label {
+	display: block;
+	font-size: 0.875rem;
+	font-weight: 500;
+	color: var(--text-color);
+	margin-bottom: 0.25rem;
 }
 
 .no-margin {
 	margin: 0;
 }
+
 .required {
 	color: var(--error-color);
+	margin-left: 0.25rem;
 }
+
 .input-field {
 	width: 100%;
+	padding: 0.5rem 0.75rem;
+	font-size: 0.875rem;
+	border: 1px solid var(--surface-border);
+	border-radius: 0.5rem;
+	background-color: var(--surface-card);
+	transition: all 0.2s;
+	color: var(--text-color);
+	
+	&:focus {
+		outline: none;
+		border-color: var(--primary);
+		box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.1);
+	}
+	
+	&::placeholder {
+		color: vars.$text-muted;
+	}
+	
+	&:disabled {
+		background-color: var(--secondary);
+		cursor: not-allowed;
+		opacity: 0.6;
+	}
+	
+	&.ng-invalid.ng-touched {
+		border-color: var(--error-color);
+		
+		&:focus {
+			box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+		}
+	}
+	
+	&.ng-valid.ng-touched {
+		border-color: var(--success-color);
+	}
 }
+
 app-loading {
 	position: absolute;
-	right: 30px;
-	top: 20px;
+	right: 0.75rem;
+	top: 2rem;
 }
 
 

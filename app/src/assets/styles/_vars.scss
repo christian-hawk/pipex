@@ -1,34 +1,35 @@
 @use "sass:string";
 @use "sass:color";
 
-$primary-color: #0D78AA;
-$primary-color-border: #000;
-$primary-color-hover: color.adjust($primary-color, $lightness: 10%);
-$primary-color-contrast: rgb(218, 224, 231);
-$secondary-color: #f1f6f8;
-$secondary-color-hover: color.adjust($secondary-color, $lightness: 10%);
-$secondary-color-contrast: #000;
+// Evexia Design System Colors
+$primary-color: #0891B2;  // Cyan-600
+$primary-color-border: #0E7490;  // Cyan-700
+$primary-color-hover: #22D3EE;  // Cyan-400
+$primary-color-contrast: #FFFFFF;
+$secondary-color: #F1F5F9;  // Slate-100
+$secondary-color-hover: color.adjust($secondary-color, $lightness: -5%);
+$secondary-color-contrast: #475569;  // Slate-600
 
-$background-color: #F4F6F7;
-$background-hover: color.adjust($background-color, $lightness: -20% );
+$background-color: #F8FAFC;  // Slate-50
+$background-hover: #F1F5F9;  // Slate-100
 
-$menu-color: #1F2937;
-$menu-hover-color: color.adjust($menu-color, $lightness: -20% );
-$menu-font-color: rgb(218, 224, 231);
+$menu-color: #1E293B;  // Slate-800
+$menu-hover-color: #334155;  // Slate-700
+$menu-font-color: #F8FAFC;  // Slate-50
 
-$surface-color: #FFF;
-$surface-hover: #CCC;
-$surface-detail: #AAA;
-// $surface-border: #AAA;
-$surface-border: #DAE0E7;
+$surface-color: #FFFFFF;
+$surface-hover: #F8FAFC;  // Slate-50
+$surface-detail: #CBD5E1;  // Slate-300
+$surface-border: #E2E8F0;  // Slate-200
 
-$text-color: #000;
-$text-negative: #dfe6f1;
-$text-clear-color: #666;
+$text-color: #0F172A;  // Slate-900
+$text-negative: #F8FAFC;  // Slate-50
+$text-clear-color: #64748B;  // Slate-500
+$text-muted: #94A3B8;  // Slate-400
 
-$error-color: red;
-$warning-color: yellow;
-$success-color: green;
+$error-color: #EF4444;  // Red-500
+$warning-color: #F59E0B;  // Amber-500
+$success-color: #10B981;  // Emerald-500
 
 $top-height: 64px;
 $menu-width: 250px;
@@ -56,6 +57,8 @@ $login-gradient: linear-gradient(42deg, color.adjust($secondary-color, $lightnes
 	--background-color: #{$background-color};
 	--background-hover: #{$background-hover};
 	--text-color: #{$text-color};
+	--text-secondary: #{$text-clear-color};
+	--text-muted: #{$text-muted};
 
 	--surface-color: #{$surface-color};
 	--surface-border: #{$surface-border};

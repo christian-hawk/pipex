@@ -5,6 +5,7 @@ import { PanelModule } from 'primeng/panel';
 export interface SyncCardData {
 	type: "redtail" | "orion" | "schwab";
 	status?: string;
+	state?: "syncing" | "synced" | "failed";
 	last_sync?: Date;
 	records?: number;
 }

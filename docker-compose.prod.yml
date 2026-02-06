@@ -1,0 +1,26 @@
+# Production configuration override
+# Use with: docker-compose -f docker-compose.yml -f docker-compose.prod.yml up
+
+services:
+  # Backend with production settings
+  backend:
+    build:
+      target: production
+    environment:
+      ENVIRONMENT: production
+    command: >
+      sh -c "
+        python -m alembic upgrade head &&
+        python -m uvicorn src.main:app --host 0.0.0.0 --port 8000 --workers 4
+      "
+    volumes: []  # No volume mounts in production
+
+  # Frontend with production build
+  frontend:
+    build:
+      dockerfile: Dockerfile  # Use production Dockerfile
+    ports:
+      - "80:80"  # Serve on standard HTTP port
+    volumes: []  # No volume mounts in production
+
+  # Remove pgadmin in production (use profiles)

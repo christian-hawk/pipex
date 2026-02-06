@@ -1,6 +1,95 @@
+@use "../../../../assets/styles/vars";
+
 .clients-container {
 	height: 500px;
-	overflow-y: scroll;
-	padding-right: 10px;
+	overflow-y: auto;
+	padding-right: 0.5rem;
+	
+	// Custom scrollbar styling
+	&::-webkit-scrollbar {
+		width: 8px;
+	}
+	
+	&::-webkit-scrollbar-track {
+		background: var(--secondary);
+		border-radius: 4px;
+	}
+	
+	&::-webkit-scrollbar-thumb {
+		background: vars.$surface-detail;
+		border-radius: 4px;
+		
+		&:hover {
+			background: vars.$text-muted;
+		}
+	}
+}
+
+// Search input styling
+.search-container {
+	margin-bottom: 1rem;
+	position: relative;
+	
+	.search-icon {
+		position: absolute;
+		left: 0.75rem;
+		top: 50%;
+		transform: translateY(-50%);
+		color: vars.$text-muted;
+	}
+	
+	input {
+		padding-left: 2.5rem;
+	}
+}
+
+// Client item styling
+.client-item {
+	padding: 1rem;
+	border: 1px solid var(--surface-border);
+	border-radius: 0.5rem;
+	margin-bottom: 0.5rem;
+	cursor: pointer;
+	transition: all 0.2s;
+	background: var(--surface-card);
+	
+	&:hover {
+		background-color: var(--background-color);
+		border-color: var(--primary);
+		box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+	}
+	
+	&.selected {
+		border-color: var(--primary);
+		background-color: rgba(8, 145, 178, 0.05);
+		box-shadow: 0 1px 3px 0 rgba(8, 145, 178, 0.2);
+	}
+	
+	.client-name {
+		font-weight: 500;
+		color: var(--text-color);
+		margin-bottom: 0.25rem;
+	}
+	
+	.client-email {
+		font-size: 0.875rem;
+		color: vars.$text-clear-color;
+	}
+	
+	.client-meta {
+		display: flex;
+		gap: 0.5rem;
+		margin-top: 0.5rem;
+		
+		.badge {
+			display: inline-flex;
+			padding: 0.125rem 0.5rem;
+			font-size: 0.75rem;
+			font-weight: 500;
+			border-radius: 9999px;
+			background-color: var(--secondary);
+			color: var(--secondary-color-contrast);
+		}
+	}
 }
 

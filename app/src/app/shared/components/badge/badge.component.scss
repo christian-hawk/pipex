@@ -1,24 +1,66 @@
 @use "sass:color";
+@use "../../../../assets/styles/vars";
 
 $redtail-color: #5c8576;
 $schwab-color: #0DA2E7;
 $orion-color: #1983B7;
 
 p-badge {
-	margin-left: 10px;
+	display: inline-flex;
+	align-items: center;
+	padding: 0.25rem 0.625rem;
+	font-size: 0.75rem;
+	font-weight: 500;
+	border-radius: 9999px;
+	margin-left: 0.5rem;
+	transition: all 0.2s;
+	
 	&.redtail {
 		color: $redtail-color;
-		border: 1px solid $redtail-color;
-		background-color: color.adjust($redtail-color, $lightness: 45% );
+		border: 1px solid color.adjust($redtail-color, $lightness: 30%);
+		background-color: color.adjust($redtail-color, $lightness: 45%);
 	}
+	
 	&.schwab {
 		color: $schwab-color;
-		border: 1px solid $schwab-color;
-		background-color: color.adjust($schwab-color, $lightness: 45% );
+		border: 1px solid color.adjust($schwab-color, $lightness: 30%);
+		background-color: color.adjust($schwab-color, $lightness: 45%);
 	}
+	
 	&.orion {
 		color: $orion-color;
-		border: 1px solid $orion-color;
-		background-color: color.adjust($orion-color, $lightness: 50% );
+		border: 1px solid color.adjust($orion-color, $lightness: 35%);
+		background-color: color.adjust($orion-color, $lightness: 50%);
+	}
+	
+	// Default badge styles from evexia-demo
+	&.badge-primary {
+		background-color: rgba(8, 145, 178, 0.1);
+		color: var(--primary);
+		border: 1px solid rgba(8, 145, 178, 0.2);
+	}
+	
+	&.badge-secondary {
+		background-color: var(--secondary);
+		color: var(--secondary-color-contrast);
+		border: 1px solid var(--surface-border);
+	}
+	
+	&.badge-success {
+		background-color: rgba(16, 185, 129, 0.1);
+		color: var(--success-color);
+		border: 1px solid rgba(16, 185, 129, 0.2);
+	}
+	
+	&.badge-warning {
+		background-color: rgba(245, 158, 11, 0.1);
+		color: var(--warning-color);
+		border: 1px solid rgba(245, 158, 11, 0.2);
+	}
+	
+	&.badge-error {
+		background-color: rgba(239, 68, 68, 0.1);
+		color: var(--error-color);
+		border: 1px solid rgba(239, 68, 68, 0.2);
 	}
 }

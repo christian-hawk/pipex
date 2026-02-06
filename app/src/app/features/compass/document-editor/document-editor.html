@@ -2,6 +2,12 @@
 	title="Compass 2.0 Document Editor"
 >
 	<div header-action class="header-action">
+		<button class="btn btn-secondary" (click)="calculateFields()" [disabled]="loading">
+			<fa-icon icon="calculator" /> Calculate Fields
+		</button>
+		<button class="btn btn-primary" (click)="exportExcel()" [disabled]="loading">
+			<fa-icon icon="file-excel" /> Export to Excel
+		</button>
 		@if(loading) {
 			<app-loading />
 		} @else {
@@ -15,17 +21,17 @@
 		}
 	</div>
 	<span class="subtitle">Complete all sections. Fields with badges show data source.</span>
-	<app-client-info [collapsed]="false" (onChange)="save($event)" />
-	<app-income-department [collapsed]="false" (onChange)="save($event)" />
-	<app-estate-info [collapsed]="false" (onChange)="save($event)" />
-	<app-vulnerable-status [collapsed]="false" (onChange)="save($event)" />
-	<app-tax-info [collapsed]="true" (onChange)="save($event)" />
-	<app-last-meeting-recap [collapsed]="true" (onChange)="save($event)" />
-	<app-wealth-journey [collapsed]="true" (onChange)="save($event)" />
-	<app-operations-housekeeping [collapsed]="true" (onChange)="save($event)" />
-	<app-meeting-topics [collapsed]="true" (onChange)="save($event)" />
-	<app-qa-notes [collapsed]="true" (onChange)="save($event)" />
-	<app-next-meeting [collapsed]="true" (onChange)="save($event)" />
-	<app-meeting-completion [collapsed]="true" (onChange)="save($event)" />
+	<app-client-info [collapsed]="false" [compass]="compass" (onChange)="save($event)" />
+	<app-income-department [collapsed]="false" [compass]="compass" (onChange)="save($event)" />
+	<app-estate-info [collapsed]="false" [compass]="compass" (onChange)="save($event)" />
+	<app-vulnerable-status [collapsed]="false" [compass]="compass" (onChange)="save($event)" />
+	<app-tax-info [collapsed]="true" [compass]="compass" (onChange)="save($event)" />
+	<app-last-meeting-recap [collapsed]="true" [compass]="compass" (onChange)="save($event)" />
+	<app-wealth-journey [collapsed]="true" [compass]="compass" (onChange)="save($event)" />
+	<app-operations-housekeeping [collapsed]="true" [compass]="compass" (onChange)="save($event)" />
+	<app-meeting-topics [collapsed]="true" [compass]="compass" (onChange)="save($event)" />
+	<app-qa-notes [collapsed]="true" [compass]="compass" (onChange)="save($event)" />
+	<app-next-meeting [collapsed]="true" [compass]="compass" (onChange)="save($event)" />
+	<app-meeting-completion [collapsed]="true" [compass]="compass" (onChange)="save($event)" />
 
 </app-window>

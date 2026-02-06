@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 import { HttpClient, HttpContext, HttpContextToken, HttpHeaders } from '@angular/common/http';
 
 import { Observable, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, tap } from 'rxjs/operators';
 import { RequestBuilder } from "./base.api";
 
 
@@ -70,11 +70,16 @@ export class ApiService {
 
 	public patchApi(request: RequestBuilder, payload: any): Observable<any> {
 		const url = request.get();
-		this.debug(url, "PUT", payload);
+		this.debug(url, "PATCH", payload);
+		console.log('Actually sending PATCH request to:', url);
 		return this.http
 			.patch(url, payload, this.ContentType(request))
 			.pipe(
-				catchError((err) => this.error(err))
+				tap(result => console.log('PATCH successful:', result)),
+				catchError((err) => {
+					console.error('PATCH error:', err);
+					return this.error(err);
+				})
 			);
 	}
 

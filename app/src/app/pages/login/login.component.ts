@@ -58,7 +58,20 @@ export class LoginComponent extends BaseAppComponent implements OnInit {
 	public login() {
 		const data = this.form?.value;
 		console.log("login ", data);
-		this.auth.login(data.email, data.password);
+		this.setLoading(true);
+		this.auth.login(data.email, data.password)
+			.then((success: boolean) => {
+				if(!success) {
+					this.Toaster.error("Login failed");
+				} else {
+					this.router.navigate(["app"]);
+				}
+				this.setLoading(false);
+			})
+			.catch((err) => {
+				this.Toaster.error("Login error");
+				this.setLoading(false);
+			});
 	}
 
 	public simulateAdmin() {
@@ -73,7 +86,31 @@ export class LoginComponent extends BaseAppComponent implements OnInit {
 			});
 	}
 	public simulateUser() {
-
+		this.setLoading(true);
+		// Simulate a standard user login
+		this.auth.simulateUser()
+			.then((success: boolean) => {
+				if(!success) {
+					// If simulateUser doesn't exist, try with test credentials
+					this.form?.patchValue({
+						email: 'test@evexia.com',
+						password: 'test123'
+					});
+					this.login();
+				} else {
+					this.router.navigate(["app"]);
+				}
+				this.setLoading(false);
+			})
+			.catch(() => {
+				// Fallback: set test credentials for manual login
+				this.form?.patchValue({
+					email: 'test@evexia.com',
+					password: 'test123'
+				});
+				this.Toaster.success("Test credentials loaded. Click Sign In to continue.");
+				this.setLoading(false);
+			});
 	}
 
 

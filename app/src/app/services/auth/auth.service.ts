@@ -49,4 +49,8 @@ export class AuthService {
 		return this.login("admin@evexia.com", "admin123");
 	}
 
+	public simulateUser(): Promise<boolean> {
+		return this.login("user@evexia.com", "user123");
+	}
+
 }

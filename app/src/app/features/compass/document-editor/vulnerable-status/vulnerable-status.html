@@ -14,42 +14,43 @@
       <h3>Trusted Contact (Client 1) <app-badge type="schwab" /></h3>
     </div>
     <div class="form-row form-contact">
-      <app-input id="vulnerable-trustedContactName" label="Name" type="text" (valueChange)="onFieldChange('trustedContactName', $event)"/>
-      <app-input id="vulnerable-trustedContactRelationship" label="Relationship" type="text" (valueChange)="onFieldChange('trustedContactRelationship', $event)"/>
-      <app-input id="vulnerable-trustedContactPhone" label="Phone" type="text" (valueChange)="onFieldChange('trustedContactPhone', $event)"/>
+      <app-input id="vulnerable-trustedContactName" label="Name" type="text" [value]="trustedContactName" (valueChange)="onFieldChange('trustedContactName', $event)"/>
+      <app-input id="vulnerable-trustedContactRelationship" label="Relationship" type="text" [value]="trustedContactRelationship" (valueChange)="onFieldChange('trustedContactRelationship', $event)"/>
+      <app-input id="vulnerable-trustedContactPhone" label="Phone" type="text" [value]="trustedContactPhone" (valueChange)="onFieldChange('trustedContactPhone', $event)"/>
     </div>
     <div class="form-row">
       <div class="half-width">
-        <app-switcher id="vulnerable-poa" (checkedChange)="onFieldChange('poaInPlace', $event)">Financial POA in Place?</app-switcher>
+        <app-switcher id="vulnerable-poa" [checked]="poaInPlace" (checkedChange)="onFieldChange('poaInPlace', $event)">Financial POA in Place?</app-switcher>
       </div>
       <div class="half-width">
         <app-select
           id="vulnerable-poa-status"
           [options]="poaStatusOptions"
+          [value]="poaStatus"
           (valueChange)="onFieldChange('poaStatus', $event)"
         >POA Status <app-badge type="schwab" /></app-select>
       </div>
       <div class="half-width">
-        <app-switcher id="vulnerable-poa-file-evexia" (checkedChange)="onFieldChange('poaOnFileEvexia', $event)">POA on File at Evexia?</app-switcher>
+        <app-switcher id="vulnerable-poa-file-evexia" [checked]="poaOnFileEvexia" (checkedChange)="onFieldChange('poaOnFileEvexia', $event)">POA on File at Evexia?</app-switcher>
       </div>
       <div class="half-width">
-        <app-switcher id="vulnerable-poa-file-schwab" (checkedChange)="onFieldChange('poaOnFileSchwab', $event)">POA on File at Schwab? <app-badge type="schwab" /></app-switcher>
+        <app-switcher id="vulnerable-poa-file-schwab" [checked]="poaOnFileSchwab" (checkedChange)="onFieldChange('poaOnFileSchwab', $event)">POA on File at Schwab? <app-badge type="schwab" /></app-switcher>
       </div>
       <div class="half-width">
-        <app-switcher id="vulnerable-comfort-spectrum" (checkedChange)="onFieldChange('comfortSpectrumOnFile', $event)">Comfort Spectrum on File?</app-switcher>
+        <app-switcher id="vulnerable-comfort-spectrum" [checked]="comfortSpectrumOnFile" (checkedChange)="onFieldChange('comfortSpectrumOnFile', $event)">Comfort Spectrum on File?</app-switcher>
       </div>
       <div class="half-width">
-        <app-switcher id="vulnerable-in-alignment" (checkedChange)="onFieldChange('inAlignment', $event)">In Alignment?</app-switcher>
+        <app-switcher id="vulnerable-in-alignment" [checked]="inAlignment" (checkedChange)="onFieldChange('inAlignment', $event)">In Alignment?</app-switcher>
       </div>
       <div class="half-width">
-        <app-switcher id="vulnerable-diminished-capacity" [disabled]="true" (checkedChange)="onFieldChange('diminishedCapacity', $event)">Signs of Diminished Capacity?</app-switcher>
+        <app-switcher id="vulnerable-diminished-capacity" [disabled]="true" [checked]="diminishedCapacity" (checkedChange)="onFieldChange('diminishedCapacity', $event)">Signs of Diminished Capacity?</app-switcher>
       </div>
       <div class="half-width">
-        <app-switcher id="vulnerable-financial-exploitation" [disabled]="true" (checkedChange)="onFieldChange('financialExploitation', $event)">Signs of Financial Exploitation?</app-switcher>
+        <app-switcher id="vulnerable-financial-exploitation" [disabled]="true" [checked]="financialExploitation" (checkedChange)="onFieldChange('financialExploitation', $event)">Signs of Financial Exploitation?</app-switcher>
       </div>
     </div>
     <div class="form-row">
-      <app-text id="vulnerable-notes-text" label="Vulnerable Client Notes" (valueChange)="onFieldChange('notes', $event)"/>
+      <app-text id="vulnerable-notes-text" label="Vulnerable Client Notes" [value]="notes" (valueChange)="onFieldChange('notes', $event)"/>
     </div>
   </div>
 </app-window>

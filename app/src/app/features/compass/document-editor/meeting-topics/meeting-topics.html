@@ -6,14 +6,56 @@
 	[hideContent]="collapsed"
 >
 	<div class="panel-content">
+		<!-- Topic Generation Controls -->
+		<div class="generation-controls mb-3">
+			<div class="flex gap-2 align-items-center">
+				<p-button 
+					label="Generate AI Topics" 
+					icon="pi pi-sparkles"
+					[loading]="isGenerating"
+					[disabled]="isGenerating"
+					(onClick)="generateTopics()"
+					severity="primary"
+					size="small">
+				</p-button>
+				@if (generatedTopics.length > 0) {
+					<p-button 
+						label="Clear Generated" 
+						icon="pi pi-trash"
+						(onClick)="clearGeneratedTopics()"
+						severity="secondary"
+						size="small">
+					</p-button>
+					<span class="text-sm text-500 ml-2">
+						{{ generatedTopics.length }} topics generated
+					</span>
+				}
+			</div>
+			@if (isGenerating) {
+				<div class="flex align-items-center mt-2">
+					<p-progressSpinner 
+						styleClass="w-2rem h-2rem" 
+						strokeWidth="4">
+					</p-progressSpinner>
+					<span class="ml-2 text-sm">Generating intelligent meeting topics...</span>
+				</div>
+			}
+		</div>
+
+		<!-- Topics List -->
 		<div class="topics-row">
 			@for(item of topics; let i = $index; track $index) {
 				<app-meeting-topics-item
 					class="w-full"
 					[hideContent]="item.hideContent ?? false"
 					[type]="item.type"
+					[title]="item.title"
+					[notes]="item.notes"
+					[priority]="item.priority"
+					[duration]="item.duration"
 					[index]="i"
 					(onRemoveClick)="removeTopic($event)"
+					(onFieldChange)="onFieldChange('topics', topics)"
 				/>
 			}
 			<app-button

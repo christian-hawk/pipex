@@ -22,4 +22,29 @@ export class CompassApi extends BaseApi {
 		return this.get(this.url("team/advisors"));
 	}
 
+	// Step Functions execution endpoints
+	public executeStepFunctions(params: {
+		client_email?: string;
+		client_id?: string;
+		orion_key?: string;
+		meeting_id?: string;
+		skip_orion?: boolean;
+		trigger_type?: string;
+	}): Observable<any> {
+		return this.post(this.url("api/compass/create"), {
+			...params,
+			skip_orion: params.skip_orion ?? true,
+			trigger_type: params.trigger_type ?? 'api'
+		});
+	}
+
+	public getExecutionStatus(executionId: string): Observable<any> {
+		return this.get(this.url("api/compass/status/:executionId").params({ executionId }));
+	}
+
+	public getExecutionResult(executionId: string): Observable<any> {
+		// The status endpoint returns the full result when complete
+		return this.get(this.url("api/compass/status/:executionId").params({ executionId }));
+	}
+
 }

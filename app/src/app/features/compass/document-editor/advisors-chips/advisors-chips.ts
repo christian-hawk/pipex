@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, Output, EventEmitter, ViewEncapsulation } from '@angular/core';
 import { BaseAppComponent } from '@app/shared/components/base-app.component';
 import { CompassService } from '../../compass.service';
 import { SharedModule } from '@app/shared/shared.module';
@@ -18,10 +18,14 @@ import { CompassApi } from '../../compass.api';
 	styleUrl: './advisors-chips.scss',
 	encapsulation: ViewEncapsulation.None,
 })
-export class AdvisorsChips extends BaseAppComponent implements OnInit {
+export class AdvisorsChips extends BaseAppComponent implements OnInit, OnChanges {
 	@Input() type: "preparation" | "reviewers" = "reviewers";
+	@Input() fieldName: string = 'advisors';
+	@Input() value: string[] = [];
+	@Output() onChange = new EventEmitter<any>();
+	
 	public advisors: string[] = [];
-	public selected: string[] = ["Joe"];
+	public selected: string[] = [];
 
 	constructor (
 		private compassService: CompassService,
@@ -29,6 +33,17 @@ export class AdvisorsChips extends BaseAppComponent implements OnInit {
 
 	ngOnInit(): void {
 		this.loadAdvisors();
+		// Initialize selected from input value
+		if (this.value && this.value.length > 0) {
+			this.selected = [...this.value];
+		}
+	}
+
+	ngOnChanges(): void {
+		// Update selected when value changes
+		if (this.value && this.value.length > 0) {
+			this.selected = [...this.value];
+		}
 	}
 
 	public async loadAdvisors() {
@@ -43,6 +58,12 @@ export class AdvisorsChips extends BaseAppComponent implements OnInit {
 			this.selected.push(advisor);
 		}
 		this.refresh();
+		
+		// Emit the change
+		this.onChange.emit({
+			field: this.fieldName,
+			value: this.selected
+		});
 	}
 
 }

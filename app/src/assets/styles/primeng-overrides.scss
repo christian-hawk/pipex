@@ -1,0 +1,592 @@
+// PrimeNG Override - Remove Material Design and match evexia-demo exactly
+@use "vars";
+
+// Remove all Material Design shadows globally
+* {
+  --p-shadow-1: none !important;
+  --p-shadow-2: none !important;
+  --p-shadow-3: none !important;
+  --p-shadow-4: none !important;
+  --p-shadow-5: none !important;
+  --p-shadow-6: none !important;
+}
+
+// Override PrimeNG Button to match evexia-demo exactly
+.p-button {
+  box-shadow: none !important;
+  border-radius: 0.5rem !important;
+  font-size: 0.875rem !important;
+  padding: 0.5rem 1rem !important;
+  font-weight: 500 !important;
+  transition: all 0.2s !important;
+  
+  &:focus {
+    box-shadow: 0 0 0 2px rgba(8, 145, 178, 0.2) !important;
+  }
+  
+  &.p-button-primary {
+    background: #0891B2 !important;
+    border: 1px solid #0891B2 !important;
+    color: white !important;
+    
+    &:enabled:hover {
+      background: #0E7490 !important;
+      border-color: #0E7490 !important;
+    }
+    
+    &:enabled:active {
+      background: #155E75 !important;
+      border-color: #155E75 !important;
+    }
+  }
+  
+  &.p-button-secondary,
+  &.p-button-outlined {
+    background: transparent !important;
+    border: 1px solid #E2E8F0 !important;
+    color: #475569 !important;
+    
+    &:enabled:hover {
+      background: #F8FAFC !important;
+      border-color: #CBD5E1 !important;
+    }
+  }
+  
+  &.p-button-text {
+    background: transparent !important;
+    border: none !important;
+    color: #64748B !important;
+    
+    &:enabled:hover {
+      background: #F1F5F9 !important;
+      color: #0F172A !important;
+    }
+  }
+  
+  &.p-button-danger {
+    background: #EF4444 !important;
+    border: 1px solid #EF4444 !important;
+    color: white !important;
+    
+    &:enabled:hover {
+      background: #DC2626 !important;
+      border-color: #DC2626 !important;
+    }
+  }
+}
+
+// Override PrimeNG Card to match evexia-demo exactly
+.p-card {
+  box-shadow: none !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 0.75rem !important;
+  background: white !important;
+  
+  .p-card-header {
+    padding: 1.5rem !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+    background: white !important;
+  }
+  
+  .p-card-body {
+    padding: 0 !important;
+  }
+  
+  .p-card-content {
+    padding: 1.5rem !important;
+  }
+  
+  .p-card-footer {
+    padding: 1.5rem !important;
+    border-top: 1px solid #E2E8F0 !important;
+    background: #F8FAFC !important;
+  }
+}
+
+// Override PrimeNG Panel to match evexia-demo
+.p-panel {
+  box-shadow: none !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 0.75rem !important;
+  
+  .p-panel-header {
+    background: white !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+    padding: 1.5rem !important;
+    border-radius: 0.75rem 0.75rem 0 0 !important;
+  }
+  
+  // For toggleable panels, make the entire header clickable
+  &.p-panel-toggleable .p-panel-header {
+    cursor: pointer !important;
+    user-select: none !important;
+    transition: background-color 0.2s !important;
+    
+    &:hover {
+      background: #F8FAFC !important;
+    }
+    
+    // Hide the default toggle button but keep it functional
+    .p-panel-toggler {
+      position: absolute !important;
+      width: 100% !important;
+      height: 100% !important;
+      opacity: 0 !important;
+      z-index: -1 !important;
+      pointer-events: none !important;
+    }
+    
+    .p-panel-icons {
+      pointer-events: all !important;
+      position: relative !important;
+      z-index: 2 !important;
+      
+      fa-icon {
+        cursor: pointer !important;
+        pointer-events: all !important;
+      }
+    }
+  }
+  
+  .p-panel-content {
+    padding: 1.5rem !important;
+    background: white !important;
+  }
+  
+  // Collapsed state
+  &.p-panel-collapsed {
+    .p-panel-header {
+      border-bottom: none !important;
+      border-radius: 0.75rem !important;
+    }
+  }
+}
+
+// Override Input fields to match evexia-demo
+.p-inputtext,
+.p-dropdown,
+.p-calendar input,
+.p-inputnumber input,
+.p-inputmask,
+.p-inputtextarea {
+  box-shadow: none !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 0.5rem !important;
+  padding: 0.5rem 0.75rem !important;
+  font-size: 0.875rem !important;
+  background: white !important;
+  color: #0F172A !important;
+  transition: all 0.2s !important;
+  
+  &:enabled:hover {
+    border-color: #CBD5E1 !important;
+  }
+  
+  &:enabled:focus {
+    outline: none !important;
+    border-color: #0891B2 !important;
+    box-shadow: 0 0 0 2px rgba(8, 145, 178, 0.2) !important;
+  }
+  
+  &::placeholder {
+    color: #94A3B8 !important;
+  }
+  
+  &:disabled {
+    background-color: #F1F5F9 !important;
+    opacity: 0.6 !important;
+  }
+}
+
+// Override Dropdown specifically
+.p-dropdown {
+  .p-dropdown-trigger {
+    color: #64748B !important;
+  }
+  
+  &:not(.p-disabled):hover {
+    border-color: #CBD5E1 !important;
+  }
+  
+  &:not(.p-disabled).p-focus {
+    border-color: #0891B2 !important;
+    box-shadow: 0 0 0 2px rgba(8, 145, 178, 0.2) !important;
+  }
+}
+
+.p-dropdown-panel {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 0.5rem !important;
+  
+  .p-dropdown-item {
+    padding: 0.5rem 0.75rem !important;
+    color: #0F172A !important;
+    
+    &:hover {
+      background: #F8FAFC !important;
+    }
+    
+    &.p-highlight {
+      background: rgba(8, 145, 178, 0.1) !important;
+      color: #0891B2 !important;
+    }
+  }
+}
+
+// Remove shadows from dialogs and overlays
+.p-dialog {
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1) !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 0.75rem !important;
+  
+  .p-dialog-header {
+    background: white !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+    padding: 1.5rem !important;
+  }
+  
+  .p-dialog-content {
+    padding: 1.5rem !important;
+    background: white !important;
+  }
+}
+
+// Override Menu components to match evexia-demo sidebar
+.p-menu {
+  box-shadow: none !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  
+  .p-menu-list {
+    padding: 0 !important;
+  }
+  
+  .p-menuitem {
+    margin-bottom: 0.25rem !important;
+  }
+  
+  .p-menuitem-link {
+    padding: 0.5rem 0.75rem !important;
+    border-radius: 0.5rem !important;
+    color: rgba(248, 250, 252, 0.7) !important;
+    transition: all 0.2s !important;
+    
+    &:hover {
+      background: rgba(248, 250, 252, 0.1) !important;
+      color: white !important;
+    }
+    
+    &.p-menuitem-link-active {
+      background: #0891B2 !important;
+      color: white !important;
+    }
+    
+    .p-menuitem-icon {
+      color: inherit !important;
+      margin-right: 0.75rem !important;
+    }
+    
+    .p-menuitem-text {
+      font-size: 0.875rem !important;
+      font-weight: 500 !important;
+    }
+  }
+}
+
+// Override Chip component for Meeting Attendees
+.p-chip {
+  padding: 0.375rem 0.875rem !important;
+  border-radius: 9999px !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  transition: all 0.2s !important;
+  border: none !important;
+  box-shadow: none !important;
+  background-color: #F1F5F9 !important;
+  color: #64748B !important;
+  
+  &:hover:not(.selected) {
+    background-color: #E2E8F0 !important;
+  }
+  
+  &.selected,
+  &.p-highlight {
+    background-color: #0891B2 !important;
+    color: white !important;
+    
+    &:hover {
+      background-color: #0E7490 !important;
+    }
+  }
+  
+  .p-chip-text {
+    line-height: 1 !important;
+  }
+  
+  .p-chip-remove-icon {
+    display: none !important;
+  }
+}
+
+// Override Badge component
+.p-badge {
+  padding: 0.25rem 0.625rem !important;
+  font-size: 0.75rem !important;
+  font-weight: 500 !important;
+  border-radius: 9999px !important;
+  border: 1px solid transparent !important;
+  
+  &.p-badge-secondary {
+    background: #F1F5F9 !important;
+    color: #475569 !important;
+    border-color: #E2E8F0 !important;
+  }
+  
+  &.p-badge-success {
+    background: rgba(16, 185, 129, 0.1) !important;
+    color: #10B981 !important;
+    border-color: rgba(16, 185, 129, 0.2) !important;
+  }
+  
+  &.p-badge-info {
+    background: rgba(8, 145, 178, 0.1) !important;
+    color: #0891B2 !important;
+    border-color: rgba(8, 145, 178, 0.2) !important;
+  }
+  
+  &.p-badge-warning {
+    background: rgba(245, 158, 11, 0.1) !important;
+    color: #F59E0B !important;
+    border-color: rgba(245, 158, 11, 0.2) !important;
+  }
+  
+  &.p-badge-danger {
+    background: rgba(239, 68, 68, 0.1) !important;
+    color: #EF4444 !important;
+    border-color: rgba(239, 68, 68, 0.2) !important;
+  }
+}
+
+// Override DataTable to remove Material shadows
+.p-datatable {
+  box-shadow: none !important;
+  
+  .p-datatable-header {
+    background: white !important;
+    border: 1px solid #E2E8F0 !important;
+    border-bottom: none !important;
+    padding: 1rem 1.5rem !important;
+  }
+  
+  .p-datatable-wrapper {
+    box-shadow: none !important;
+    border: 1px solid #E2E8F0 !important;
+  }
+  
+  .p-datatable-thead > tr > th {
+    background: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+    color: #475569 !important;
+    font-weight: 600 !important;
+    padding: 0.75rem 1rem !important;
+  }
+  
+  .p-datatable-tbody > tr {
+    background: white !important;
+    
+    &:hover {
+      background: #F8FAFC !important;
+    }
+    
+    > td {
+      border: 1px solid #E2E8F0 !important;
+      padding: 0.75rem 1rem !important;
+      color: #0F172A !important;
+    }
+  }
+  
+  .p-datatable-footer {
+    background: white !important;
+    border: 1px solid #E2E8F0 !important;
+    border-top: none !important;
+    padding: 1rem 1.5rem !important;
+  }
+}
+
+// Override Paginator
+.p-paginator {
+  background: white !important;
+  border: 1px solid #E2E8F0 !important;
+  padding: 0.5rem !important;
+  
+  .p-paginator-element {
+    &:hover {
+      background: #F8FAFC !important;
+    }
+  }
+  
+  .p-highlight {
+    background: #0891B2 !important;
+    color: white !important;
+  }
+}
+
+// Override checkbox and radio buttons
+.p-checkbox {
+  .p-checkbox-box {
+    border: 1px solid #CBD5E1 !important;
+    background: white !important;
+    box-shadow: none !important;
+    border-radius: 0.25rem !important;
+    
+    &:hover {
+      border-color: #0891B2 !important;
+    }
+    
+    &.p-highlight {
+      border-color: #0891B2 !important;
+      background: #0891B2 !important;
+    }
+    
+    &.p-focus {
+      box-shadow: 0 0 0 2px rgba(8, 145, 178, 0.2) !important;
+    }
+  }
+}
+
+.p-radiobutton {
+  .p-radiobutton-box {
+    border: 1px solid #CBD5E1 !important;
+    background: white !important;
+    box-shadow: none !important;
+    
+    &:hover {
+      border-color: #0891B2 !important;
+    }
+    
+    &.p-highlight {
+      border-color: #0891B2 !important;
+      
+      .p-radiobutton-icon {
+        background: #0891B2 !important;
+      }
+    }
+    
+    &.p-focus {
+      box-shadow: 0 0 0 2px rgba(8, 145, 178, 0.2) !important;
+    }
+  }
+}
+
+// Override Toast/Messages
+.p-toast {
+  .p-toast-message {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+    border-radius: 0.5rem !important;
+    
+    &.p-toast-message-info {
+      background: rgba(8, 145, 178, 0.9) !important;
+      border: 1px solid #0891B2 !important;
+      color: white !important;
+    }
+    
+    &.p-toast-message-success {
+      background: rgba(16, 185, 129, 0.9) !important;
+      border: 1px solid #10B981 !important;
+      color: white !important;
+    }
+    
+    &.p-toast-message-warn {
+      background: rgba(245, 158, 11, 0.9) !important;
+      border: 1px solid #F59E0B !important;
+      color: white !important;
+    }
+    
+    &.p-toast-message-error {
+      background: rgba(239, 68, 68, 0.9) !important;
+      border: 1px solid #EF4444 !important;
+      color: white !important;
+    }
+  }
+}
+
+// Override Tooltip
+.p-tooltip {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+  background: #1E293B !important;
+  color: #F8FAFC !important;
+  border-radius: 0.375rem !important;
+  padding: 0.5rem 0.75rem !important;
+  font-size: 0.875rem !important;
+  
+  .p-tooltip-arrow {
+    border-color: #1E293B !important;
+  }
+}
+
+// Remove focus rings that don't match evexia-demo
+.p-component:focus,
+.p-component:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+}
+
+// Override Stepper component
+.p-stepper {
+  .p-stepper-nav {
+    .p-stepper-header {
+      .p-stepper-number {
+        box-shadow: none !important;
+        border: 2px solid #E2E8F0 !important;
+        background: white !important;
+        color: #64748B !important;
+        font-weight: 500 !important;
+        
+        &.p-stepper-number-active {
+          background: #0891B2 !important;
+          border-color: #0891B2 !important;
+          color: white !important;
+        }
+      }
+      
+      .p-stepper-title {
+        color: #64748B !important;
+        font-weight: 500 !important;
+        
+        &.p-stepper-title-active {
+          color: #0891B2 !important;
+        }
+      }
+    }
+  }
+  
+  .p-stepper-panels {
+    background: transparent !important;
+  }
+}
+
+// Override any remaining box-shadows
+.p-component-overlay,
+.p-overlaypanel,
+.p-sidebar,
+.p-tooltip,
+.p-cascadeselect-panel,
+.p-contextmenu,
+.p-megamenu,
+.p-menu,
+.p-menubar,
+.p-panelmenu,
+.p-slidemenu,
+.p-steps,
+.p-tabmenu,
+.p-tieredmenu {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+}
+
+// Ensure all surfaces are flat like evexia-demo
+.p-component {
+  box-shadow: none !important;
+}

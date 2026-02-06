@@ -20,9 +20,20 @@ app = FastAPI(
     description=API_DESCRIPTION,
 )
 
+# Configure CORS to allow frontend access
+origins = [
+    "http://localhost:4200",
+    "http://127.0.0.1:4200",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
+
+# Use configured origins or default to local development
+cors_origins = app_settings.cors_origins.split(",") if app_settings.cors_origins else origins
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=app_settings.cors_origins,
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

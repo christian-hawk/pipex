@@ -96,6 +96,24 @@ export class AppWindowComponent {
 	 * Collapses the content area of the window.
 	 */
 	public collapse = () => this.hideContent = true;
+	
+	/**
+	 * Toggle the panel collapse state
+	 */
+	public togglePanel() {
+		if (this.collapsable) {
+			this.hideContent = !this.hideContent;
+		}
+	}
+	
+	/**
+	 * Handle collapse state changes
+	 */
+	public onCollapsedChange(collapsed: boolean | undefined) {
+		if (collapsed !== undefined) {
+			this.hideContent = collapsed;
+		}
+	}
 
 	/**
 	 * Shows the window by setting `hidden` to false.

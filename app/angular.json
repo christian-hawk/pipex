@@ -32,6 +32,7 @@
 							}
 						],
 						"styles": [
+							"src/styles-global.scss",
 							"src/assets/styles/styles.scss"
 						],
 						"stylePreprocessorOptions": {

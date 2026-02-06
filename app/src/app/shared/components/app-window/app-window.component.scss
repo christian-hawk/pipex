@@ -3,8 +3,36 @@
 p-panel {
 	margin-bottom: 20px;
 	display: block;
+	
+	// Make the entire header clickable for collapsible panels
+	&[toggleable="true"] {
+		::ng-deep .p-panel-header {
+			cursor: pointer !important;
+			user-select: none;
+			transition: background-color 0.2s;
+			
+			&:hover {
+				background-color: #F8FAFC;
+			}
+		}
+	}
+	
 	.p-panel-header {
 		gap: 10px;
+		
+		.panel-header-content {
+			display: flex;
+			align-items: center;
+			gap: 0.625rem;
+			flex: 1;
+			
+			.collapse-icon {
+				color: #64748B;
+				transition: transform 0.2s;
+				font-size: 0.875rem;
+			}
+		}
+		
 		fa-icon {
 			&.t-blue { color: rgb(45, 45, 202); }
 			&.t-green { color: rgb(7, 126, 47); }

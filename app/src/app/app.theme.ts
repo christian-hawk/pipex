@@ -1,5 +1,5 @@
 import { definePreset } from '@primeuix/themes';
-import Material from '@primeuix/themes/material';
+import Lara from '@primeuix/themes/lara';
 import { ButtonTokenSections } from '@primeuix/themes/types/button';
 
 const colors = {
@@ -48,7 +48,7 @@ const buttonColors: ButtonTokenSections.Root = {
 };
 
 
-export const EvexiaTheme = definePreset(Material, {
+export const EvexiaTheme = definePreset(Lara, {
 	semantic: {
 		primary: {
 			50: 'var(--primary)',
@@ -64,7 +64,7 @@ export const EvexiaTheme = definePreset(Material, {
 			950: 'var(--primary)',
 		},
 		focus: {
-			shadow: '0 0 0 2px var(--surface-card), 0 0 0 4px var(--primary), 0 1px 2px 0 black'
+			shadow: '0 0 0 2px rgba(8, 145, 178, 0.2)'
 		},
 	},
 	components: {
