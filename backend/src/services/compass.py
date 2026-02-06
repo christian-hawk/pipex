@@ -3,6 +3,7 @@
 import logging
 from uuid import UUID, uuid4
 
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from src.db.models.app.client_assumptions import ClientAssumption
@@ -13,7 +14,7 @@ from src.db.models.external_data.household_members import HouseholdMember
 from src.db.models.external_data.households import Household
 from src.db.models.external_data.meetings import Meeting
 from src.db.models.external_data.persons import Person
-from src.schemas.compass import DataFetchResult
+from src.schemas.compass import CompassSummary, DataFetchResult
 from src.services.data_fetcher import DataFetcherService
 
 logger = logging.getLogger(__name__)
@@ -330,3 +331,64 @@ def build_compass_response(
     metadata["lastMeetingRecap"] = payload.get("lastMeetingRecap")
     metadata["meetingAgenda"] = payload.get("meetingAgenda", [])
     return metadata
+
+
+def list_compass_reports(
+    db: Session,
+    page: int,
+    limit: int,
+    household_id: UUID | None = None,
+    client_id: UUID | None = None,
+    status: str | None = None,
+) -> tuple[list[CompassSummary], int]:
+    """Retrieve paginated compass report summaries with optional filters.
+
+    Args:
+        db: Database session.
+        page: Page number (1-indexed).
+        limit: Items per page.
+        household_id: Filter by household UUID.
+        client_id: Filter by client person UUID.
+        status: Filter by compass status (draft/finalized).
+
+    Returns:
+        Tuple of (list of CompassSummary, total count).
+    """
+    base_query = (
+        select(
+            CompassSnapshot.report_id.label("id"),
+            CompassSnapshot.status,
+            CompassSnapshot.created_at,
+            Meeting.meeting_date,
+            Household.name.label("household_name"),
+        )
+        .join(Meeting, CompassSnapshot.meeting_id == Meeting.meeting_id)
+        .join(Household, Meeting.household_id == Household.household_id)
+    )
+
+    if household_id is not None:
+        base_query = base_query.where(Meeting.household_id == household_id)
+
+    if client_id is not None:
+        base_query = base_query.join(
+            HouseholdMember,
+            Household.household_id == HouseholdMember.household_id,
+        ).where(HouseholdMember.person_id == client_id)
+
+    if status is not None:
+        base_query = base_query.where(CompassSnapshot.status == status)
+
+    count_query = base_query.with_only_columns(func.count()).order_by(None)
+    total = db.execute(count_query).scalar() or 0
+
+    offset = (page - 1) * limit
+    paginated_query = (
+        base_query.order_by(CompassSnapshot.created_at.desc())
+        .offset(offset)
+        .limit(limit)
+    )
+
+    rows = db.execute(paginated_query).all()
+    summaries = [CompassSummary.model_validate(row) for row in rows]
+
+    return summaries, total
