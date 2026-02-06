@@ -40,6 +40,13 @@ class ActivityHasNoHouseholdError(Exception):
         super().__init__(f"Activity has no household: {activity_id}")
 
 
+class CompassNotFoundError(Exception):
+
+    def __init__(self, report_id: UUID) -> None:
+        self.report_id = report_id
+        super().__init__(f"Compass not found: {report_id}")
+
+
 def get_activity_with_household(db: Session, activity_id: UUID) -> Meeting:
     meeting = db.query(Meeting).filter(Meeting.meeting_id == activity_id).first()
     if meeting is None:
@@ -235,3 +242,34 @@ def compass_exists_for_meeting(db: Session, meeting_id: UUID) -> bool:
         .first()
         is not None
     )
+
+
+def get_compass_by_id(db: Session, report_id: UUID) -> CompassSnapshot:
+    """Retrieve a compass snapshot by its report ID."""
+    raise NotImplementedError
+
+
+SECTION_MAPPING: dict[str, tuple[str, ...]] = {
+    "meeting": ("meeting",),
+    "household": ("household",),
+    "clients": ("household", "clients"),
+    "accounts": ("household", "accounts"),
+    "estatePlan": ("household", "estatePlan"),
+    "incomeDepartment": ("household", "incomeDepartment"),
+    "meetingAgenda": ("meetingAgenda",),
+    "lastMeetingRecap": ("lastMeetingRecap",),
+}
+
+
+def filter_payload_sections(
+    payload: dict, sections: list[str] | None
+) -> dict:
+    """Filter payload to include only the requested sections."""
+    raise NotImplementedError
+
+
+def build_compass_response(
+    snapshot: CompassSnapshot, sections: list[str] | None = None
+) -> dict:
+    """Build a compass response dict from a snapshot and optional sections filter."""
+    raise NotImplementedError
