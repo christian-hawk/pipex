@@ -11,15 +11,22 @@ from src.db.models.external_data.households import Household
 from src.db.models.external_data.meetings import Meeting
 
 
-def _insert_compass_fixture(db_session: Session) -> CompassSnapshot:
+def _insert_compass_fixture(
+    db_session: Session,
+    household_name: str = "Smith Household",
+    status: str = "draft",
+    household_id: str | None = None,
+) -> CompassSnapshot:
     """Insert a minimal CompassSnapshot with required Meeting and Household."""
-    household = Household(household_id=uuid4(), name="Smith Household")
-    db_session.add(household)
-    db_session.flush()
+    if household_id is None:
+        household = Household(household_id=uuid4(), name=household_name)
+        db_session.add(household)
+        db_session.flush()
+        household_id = household.household_id
 
     meeting = Meeting(
         meeting_id=uuid4(),
-        household_id=household.household_id,
+        household_id=household_id,
         meeting_type="investment",
         meeting_date=date(2025, 3, 15),
     )
@@ -30,7 +37,7 @@ def _insert_compass_fixture(db_session: Session) -> CompassSnapshot:
         report_id=uuid4(),
         meeting_id=meeting.meeting_id,
         trigger_type="manual",
-        status="draft",
+        status=status,
         payload={},
     )
     db_session.add(snapshot)
@@ -79,3 +86,28 @@ class TestListCompassEndpoint:
         assert "createdAt" in summary
         pagination = body["pagination"]
         assert "totalPages" in pagination
+
+
+class TestListCompassFiltersEndpoint:
+    """US2+: GET /compass with filters."""
+
+    def test_filter_by_household_id(
+        self, client: TestClient, db_session: Session
+    ) -> None:
+        household_a = Household(household_id=uuid4(), name="Household A")
+        household_b = Household(household_id=uuid4(), name="Household B")
+        db_session.add_all([household_a, household_b])
+        db_session.flush()
+
+        _insert_compass_fixture(db_session, household_id=household_a.household_id)
+        _insert_compass_fixture(db_session, household_id=household_b.household_id)
+
+        response = client.get(
+            f"/api/v1/compass?household_id={household_a.household_id}"
+        )
+
+        assert response.status_code == 200
+        body = response.json()
+        assert len(body["data"]) == 1
+        assert body["data"][0]["householdName"] == "Household A"
+        assert body["pagination"]["total"] == 1

@@ -1,7 +1,7 @@
 """Unit tests for the list compass reports service function."""
 
 from datetime import date, datetime, timezone
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from sqlalchemy.orm import Session
 
@@ -17,15 +17,18 @@ def _create_snapshot(
     meeting_date: date = date(2025, 3, 15),
     status: str = "draft",
     created_at: datetime | None = None,
+    household_id: UUID | None = None,
 ) -> CompassSnapshot:
     """Helper to create a CompassSnapshot with required joined entities."""
-    household = Household(household_id=uuid4(), name=household_name)
-    db_session.add(household)
-    db_session.flush()
+    if household_id is None:
+        household = Household(household_id=uuid4(), name=household_name)
+        db_session.add(household)
+        db_session.flush()
+        household_id = household.household_id
 
     meeting = Meeting(
         meeting_id=uuid4(),
-        household_id=household.household_id,
+        household_id=household_id,
         meeting_type="investment",
         meeting_date=meeting_date,
     )
@@ -98,3 +101,35 @@ class TestListCompassReports:
 
         assert len(summaries) == 1
         assert total == 3
+
+
+class TestListCompassFilters:
+    """US2+: Filter compass reports."""
+
+    def test_filter_by_household_id(self, db_session: Session) -> None:
+        household_a = Household(household_id=uuid4(), name="Household A")
+        household_b = Household(household_id=uuid4(), name="Household B")
+        db_session.add_all([household_a, household_b])
+        db_session.flush()
+
+        _create_snapshot(db_session, household_id=household_a.household_id)
+        _create_snapshot(db_session, household_id=household_b.household_id)
+
+        summaries, total = list_compass_reports(
+            db_session, page=1, limit=20, household_id=household_a.household_id
+        )
+
+        assert total == 1
+        assert summaries[0].household_name == "Household A"
+
+    def test_filter_by_household_id_no_results(
+        self, db_session: Session
+    ) -> None:
+        _create_snapshot(db_session)
+
+        summaries, total = list_compass_reports(
+            db_session, page=1, limit=20, household_id=uuid4()
+        )
+
+        assert summaries == []
+        assert total == 0
