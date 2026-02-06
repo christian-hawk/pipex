@@ -3,6 +3,7 @@ import { SharedModule } from '@app/shared/shared.module';
 import { ComfortSpectrumLevel } from '../comfort-spectrum-level/comfort-spectrum-level';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
+import { iCompassIncome } from '../../compass.interface';
 
 @Component({
 	selector: 'app-income-department',
@@ -15,6 +16,7 @@ import { debounceTime } from 'rxjs/operators';
 })
 export class IncomeDepartment {
 	@Input() collapsed: boolean = true;
+	@Input({ required: true }) income!: iCompassIncome;
 
 	@Output() onChange = new EventEmitter<any>();
 	private changeSubject = new Subject<any>();

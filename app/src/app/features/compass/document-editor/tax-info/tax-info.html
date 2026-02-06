@@ -7,19 +7,34 @@
 >
   <div class="form-row panel-content">
     <div class="half-width">
-      <app-switcher id="tax-evexia-accounting-client" (checkedChange)="onFieldChange('evexiaAccountingClient', $event)">Evexia Accounting Client? <app-badge type="redtail" /></app-switcher>
+      <app-switcher id="tax-evexia-accounting-client"
+				[checked]="compass.household?.isEvexiaAccountingClient"
+				(checkedChange)="onFieldChange('household.isEvexiaAccountingClient', $event)">
+				Evexia Accounting Client? <app-badge type="redtail" />
+			</app-switcher>
     </div>
     <div class="half-width">
-      <app-switcher id="tax-permission-to-share" (checkedChange)="onFieldChange('permissionToShare', $event)">Permission to Share with EA?</app-switcher>
+      <app-switcher id="tax-permission-to-share"
+				[checked]="compass.household?.hasPermissionToShareWithAccountant"
+				(checkedChange)="onFieldChange('household.hasPermissionToShareWithAccountant', $event)">
+				Permission to Share with EA?</app-switcher>
     </div>
     <div class="half-width">
-      <app-input id="tax-permission-given-date" type="date" label="Permission Given Date" (valueChange)="onFieldChange('permissionGivenDate', $event)" />
+      <app-input id="tax-permission-given-date" type="date"
+				label="Permission Given Date"
+				[value]="compass.household?.permissionToShareDate"
+				(valueChange)="onFieldChange('household.permissionToShareDate', $event)" />
     </div>
     <div class="half-width">
-      <app-switcher id="tax-sensitive-udf" (checkedChange)="onFieldChange('taxSensitiveUdf', $event)">Tax Sensitive UDF? <app-badge type="redtail" /></app-switcher>
+      <app-switcher id="tax-sensitive-udf"
+				(checkedChange)="onFieldChange('taxSensitiveUdf', $event)">
+				Tax Sensitive UDF? <app-badge type="redtail" />
+			</app-switcher>
     </div>
   </div>
   <div class="form-row">
-    <app-text id="tax-notes-text" label="Tax & Accounting Notes" (valueChange)="onFieldChange('notes', $event)"/>
+    <app-text id="tax-notes-text" label="Tax & Accounting Notes"
+			[value]="compass.household?.taxAndAccountingNotes"
+			(valueChange)="onFieldChange('household.taxAndAccountingNotes', $event)"/>
   </div>
 </app-window>

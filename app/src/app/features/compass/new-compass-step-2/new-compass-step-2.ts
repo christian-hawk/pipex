@@ -91,7 +91,6 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit {
 	public createCompass(): Promise<void> {
 		return this.service.createCompass(this.meetingId!)
 			.then((rs) => {
-				console.log("rs ", rs);
 				this.onCompassCreated.emit(rs);
 				this.setSync();
 			})

@@ -3,6 +3,7 @@ import { BaseAppComponent } from '@app/shared/components/base-app.component';
 import { SharedModule } from '@app/shared/shared.module';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
+import { iCompassEstate } from '../../compass.interface';
 
 @Component({
   selector: 'app-estate-info',
@@ -14,6 +15,7 @@ import { debounceTime } from 'rxjs/operators';
 })
 export class EstateInfo extends BaseAppComponent {
 	@Input() collapsed: boolean = true;
+	@Input({ required: true }) estate!: iCompassEstate;
   @Output() onChange = new EventEmitter<any>();
   private changeSubject = new Subject<any>();
 

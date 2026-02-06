@@ -1,24 +1,36 @@
-<app-window
-  title="Income Department"
-  icon="dollar-sign"
-  iconColor="green"
-  [collapsable]="true"
-  [hideContent]="collapsed"
->
-  <div class="panel-content">
-    <div class="form-row">
-      <app-input label="Last Discussed" type="date" (valueChange)="onFieldChange('lastDiscussed', $event)"/>
-      <app-input label="Current Income Years" type="number" (valueChange)="onFieldChange('currentIncomeYears', $event)"/>
-      <app-input label="Desired Income Years" type="number" (valueChange)="onFieldChange('desiredIncomeYears', $event)"/>
+<app-window title="Income Department" icon="dollar-sign" iconColor="green" [collapsable]="true"
+	[hideContent]="collapsed">
+	<div class="panel-content">
+		<div class="form-row">
+			<app-input label="Last Discussed" type="date"
+				[value]="income.lastDiscussedDate"
+				(valueChange)="onFieldChange('household.incomeDepartment.lastDiscussedDate', $event)" />
+			<app-input label="Current Income Years" type="number"
+				[value]="income.currentIncomeYears"
+				(valueChange)="onFieldChange('household.incomeDepartment.currentIncomeYears', $event)" />
+			<app-input label="Desired Income Years" type="number"
+				[value]="income.desiredIncomeYears"
+				(valueChange)="onFieldChange('household.incomeDepartment..desiredIncomeYears', $event)" />
     </div>
     <div class="form-row">
-      <app-comfort-spectrum-level (onChange)="onFieldChange('comfort_spectrum', $event)" />
-    </div>
+			<app-text
+				label="Income Department Explanation" [value]="income.explanation"
+				(valueChange)="onFieldChange('household.incomeDepartment.explanation', $event)"/>
+		</div>
     <div class="form-row">
-      <app-text label="Income Department Explanation" (valueChange)="onFieldChange('explanation', $event)"/>
-    </div>
+			<app-text
+				label="Other Goals and Notes" [value]="income.otherGoalsAndNotes"
+				(valueChange)="onFieldChange('household.incomeDepartment.otherGoalsAndNotes', $event)"/>
+		</div>
     <div class="form-row">
-      <app-text label="Notes to Wealth Coach" (valueChange)="onFieldChange('notes', $event)"/>
-    </div>
-  </div>
+			<app-text
+				label="Notes to Wealth Coach" [value]="income.wealthCoachNotes"
+				(valueChange)="onFieldChange('household.incomeDepartment.wealthCoachNotes', $event)"/>
+		</div>
+
+		<div class="form-row">
+			<app-comfort-spectrum-level (onChange)="onFieldChange('comfort_spectrum', $event)" />
+		</div>
+
+	</div>
 </app-window>

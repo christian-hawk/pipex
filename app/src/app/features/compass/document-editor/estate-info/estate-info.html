@@ -7,19 +7,35 @@
 >
   <div class="form-row panel-content">
     <div class="half-width">
-      <app-switcher id="estate-plan" (checkedChange)="onFieldChange('planInPlace', $event)">Estate Plan in Place? <app-badge type="redtail" /></app-switcher>
+      <app-switcher id="estate-plan"
+				[checked]="estate.hasPlan"
+				(checkedChange)="onFieldChange('household.estatePlan.hasPlan', $event)">
+				Estate Plan in Place? <app-badge type="redtail" />
+			</app-switcher>
     </div>
     <div class="half-width">
-      <app-switcher id="estate-doneThroughEvexia" (checkedChange)="onFieldChange('doneThroughEvexia', $event)">Done Through Evexia?</app-switcher>
+      <app-switcher id="estate-doneThroughEvexia"
+				[checked]="estate.isManagedByEvexia"
+				(checkedChange)="onFieldChange('household.estatePlan.isManagedByEvexia', $event)">
+				Done Through Evexia?
+			</app-switcher>
     </div>
     <div class="half-width">
-      <app-switcher id="estate-documentsOnFile" (checkedChange)="onFieldChange('documentsOnFile', $event)">Documents on File?</app-switcher>
+      <app-switcher id="estate-documentsOnFile"
+				[checked]="estate.areDocumentsOnFile"
+				(checkedChange)="onFieldChange('household.estatePlan.areDocumentsOnFile', $event)">
+			Documents on File?</app-switcher>
     </div>
     <div class="half-width">
-      <app-input id="estate-beneficiaryReviewDate" type="date" label="Beneficiary Review Date" (valueChange)="onFieldChange('beneficiaryReviewDate', $event)" />
+      <app-input id="estate-beneficiaryReviewDate" type="date"
+				label="Beneficiary Review Date"
+				[value]="estate.lastBeneficiaryReviewDate"
+				(valueChange)="onFieldChange('household.estatePlan.lastBeneficiaryReviewDate', $event)" />
     </div>
   </div>
   <div class="form-row">
-    <app-text id="estate-notes-text" label="Estate Plan Notes" (valueChange)="onFieldChange('notes', $event)"/>
+    <app-text id="estate-notes-text" label="Estate Plan Notes"
+			[value]="estate.notes"
+			(valueChange)="onFieldChange('household.estatePlan.notes', $event)"/>
   </div>
 </app-window>
