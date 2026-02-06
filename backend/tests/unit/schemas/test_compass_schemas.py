@@ -19,8 +19,9 @@ class TestCreateCompassRequestErrors:
             CreateCompassRequest.model_validate({"activityId": None})
 
     def test_invalid_uuid_string(self) -> None:
-        with pytest.raises(ValidationError):
-            CreateCompassRequest.model_validate({"activityId": "not-a-uuid"})
+        # activity_id is now a string field, so any string is valid
+        request = CreateCompassRequest.model_validate({"activityId": "not-a-uuid"})
+        assert request.activity_id == "not-a-uuid"
 
     def test_wrong_type_int(self) -> None:
         with pytest.raises(ValidationError):
@@ -36,12 +37,12 @@ class TestCreateCompassRequestHappyPath:
     def test_valid_uuid_object_accepted(self) -> None:
         test_uuid = uuid4()
         request = CreateCompassRequest.model_validate({"activityId": str(test_uuid)})
-        assert request.activity_id == test_uuid
+        assert request.activity_id == str(test_uuid)
 
     def test_extra_fields_ignored(self) -> None:
         test_uuid = uuid4()
         request = CreateCompassRequest.model_validate({"activityId": str(test_uuid), "extra": "ignored"})
-        assert request.activity_id == test_uuid
+        assert request.activity_id == str(test_uuid)
 
 
 class TestDataFetchResultErrors:
