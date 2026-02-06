@@ -64,3 +64,42 @@ class TestListTeamMembersEndpoint:
         assert response.status_code == 200
         body = response.json()
         assert body["data"] == []
+
+
+class TestFilterTeamMembersByRole:
+    """US2: GET /team-members?role= filters by role."""
+
+    def test_filter_by_single_role(
+        self, client: TestClient, db_session: Session
+    ) -> None:
+        _insert_user(db_session, display_name="Advisor", role="advisor")
+        _insert_user(db_session, display_name="Ops", role="ops")
+
+        response = client.get("/api/v1/team-members?role=advisor")
+
+        assert response.status_code == 200
+        data = response.json()["data"]
+        assert len(data) == 1
+        assert data[0]["displayName"] == "Advisor"
+
+    def test_filter_by_multiple_roles(
+        self, client: TestClient, db_session: Session
+    ) -> None:
+        _insert_user(db_session, display_name="Advisor", role="advisor")
+        _insert_user(db_session, display_name="Ops", role="ops")
+        _insert_user(db_session, display_name="Admin", role="admin")
+
+        response = client.get("/api/v1/team-members?role=advisor&role=ops")
+
+        assert response.status_code == 200
+        data = response.json()["data"]
+        assert len(data) == 2
+        names = {m["displayName"] for m in data}
+        assert names == {"Advisor", "Ops"}
+
+    def test_invalid_role_returns_422(
+        self, client: TestClient
+    ) -> None:
+        response = client.get("/api/v1/team-members?role=superadmin")
+
+        assert response.status_code == 422

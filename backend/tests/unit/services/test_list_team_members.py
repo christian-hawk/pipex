@@ -52,3 +52,34 @@ class TestListTeamMembersActive:
         result = list_team_members(db_session)
 
         assert result == []
+
+
+class TestListTeamMembersRoleFilter:
+    """US2: Filter team members by role."""
+
+    def test_filter_by_single_role(self, db_session: Session) -> None:
+        _create_user(db_session, display_name="Advisor", role="advisor")
+        _create_user(db_session, display_name="Ops", role="ops")
+
+        result = list_team_members(db_session, roles=["advisor"])
+
+        assert len(result) == 1
+        assert result[0].display_name == "Advisor"
+
+    def test_filter_by_multiple_roles(self, db_session: Session) -> None:
+        _create_user(db_session, display_name="Advisor", role="advisor")
+        _create_user(db_session, display_name="Ops", role="ops")
+        _create_user(db_session, display_name="Admin", role="admin")
+
+        result = list_team_members(db_session, roles=["advisor", "ops"])
+
+        assert len(result) == 2
+        names = {m.display_name for m in result}
+        assert names == {"Advisor", "Ops"}
+
+    def test_filter_no_match_returns_empty(self, db_session: Session) -> None:
+        _create_user(db_session, display_name="Advisor", role="advisor")
+
+        result = list_team_members(db_session, roles=["viewer"])
+
+        assert result == []
