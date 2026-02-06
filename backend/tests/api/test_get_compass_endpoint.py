@@ -1,5 +1,7 @@
 """API tests for GET /compass/{id} endpoint."""
 
+from uuid import uuid4
+
 
 class TestGetCompassEndpoint:
 
@@ -34,3 +36,17 @@ class TestGetCompassEndpoint:
         data = response.json()
         assert data["status"] == "draft"
         assert data["finalizedAt"] is None
+
+    def test_get_nonexistent_compass_returns_404(self, client) -> None:
+        random_id = str(uuid4())
+        response = client.get(f"/api/v1/compass/{random_id}")
+        assert response.status_code == 404
+
+        data = response.json()
+        assert data["error"] == "Not Found"
+        assert data["message"] == "Compass not found"
+        assert data["statusCode"] == 404
+
+    def test_get_compass_invalid_uuid_returns_422(self, client) -> None:
+        response = client.get("/api/v1/compass/not-a-uuid")
+        assert response.status_code == 422

@@ -37,6 +37,15 @@ class TestGetCompassById:
         assert exc_info.value.report_id == missing_id
 
 
+class TestCompassNotFoundError:
+
+    def test_stores_report_id(self) -> None:
+        report_id = uuid4()
+        error = CompassNotFoundError(report_id)
+        assert error.report_id == report_id
+        assert str(report_id) in str(error)
+
+
 class TestBuildCompassResponse:
 
     def test_full_response_includes_all_sections(
