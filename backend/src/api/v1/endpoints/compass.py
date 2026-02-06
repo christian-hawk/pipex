@@ -3,7 +3,6 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from src.db.session import get_db
@@ -65,15 +64,8 @@ def get_compass(
 
     try:
         snapshot = get_compass_by_id(db, report_id)
-    except CompassNotFoundError:
-        return JSONResponse(
-            status_code=404,
-            content={
-                "error": "Not Found",
-                "message": "Compass not found",
-                "statusCode": 404,
-            },
-        )
+    except CompassNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Compass not found") from exc
     return build_compass_response(snapshot, parsed_sections)
 
 
