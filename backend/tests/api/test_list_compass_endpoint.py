@@ -1,7 +1,7 @@
 """API tests for the GET /compass list endpoint."""
 
 from datetime import date
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
@@ -17,7 +17,7 @@ def _insert_compass_fixture(
     db_session: Session,
     household_name: str = "Smith Household",
     status: str = "draft",
-    household_id: str | None = None,
+    household_id: UUID | None = None,
 ) -> CompassSnapshot:
     """Insert a minimal CompassSnapshot with required Meeting and Household."""
     if household_id is None:

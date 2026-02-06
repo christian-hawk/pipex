@@ -355,7 +355,13 @@ def list_compass_reports(
         Tuple of (list of CompassSummary, total count).
     """
     base_query = (
-        select(CompassSnapshot, Meeting.meeting_date, Household.name)
+        select(
+            CompassSnapshot.report_id.label("id"),
+            CompassSnapshot.status,
+            CompassSnapshot.created_at,
+            Meeting.meeting_date,
+            Household.name.label("household_name"),
+        )
         .join(Meeting, CompassSnapshot.meeting_id == Meeting.meeting_id)
         .join(Household, Meeting.household_id == Household.household_id)
     )
@@ -372,7 +378,7 @@ def list_compass_reports(
     if status is not None:
         base_query = base_query.where(CompassSnapshot.status == status)
 
-    count_query = select(func.count()).select_from(base_query.subquery())
+    count_query = base_query.with_only_columns(func.count()).order_by(None)
     total = db.execute(count_query).scalar() or 0
 
     offset = (page - 1) * limit
@@ -383,16 +389,6 @@ def list_compass_reports(
     )
 
     rows = db.execute(paginated_query).all()
-
-    summaries = [
-        CompassSummary(
-            id=row.CompassSnapshot.report_id,
-            status=row.CompassSnapshot.status,
-            meeting_date=row.meeting_date,
-            household_name=row.name,
-            created_at=row.CompassSnapshot.created_at,
-        )
-        for row in rows
-    ]
+    summaries = [CompassSummary.model_validate(row) for row in rows]
 
     return summaries, total
