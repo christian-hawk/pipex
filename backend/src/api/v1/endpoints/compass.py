@@ -6,7 +6,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from src.db.session import get_db
-from src.schemas.compass import CreateCompassRequest
+from src.schemas.compass import CompassListResponse, CreateCompassRequest
+from src.schemas.common import PaginationMeta
 from src.services.compass import (
     ActivityHasNoHouseholdError,
     ActivityNotFoundError,
@@ -18,6 +19,7 @@ from src.services.compass import (
     create_compass as create_compass_service,
     get_activity_with_household,
     get_compass_by_id,
+    list_compass_reports,
 )
 
 router = APIRouter()
@@ -52,6 +54,30 @@ def create_compass(
         "updatedAt": snapshot.updated_at.isoformat() if snapshot.updated_at else None,
         "finalizedAt": None,
     }
+
+
+@router.get("/compass")
+def list_compass(
+    page: int = Query(1, ge=1),
+    limit: int = Query(20, ge=1, le=100),
+    household_id: UUID | None = Query(None),
+    client_id: UUID | None = Query(None),
+    status: str | None = Query(None),
+    db: Session = Depends(get_db),
+) -> CompassListResponse:
+    summaries, total = list_compass_reports(
+        db,
+        page=page,
+        limit=limit,
+        household_id=household_id,
+        client_id=client_id,
+        status=status,
+    )
+    total_pages = (total + limit - 1) // limit if total > 0 else 0
+    pagination = PaginationMeta(
+        page=page, limit=limit, total=total, total_pages=total_pages
+    )
+    return CompassListResponse(data=summaries, pagination=pagination)
 
 
 @router.get("/compass/{report_id}")
