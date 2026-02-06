@@ -1,6 +1,6 @@
 <p-panel
 	[toggleable]="false"
-	[collapsed]="hideContent"
+	[collapsed]="collapsed || hideContent"
 	class="w-full client-info"
 >
 
@@ -22,7 +22,7 @@
 				<app-advisors-chips 
 					fieldName="meeting_attendees"
 					[value]="meetingAttendees"
-					(onChange)="onFieldChange('meeting_attendees', $event.value)" />
+					(onChange)="onFieldChange('meeting_attendees', $event)" />
 			</div>
 		</div>
 		<div class="form-row">
@@ -32,7 +32,7 @@
 					type="preparation"
 					fieldName="prepared_by"
 					[value]="preparedBy"
-					(onChange)="onFieldChange('prepared_by', $event.value)"
+					(onChange)="onFieldChange('prepared_by', $event)"
 				/>
 			</div>
 			<div class="reviewers">
@@ -42,7 +42,6 @@
 				/>
 			</div>
 		</div>
-	</div>
 
 	<div class="form-row">
 	</div>

@@ -9,6 +9,7 @@ import { CompassService } from '../../compass.service';
 import { CompassApi } from '../../compass.api';
 import { iSelectOption } from '@app/shared/components/forms/select/select.component';
 import { iCompassClient } from '../../compass.interface';
+import { AdvisorsChips } from '../advisors-chips/advisors-chips';
 
 @Component({
 	selector: 'app-client-info',
@@ -16,6 +17,7 @@ import { iCompassClient } from '../../compass.interface';
 		SharedModule,
 		ChipModule,
 		PanelModule,
+		AdvisorsChips,
 	],
 	providers: [
 		CompassService, CompassApi,
@@ -25,6 +27,7 @@ import { iCompassClient } from '../../compass.interface';
 })
 export class ClientInfo extends BaseAppComponent implements OnInit, OnChanges {
 	@Input() hideContent: boolean = false;
+	@Input() collapsed: boolean = false;  // Support both collapsed and hideContent
 	@Input() compass: any;
 	@Input() client: iCompassClient | undefined;
 	public advisors: iSelectOption[] = [];
@@ -122,10 +125,10 @@ export class ClientInfo extends BaseAppComponent implements OnInit, OnChanges {
 				this.dateOfBirth = value;
 				break;
 			case 'meeting_attendees':
-				this.meetingAttendees = value;
+				this.meetingAttendees = value.value || value;
 				break;
 			case 'prepared_by':
-				this.preparedBy = value;
+				this.preparedBy = value.value || value;
 				break;
 		}
 		
