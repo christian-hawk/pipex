@@ -48,7 +48,7 @@ def _insert_compass_fixture(
 
 
 class TestListCompassEndpoint:
-    """US1: GET /compass returns paginated list."""
+    """GET /compass returns paginated list."""
 
     def test_list_returns_200_with_correct_structure(
         self, client: TestClient, db_session: Session
@@ -91,7 +91,7 @@ class TestListCompassEndpoint:
 
 
 class TestListCompassFiltersEndpoint:
-    """US2+: GET /compass with filters."""
+    """GET /compass with filters."""
 
     def test_filter_by_household_id(
         self, client: TestClient, db_session: Session

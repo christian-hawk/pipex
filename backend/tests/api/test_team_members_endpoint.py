@@ -28,7 +28,7 @@ def _insert_user(
 
 
 class TestListTeamMembersEndpoint:
-    """US1: GET /team-members returns all active team members."""
+    """GET /team-members returns all active team members."""
 
     def test_returns_200_with_data_array(
         self, client: TestClient, db_session: Session
@@ -67,7 +67,7 @@ class TestListTeamMembersEndpoint:
 
 
 class TestFilterTeamMembersByRole:
-    """US2: GET /team-members?role= filters by role."""
+    """GET /team-members?role= filters by role."""
 
     def test_filter_by_single_role(
         self, client: TestClient, db_session: Session

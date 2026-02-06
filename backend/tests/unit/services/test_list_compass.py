@@ -52,7 +52,7 @@ def _create_snapshot(
 
 
 class TestListCompassReports:
-    """US1: List all compass reports."""
+    """List all compass reports."""
 
     def test_returns_summaries_with_correct_fields(
         self, db_session: Session
@@ -106,7 +106,7 @@ class TestListCompassReports:
 
 
 class TestListCompassFilters:
-    """US2+: Filter compass reports."""
+    """Filter compass reports."""
 
     def test_filter_by_household_id(self, db_session: Session) -> None:
         household_a = Household(household_id=uuid4(), name="Household A")

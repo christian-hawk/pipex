@@ -149,7 +149,7 @@ class TestHouseholdsResponseFormat:
 
 
 class TestHouseholdsClientEmailFilter:
-    """Test suite for client_email filter (US2)."""
+    """Test suite for client_email filter."""
 
     def test_filter_by_client_email_returns_matching_household(
         self, client: TestClient, sample_household_with_members
@@ -189,7 +189,7 @@ class TestHouseholdsClientEmailFilter:
 
 
 class TestHouseholdsClientIdFilter:
-    """Test suite for client_id filter (US3)."""
+    """Test suite for client_id filter."""
 
     def test_invalid_uuid_client_id_returns_422(
         self, client: TestClient

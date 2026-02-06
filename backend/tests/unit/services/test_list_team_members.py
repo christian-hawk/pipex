@@ -28,7 +28,7 @@ def _create_user(
 
 
 class TestListTeamMembersActive:
-    """US1: List all active team members."""
+    """List all active team members."""
 
     def test_returns_active_users(self, db_session: Session) -> None:
         user = _create_user(db_session, display_name="Sarah Johnson")
@@ -55,7 +55,7 @@ class TestListTeamMembersActive:
 
 
 class TestListTeamMembersRoleFilter:
-    """US2: Filter team members by role."""
+    """Filter team members by role."""
 
     def test_filter_by_single_role(self, db_session: Session) -> None:
         _create_user(db_session, display_name="Advisor", role="advisor")
