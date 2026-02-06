@@ -399,3 +399,26 @@ def list_compass_reports(
     summaries = [CompassSummary.model_validate(row) for row in rows]
 
     return summaries, total
+
+
+def update_compass(
+    db: Session, report_id: UUID, sections: dict
+) -> CompassSnapshot:
+    """Update a draft compass snapshot with the provided sections.
+
+    Args:
+        db: Database session.
+        report_id: The compass report UUID.
+        sections: Dict of section updates (keys: meeting, household,
+            lastMeetingRecap, meetingAgenda). Only non-None values are merged.
+
+    Returns:
+        The updated CompassSnapshot.
+
+    Raises:
+        ValueError: If no updateable sections are provided.
+        CompassNotFoundError: If the compass does not exist.
+        CompassFinalizedError: If the compass is finalized.
+    """
+    if not sections:
+        raise ValueError("No updateable sections provided")

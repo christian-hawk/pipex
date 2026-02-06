@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from src.db.session import get_db
-from src.schemas.compass import CompassListResponse, CreateCompassRequest
+from src.schemas.compass import CompassListResponse, CompassUpdate, CreateCompassRequest
 from src.schemas.common import PaginationMeta
 from src.services.compass import (
     ActivityHasNoHouseholdError,
@@ -21,6 +21,7 @@ from src.services.compass import (
     get_activity_with_household,
     get_compass_by_id,
     list_compass_reports,
+    update_compass,
 )
 
 router = APIRouter()
@@ -94,6 +95,22 @@ def get_compass(
     except CompassNotFoundError as exc:
         raise HTTPException(status_code=404, detail="Compass not found") from exc
     return build_compass_response(snapshot, parsed_sections)
+
+
+@router.patch("/compass/{report_id}")
+def update_compass_endpoint(
+    report_id: UUID,
+    body: CompassUpdate,
+    db: Session = Depends(get_db),
+) -> dict:
+    sections = body.model_dump(exclude_unset=True, by_alias=True)
+
+    try:
+        snapshot = update_compass(db, report_id, sections)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    return build_compass_response(snapshot)
 
 
 def _parse_sections(sections: str | None) -> list[str] | None:
