@@ -93,3 +93,21 @@ class TestGetCompassSectionsEndpoint:
 
         response = client.get(f"/api/v1/compass/{compass_id}?sections=invalidSection")
         assert response.status_code == 422
+
+    def test_empty_string_sections_returns_full_payload(
+        self, client, compass_full_fixture
+    ) -> None:
+        activity_id = str(compass_full_fixture["meeting"].meeting_id)
+        post_response = client.post("/api/v1/compass", json={"activityId": activity_id})
+        compass_id = post_response.json()["id"]
+
+        response = client.get(f"/api/v1/compass/{compass_id}?sections=")
+        assert response.status_code == 200
+
+        data = response.json()
+        expected_keys = {
+            "id", "status", "meeting", "household",
+            "lastMeetingRecap", "meetingAgenda",
+            "createdAt", "updatedAt", "finalizedAt",
+        }
+        assert expected_keys == set(data.keys())

@@ -75,6 +75,28 @@ class TestBuildCompassResponse:
         }
         assert expected_keys == set(response.keys())
 
+    def test_null_sections_in_payload_returned_as_null(
+        self, db_session, sample_meeting_with_household
+    ) -> None:
+        snapshot = CompassSnapshot(
+            report_id=uuid4(),
+            meeting_id=sample_meeting_with_household.meeting_id,
+            trigger_type="manual",
+            status="draft",
+            payload={
+                "meeting": None,
+                "household": {"id": "h1", "clients": [], "accounts": []},
+            },
+        )
+        db_session.add(snapshot)
+        db_session.flush()
+
+        response = build_compass_response(snapshot)
+        assert response["meeting"] is None
+        assert response["household"]["accounts"] == []
+        assert response["meetingAgenda"] == []
+        assert response["lastMeetingRecap"] is None
+
 
 SAMPLE_PAYLOAD = {
     "meeting": {"id": "m1", "date": "2025-03-15", "teamNotes": None},
