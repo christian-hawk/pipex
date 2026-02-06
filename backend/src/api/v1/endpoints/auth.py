@@ -8,17 +8,20 @@ from pydantic import BaseModel
 from typing import Optional
 import jwt
 from datetime import datetime, timedelta
+import os
+import secrets
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-# Mock users for testing
+# Mock users for testing (only in development)
 MOCK_USERS = {
     "admin@evexia.com": {"password": "admin123", "role": "admin", "name": "Admin User"},
     "user@evexia.com": {"password": "user123", "role": "user", "name": "Test User"},
     "test@evexia.com": {"password": "test123", "role": "user", "name": "Test User"},
 }
 
-SECRET_KEY = "your-secret-key-for-testing-only"  # Change in production!
+# Use environment variable or generate a secure random key
+SECRET_KEY = os.getenv("JWT_SECRET_KEY", secrets.token_urlsafe(32))
 
 class LoginRequest(BaseModel):
     email: str

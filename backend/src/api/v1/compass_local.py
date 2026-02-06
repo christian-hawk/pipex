@@ -42,7 +42,8 @@ async def run_step_functions_subprocess(execution_id: str, request: CompassReque
         execution_store[execution_id]['status'] = 'RUNNING'
         
         # Prepare the Python command to run our test script
-        step_functions_dir = "/Users/christophercampbell/Desktop/lemonade-stand/evexia-wealth/develop/tai-evexia/backend/step-functions"
+        backend_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+        step_functions_dir = os.path.join(backend_dir, "step-functions")
         
         # Create a temporary file with the request data
         with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
@@ -60,10 +61,10 @@ sys.path.insert(0, '{step_functions_dir}/functions/extract_redtail')
 sys.path.insert(0, '{step_functions_dir}/functions/extract_orion')
 sys.path.insert(0, '{step_functions_dir}/functions/consolidate_data')
 
-# Set environment
-os.environ['REDTAIL_API_KEY'] = '62888bde-f4db-49b4-92f4-f3c739e5f646'
-os.environ['REDTAIL_USERNAME'] = 'TeammateAI'
-os.environ['REDTAIL_PASSWORD'] = 'TeammateAI#2025'
+# Set environment from existing env vars
+os.environ['REDTAIL_API_KEY'] = os.getenv('REDTAIL_API_KEY', '')
+os.environ['REDTAIL_USERNAME'] = os.getenv('REDTAIL_USERNAME', '')
+os.environ['REDTAIL_PASSWORD'] = os.getenv('REDTAIL_PASSWORD', '')
 os.environ['USE_MOCK_DATA'] = 'false'
 os.environ['LOG_LEVEL'] = 'ERROR'
 

@@ -15,20 +15,19 @@ import uuid
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 
-# Add step functions path
-STEP_FUNCTIONS_PATH = "/Users/christophercampbell/Desktop/lemonade-stand/evexia-wealth/develop/tai-evexia/backend/step-functions"
+# Add step functions path - use relative path from backend directory
+BACKEND_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+STEP_FUNCTIONS_PATH = os.path.join(BACKEND_PATH, "step-functions")
 sys.path.insert(0, os.path.join(STEP_FUNCTIONS_PATH, 'functions', 'extract_redtail'))
 sys.path.insert(0, os.path.join(STEP_FUNCTIONS_PATH, 'functions', 'extract_orion'))
 sys.path.insert(0, os.path.join(STEP_FUNCTIONS_PATH, 'functions', 'consolidate_data'))
 sys.path.insert(0, os.path.join(STEP_FUNCTIONS_PATH, 'functions', 'calculate_rmd'))
 sys.path.insert(0, os.path.join(STEP_FUNCTIONS_PATH, 'functions', 'store_data'))
 
-# Set environment variables for Redtail
-os.environ['REDTAIL_API_KEY'] = '62888bde-f4db-49b4-92f4-f3c739e5f646'
-os.environ['REDTAIL_USERNAME'] = 'TeammateAI'
-os.environ['REDTAIL_PASSWORD'] = 'TeammateAI#2025'
-os.environ['USE_MOCK_DATA'] = 'false'
-os.environ['LOG_LEVEL'] = 'INFO'
+# Load environment variables - DO NOT hardcode credentials
+# These should be set in .env file or environment
+os.environ.setdefault('USE_MOCK_DATA', 'false')
+os.environ.setdefault('LOG_LEVEL', 'INFO')
 
 router = APIRouter(prefix="/api/compass", tags=["compass-stepfunctions"])
 
