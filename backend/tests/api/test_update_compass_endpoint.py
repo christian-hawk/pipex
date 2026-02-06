@@ -64,3 +64,76 @@ class TestUpdateCompassEndpointErrors:
         )
 
         assert response.status_code == 422
+
+
+class TestUpdateCompassEndpointHappyPath:
+    """Happy path for PATCH /compass/{id}."""
+
+    def test_single_section_returns_full_compass(
+        self, client: TestClient, db_session: Session
+    ) -> None:
+        initial_payload = {
+            "meeting": {"id": "m1", "date": "2025-03-15", "teamNotes": "old"},
+            "household": {"id": "h1", "clients": []},
+        }
+        snapshot = _insert_draft_compass(db_session, payload=initial_payload)
+
+        response = client.patch(
+            f"/api/v1/compass/{snapshot.report_id}",
+            json={"meeting": {"teamNotes": "updated"}},
+        )
+
+        assert response.status_code == 200
+        body = response.json()
+        assert body["id"] == str(snapshot.report_id)
+        assert body["status"] == "draft"
+        assert body["meeting"]["teamNotes"] == "updated"
+        assert body["meeting"]["id"] == "m1"
+        assert body["household"]["id"] == "h1"
+        assert "createdAt" in body
+        assert "updatedAt" in body
+
+    def test_multiple_sections_returns_all_updates(
+        self, client: TestClient, db_session: Session
+    ) -> None:
+        initial_payload = {
+            "meeting": {"id": "m1", "teamNotes": "old"},
+            "household": {"id": "h1", "financialGoals": "old goals"},
+        }
+        snapshot = _insert_draft_compass(db_session, payload=initial_payload)
+
+        response = client.patch(
+            f"/api/v1/compass/{snapshot.report_id}",
+            json={
+                "meeting": {"teamNotes": "new notes"},
+                "household": {"financialGoals": "retire at 60"},
+            },
+        )
+
+        assert response.status_code == 200
+        body = response.json()
+        assert body["meeting"]["teamNotes"] == "new notes"
+        assert body["household"]["financialGoals"] == "retire at 60"
+        assert body["meeting"]["id"] == "m1"
+        assert body["household"]["id"] == "h1"
+
+    def test_meeting_agenda_replaces_array_entirely(
+        self, client: TestClient, db_session: Session
+    ) -> None:
+        initial_payload = {
+            "meetingAgenda": [{"topicNumber": 1, "title": "Old"}],
+        }
+        snapshot = _insert_draft_compass(db_session, payload=initial_payload)
+
+        new_agenda = [
+            {"topicNumber": 1, "title": "New"},
+            {"topicNumber": 2, "title": "Added"},
+        ]
+        response = client.patch(
+            f"/api/v1/compass/{snapshot.report_id}",
+            json={"meetingAgenda": new_agenda},
+        )
+
+        assert response.status_code == 200
+        body = response.json()
+        assert body["meetingAgenda"] == new_agenda

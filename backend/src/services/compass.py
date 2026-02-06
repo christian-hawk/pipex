@@ -401,6 +401,21 @@ def list_compass_reports(
     return summaries, total
 
 
+def deep_merge_payload(base: dict, updates: dict) -> dict:
+    """Recursively merge updates into base dict.
+
+    Dicts are merged recursively. All other types (lists, scalars, None)
+    replace the existing value entirely.
+    """
+    merged = dict(base)
+    for key, value in updates.items():
+        if isinstance(value, dict) and isinstance(merged.get(key), dict):
+            merged[key] = deep_merge_payload(merged[key], value)
+        else:
+            merged[key] = value
+    return merged
+
+
 def update_compass(
     db: Session, report_id: UUID, sections: dict
 ) -> CompassSnapshot:
@@ -422,3 +437,10 @@ def update_compass(
     """
     if not sections:
         raise ValueError("No updateable sections provided")
+
+    snapshot = get_compass_by_id(db, report_id)
+    payload = snapshot.payload or {}
+    snapshot.payload = deep_merge_payload(payload, sections)
+    snapshot.updated_at = func.now()
+    db.flush()
+    return snapshot
