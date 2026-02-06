@@ -9,7 +9,7 @@ from typing import Optional
 import jwt
 from datetime import datetime, timedelta
 import os
-import secrets
+import uuid
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -21,7 +21,8 @@ MOCK_USERS = {
 }
 
 # Use environment variable or generate a secure random key
-SECRET_KEY = os.getenv("JWT_SECRET_KEY", secrets.token_urlsafe(32))
+# Using uuid for compatibility - in production, use proper secret from env
+SECRET_KEY = os.getenv("JWT_SECRET_KEY") or f"dev-secret-{uuid.uuid4().hex}"
 
 class LoginRequest(BaseModel):
     email: str
