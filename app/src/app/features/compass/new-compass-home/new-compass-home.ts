@@ -37,7 +37,7 @@ import { CompassApi } from '../compass.api';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewCompassHome extends BaseAppComponent implements OnInit {
-	public step: number = 1;
+	public step: number = 0;
 	public showNext: boolean = false;
 	public showBack: boolean = false;
 	public meetingId?: string;
