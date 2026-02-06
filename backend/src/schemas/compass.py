@@ -6,6 +6,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from src.schemas.common import PaginationMeta
+
 
 class CreateCompassRequest(BaseModel):
     activity_id: UUID = Field(..., alias="activityId")
@@ -136,3 +138,24 @@ class CompassResponse(BaseModel):
     created_at: datetime = Field(..., alias="createdAt")
     updated_at: datetime = Field(..., alias="updatedAt")
     finalized_at: datetime | None = Field(None, alias="finalizedAt")
+
+
+class CompassSummary(BaseModel):
+    """Lightweight summary of a compass report for list display."""
+
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+
+    id: UUID
+    status: Literal["draft", "finalized"]
+    meeting_date: date = Field(serialization_alias="meetingDate")
+    household_name: str = Field(serialization_alias="householdName")
+    created_at: datetime = Field(serialization_alias="createdAt")
+
+
+class CompassListResponse(BaseModel):
+    """Paginated list of compass report summaries."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    data: list[CompassSummary] = Field(description="List of compass summaries")
+    pagination: PaginationMeta = Field(description="Pagination metadata")

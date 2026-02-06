@@ -330,3 +330,27 @@ def build_compass_response(
     metadata["lastMeetingRecap"] = payload.get("lastMeetingRecap")
     metadata["meetingAgenda"] = payload.get("meetingAgenda", [])
     return metadata
+
+
+def list_compass_reports(
+    db: Session,
+    page: int,
+    limit: int,
+    household_id: UUID | None = None,
+    client_id: UUID | None = None,
+    status: str | None = None,
+) -> tuple[list, int]:
+    """Retrieve paginated compass report summaries with optional filters.
+
+    Args:
+        db: Database session.
+        page: Page number (1-indexed).
+        limit: Items per page.
+        household_id: Filter by household UUID.
+        client_id: Filter by client person UUID.
+        status: Filter by compass status (draft/finalized).
+
+    Returns:
+        Tuple of (list of CompassSummary-compatible dicts, total count).
+    """
+    raise NotImplementedError
