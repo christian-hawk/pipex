@@ -2,7 +2,7 @@
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
@@ -13,6 +13,7 @@ from src.services.compass import (
     ActivityNotFoundError,
     CompassAlreadyExistsError,
     CompassNotFoundError,
+    SECTION_MAPPING,
     build_compass_response,
     compass_exists_for_meeting,
     create_compass as create_compass_service,
@@ -57,8 +58,11 @@ def create_compass(
 @router.get("/compass/{report_id}")
 def get_compass(
     report_id: UUID,
+    sections: str | None = Query(None),
     db: Session = Depends(get_db),
 ) -> dict:
+    parsed_sections = _parse_sections(sections)
+
     try:
         snapshot = get_compass_by_id(db, report_id)
     except CompassNotFoundError:
@@ -70,4 +74,23 @@ def get_compass(
                 "statusCode": 404,
             },
         )
-    return build_compass_response(snapshot)
+    return build_compass_response(snapshot, parsed_sections)
+
+
+def _parse_sections(sections: str | None) -> list[str] | None:
+    """Parse and validate the comma-separated sections query parameter."""
+    if sections is None:
+        return None
+
+    names = [s.strip() for s in sections.split(",") if s.strip()]
+    if not names:
+        return None
+
+    valid_names = set(SECTION_MAPPING.keys())
+    invalid = [n for n in names if n not in valid_names]
+    if invalid:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Invalid section names: {', '.join(invalid)}",
+        )
+    return names
