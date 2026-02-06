@@ -22,6 +22,7 @@ MOCK_USERS = {
 
 # Use environment variable or generate a secure random key
 # Using uuid for compatibility - in production, use proper secret from env
+# WARNING: This is for development only - always use environment variable in production
 SECRET_KEY = os.getenv("JWT_SECRET_KEY") or f"dev-secret-{uuid.uuid4().hex}"
 
 class LoginRequest(BaseModel):
