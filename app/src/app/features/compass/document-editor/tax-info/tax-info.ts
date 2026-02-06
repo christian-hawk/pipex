@@ -2,6 +2,7 @@ import { Component, Input, Output, EventEmitter, OnInit, OnChanges } from '@angu
 import { SharedModule } from '@app/shared/shared.module';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
+import { iCompass } from '../../compass.interface';
 
 @Component({
 	selector: 'app-tax-info',
