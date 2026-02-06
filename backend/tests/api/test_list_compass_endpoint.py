@@ -7,8 +7,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from src.db.models.compass.snapshots import CompassSnapshot
+from src.db.models.external_data.household_members import HouseholdMember
 from src.db.models.external_data.households import Household
 from src.db.models.external_data.meetings import Meeting
+from src.db.models.external_data.persons import Person
 
 
 def _insert_compass_fixture(
@@ -129,3 +131,37 @@ class TestListCompassFiltersEndpoint:
         response = client.get("/api/v1/compass?status=invalid")
 
         assert response.status_code == 422
+
+    def test_filter_by_client_id(
+        self, client: TestClient, db_session: Session
+    ) -> None:
+        household = Household(household_id=uuid4(), name="Client HH")
+        db_session.add(household)
+        db_session.flush()
+
+        person = Person(
+            person_id=uuid4(),
+            first_name="Bob",
+            last_name="Test",
+            email="bob@test.com",
+        )
+        db_session.add(person)
+        db_session.flush()
+
+        member = HouseholdMember(
+            household_id=household.household_id,
+            person_id=person.person_id,
+            client_index=1,
+        )
+        db_session.add(member)
+        db_session.flush()
+
+        _insert_compass_fixture(db_session, household_id=household.household_id)
+        _insert_compass_fixture(db_session)  # different household
+
+        response = client.get(f"/api/v1/compass?client_id={person.person_id}")
+
+        assert response.status_code == 200
+        body = response.json()
+        assert len(body["data"]) == 1
+        assert body["data"][0]["householdName"] == "Client HH"

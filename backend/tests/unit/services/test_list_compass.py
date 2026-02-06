@@ -6,8 +6,10 @@ from uuid import UUID, uuid4
 from sqlalchemy.orm import Session
 
 from src.db.models.compass.snapshots import CompassSnapshot
+from src.db.models.external_data.household_members import HouseholdMember
 from src.db.models.external_data.households import Household
 from src.db.models.external_data.meetings import Meeting
+from src.db.models.external_data.persons import Person
 from src.services.compass import list_compass_reports
 
 
@@ -144,3 +146,47 @@ class TestListCompassFilters:
 
         assert total == 1
         assert summaries[0].status == "draft"
+
+    def test_filter_by_client_id(self, db_session: Session) -> None:
+        household = Household(household_id=uuid4(), name="Client Household")
+        db_session.add(household)
+        db_session.flush()
+
+        person = Person(
+            person_id=uuid4(),
+            first_name="Alice",
+            last_name="Test",
+            email="alice@test.com",
+        )
+        db_session.add(person)
+        db_session.flush()
+
+        member = HouseholdMember(
+            household_id=household.household_id,
+            person_id=person.person_id,
+            client_index=1,
+        )
+        db_session.add(member)
+        db_session.flush()
+
+        _create_snapshot(db_session, household_id=household.household_id)
+        _create_snapshot(db_session)  # different household
+
+        summaries, total = list_compass_reports(
+            db_session, page=1, limit=20, client_id=person.person_id
+        )
+
+        assert total == 1
+        assert summaries[0].household_name == "Client Household"
+
+    def test_filter_by_client_id_no_results(
+        self, db_session: Session
+    ) -> None:
+        _create_snapshot(db_session)
+
+        summaries, total = list_compass_reports(
+            db_session, page=1, limit=20, client_id=uuid4()
+        )
+
+        assert summaries == []
+        assert total == 0
