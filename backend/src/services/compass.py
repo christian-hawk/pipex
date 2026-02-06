@@ -48,6 +48,13 @@ class CompassNotFoundError(Exception):
         super().__init__(f"Compass not found: {report_id}")
 
 
+class CompassFinalizedError(Exception):
+
+    def __init__(self, report_id: UUID) -> None:
+        self.report_id = report_id
+        super().__init__(f"Compass is finalized and cannot be modified: {report_id}")
+
+
 def get_activity_with_household(db: Session, activity_id: UUID) -> Meeting:
     meeting = db.query(Meeting).filter(Meeting.meeting_id == activity_id).first()
     if meeting is None:

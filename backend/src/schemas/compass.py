@@ -140,6 +140,17 @@ class CompassResponse(BaseModel):
     finalized_at: datetime | None = Field(None, alias="finalizedAt")
 
 
+class CompassUpdate(BaseModel):
+    """Partial update payload for PATCH /compass/{id}."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    meeting: dict | None = None
+    household: dict | None = None
+    last_meeting_recap: dict | None = Field(None, alias="lastMeetingRecap")
+    meeting_agenda: list[dict] | None = Field(None, alias="meetingAgenda")
+
+
 class CompassSummary(BaseModel):
     """Lightweight summary of a compass report for list display."""
 
