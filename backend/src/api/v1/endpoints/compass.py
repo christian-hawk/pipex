@@ -1,6 +1,8 @@
-"""POST /compass endpoint for creating compass reports."""
+"""Compass endpoints for creating and retrieving compass reports."""
 
-from fastapi import APIRouter, Depends, HTTPException
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 import asyncio
 
@@ -10,14 +12,23 @@ from src.services.compass import (
     ActivityHasNoHouseholdError,
     ActivityNotFoundError,
     CompassAlreadyExistsError,
+    CompassNotFoundError,
+    SECTION_MAPPING,
+    build_compass_response,
     compass_exists_for_meeting,
     create_compass as create_compass_service,
     get_activity_with_household,
+    get_compass_by_id,
 )
 from src.services.computed_fields_service import computed_fields_service
 from src.services.excel_export_service import excel_export_service
 
 router = APIRouter()
+
+# In-memory storage for compass data (for demo purposes)
+compass_storage = {}
+# Map activity_id to compass_id for retrieval
+activity_to_compass_map = {}
 
 
 @router.post("/compass", status_code=201)
@@ -66,14 +77,10 @@ def create_compass(
     
     return compass_data
 
-# In-memory storage for compass data (for demo purposes)
-compass_storage = {}
-# Map activity_id to compass_id for retrieval
-activity_to_compass_map = {}
 
-@router.get("/compass/{session_id}")
-def get_compass(session_id: str, activity_id: str = None) -> dict:
-    """Get compass data by session ID"""
+@router.get("/compass/session/{session_id}")
+def get_compass_by_session(session_id: str, activity_id: str = None) -> dict:
+    """Get compass data by session ID (in-memory version for development)"""
     from datetime import datetime
     import logging
     
@@ -105,6 +112,7 @@ def get_compass(session_id: str, activity_id: str = None) -> dict:
     }
     return compass_storage[session_id]
 
+
 @router.get("/compass/by-activity/{activity_id}")
 def get_compass_by_activity(activity_id: str) -> dict:
     """Get compass data by activity ID"""
@@ -119,6 +127,7 @@ def get_compass_by_activity(activity_id: str) -> dict:
     
     logger.info(f"No compass found for activity {activity_id}")
     return {"error": "Compass not found for this activity", "activity_id": activity_id}
+
 
 @router.post("/compass/{session_id}/calculate-fields")
 async def calculate_compass_fields(session_id: str) -> dict:
@@ -158,114 +167,147 @@ async def calculate_compass_fields(session_id: str) -> dict:
             
             return {
                 "success": True,
-                "computed_fields": list(computed_values.keys()),
-                "session_id": session_id
+                "message": f"Calculated {len(computed_values)} fields",
+                "fields": list(computed_values.keys())
             }
         else:
-            logger.warning(f"No computed fields calculated for compass {session_id}")
             return {
                 "success": False,
-                "message": "Could not calculate computed fields",
-                "session_id": session_id
+                "message": "No computed fields calculated"
             }
             
     except Exception as e:
-        logger.error(f"Error calculating fields for compass {session_id}: {str(e)}")
+        logger.error(f"Error calculating fields: {str(e)}")
         return {
-            "error": str(e),
-            "session_id": session_id
+            "error": "Failed to calculate fields",
+            "details": str(e)
         }
+
+
+@router.patch("/compass/{session_id}/fields")
+def update_compass_fields(session_id: str, data: dict) -> dict:
+    """Update individual fields in a compass document."""
+    import logging
+    logger = logging.getLogger(__name__)
+    
+    # If session_id doesn't exist, create new entry
+    if session_id not in compass_storage:
+        compass_storage[session_id] = {
+            "id": session_id,
+            "status": "draft",
+            "createdAt": datetime.now().isoformat()
+        }
+    
+    # Update with new data
+    compass_storage[session_id].update(data)
+    compass_storage[session_id]["updatedAt"] = datetime.now().isoformat()
+    
+    logger.info(f"Updated compass {session_id} with {len(data)} fields")
+    return {"success": True, "updated_fields": len(data)}
+
 
 @router.patch("/compass/{session_id}")
 def update_compass(session_id: str, data: dict) -> dict:
-    """Update compass data - auto-save endpoint"""
+    """Update a compass document."""
+    import logging
     from datetime import datetime
+    
+    logger = logging.getLogger(__name__)
+    
+    # If session_id doesn't exist, create new entry
+    if session_id not in compass_storage:
+        compass_storage[session_id] = {
+            "id": session_id,
+            "status": "draft",
+            "createdAt": datetime.now().isoformat()
+        }
+    
+    # Update with new data
+    compass_storage[session_id].update(data)
+    compass_storage[session_id]["updatedAt"] = datetime.now().isoformat()
+    
+    # Log some specific fields for debugging
+    for field in ["client_name", "last_meeting", "date_of_birth", "meeting_attendees", "prepared_by"]:
+        if field in data:
+            logger.info(f"Updated {field}: {data[field]}")
+    
+    logger.info(f"Updated compass {session_id} with {len(data)} fields")
+    return {"success": True, "updated_fields": len(data)}
+
+
+@router.get("/compass/{session_id}/export/excel")
+async def export_compass_excel(session_id: str) -> dict:
+    """Export a compass document to Excel format."""
+    from fastapi.responses import StreamingResponse
+    import io
     import logging
     
     logger = logging.getLogger(__name__)
     
-    # Log the incoming data
-    print(f"\n=== PATCH /compass/{session_id} ===")
-    print(f"Incoming data keys: {list(data.keys())}")
-    print(f"Data preview: {str(data)[:200]}")
-    
-    # Store or update the compass data
-    if session_id not in compass_storage:
-        compass_storage[session_id] = {
-            "id": session_id,
-            "createdAt": datetime.now().isoformat()
-        }
-        print(f"Created new compass storage for {session_id}")
-    
-    # Check what kind of update this is
-    if "field" in data and "value" in data:
-        # This is still a field/value update - we need to handle it
-        field_name = data["field"]
-        field_value = data["value"]
-        logger.info(f"Field update: {field_name} = {field_value}")
-        
-        # Update the specific field in storage
-        compass_storage[session_id][field_name] = field_value
-    else:
-        # Full data update - merge with existing data
-        # Keep existing createdAt and id, update everything else
-        existing_created = compass_storage[session_id].get("createdAt")
-        existing_id = compass_storage[session_id].get("id", session_id)
-        
-        logger.info(f"Full update with {len(data)} keys")
-        
-        # Replace the stored data with new data
-        compass_storage[session_id] = data.copy()
-        
-        # Restore metadata
-        compass_storage[session_id]["id"] = existing_id
-        compass_storage[session_id]["createdAt"] = existing_created
-    
-    compass_storage[session_id]["updatedAt"] = datetime.now().isoformat()
-    
-    # Log what we have stored
-    print(f"After update, compass has keys: {list(compass_storage[session_id].keys())[:10]}")
-    if "client_name" in compass_storage[session_id]:
-        print(f"  client_name: {compass_storage[session_id]['client_name']}")
-    if "comfort_spectrum" in compass_storage[session_id]:
-        print(f"  comfort_spectrum: {compass_storage[session_id]['comfort_spectrum']}")
-    print("=== End PATCH ===\n")
-    
-    return {
-        "success": True,
-        "id": session_id,
-        "updatedAt": compass_storage[session_id]["updatedAt"]
-    }
-
-
-@router.post("/compass/{session_id}/export-excel")
-async def export_compass_excel(session_id: str):
-    """Export compass document as Excel file."""
-    print(f"\n=== Export Excel for Session {session_id} ===")
-    
-    # Get compass data
-    if session_id not in compass_storage:
-        raise HTTPException(status_code=404, detail="Compass not found")
-    
-    compass_data = compass_storage[session_id]
-    
     try:
+        # Get the compass data
+        if session_id not in compass_storage:
+            return {"error": "Compass not found", "session_id": session_id}
+        
+        compass_data = compass_storage[session_id]
+        
         # Generate Excel file
         excel_bytes = excel_export_service.generate_compass_excel(compass_data)
         
-        # Return the Excel file as a response
-        from fastapi.responses import Response
-        from datetime import datetime
+        # Create a streaming response
+        output = io.BytesIO(excel_bytes)
+        output.seek(0)
         
         filename = f"compass_{session_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.xlsx"
         
-        return Response(
-            content=excel_bytes,
+        return StreamingResponse(
+            output,
             media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             headers={
                 "Content-Disposition": f"attachment; filename={filename}"
             }
         )
+        
     except Exception as e:
-        print(f"Error generating Excel: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to generate Excel: {str(e)}")
+        logger.error(f"Error exporting Excel: {str(e)}")
+        return {
+            "error": "Failed to export Excel",
+            "details": str(e)
+        }
+
+
+# ========== Database-backed endpoints from feat/1212831908084382-get-compass ==========
+
+@router.get("/compass/{report_id}")
+def get_compass(
+    report_id: UUID,
+    sections: str | None = Query(None),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Get compass data by report ID (database-backed version)"""
+    parsed_sections = _parse_sections(sections)
+
+    try:
+        snapshot = get_compass_by_id(db, report_id)
+    except CompassNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Compass not found") from exc
+    return build_compass_response(snapshot, parsed_sections)
+
+
+def _parse_sections(sections: str | None) -> list[str] | None:
+    """Parse and validate the comma-separated sections query parameter."""
+    if sections is None:
+        return None
+
+    names = [s.strip() for s in sections.split(",") if s.strip()]
+    if not names:
+        return None
+
+    valid_names = set(SECTION_MAPPING.keys())
+    invalid = [n for n in names if n not in valid_names]
+    if invalid:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Invalid section names: {', '.join(invalid)}",
+        )
+    return names

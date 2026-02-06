@@ -101,6 +101,25 @@ class HouseholdResponse(BaseModel):
     )
 
 
+class LastMeetingRecapResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    what_they_did: list[str] = Field(default_factory=list, alias="whatTheyDid")
+    what_evexia_did: list[str] = Field(default_factory=list, alias="whatEvexiaDid")
+    documents_requested: list[str] = Field(
+        default_factory=list, alias="documentsRequested"
+    )
+
+
+class MeetingAgendaItemResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    topic_number: int = Field(..., alias="topicNumber")
+    title: str
+    notes_to_wealth_coach: str | None = Field(None, alias="notesToWealthCoach")
+    team_notes: str | None = Field(None, alias="teamNotes")
+
+
 class CompassResponse(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
@@ -108,6 +127,12 @@ class CompassResponse(BaseModel):
     status: Literal["draft", "finalized"]
     meeting: MeetingResponse
     household: HouseholdResponse
+    last_meeting_recap: LastMeetingRecapResponse | None = Field(
+        None, alias="lastMeetingRecap"
+    )
+    meeting_agenda: list[MeetingAgendaItemResponse] = Field(
+        default_factory=list, alias="meetingAgenda"
+    )
     created_at: datetime = Field(..., alias="createdAt")
     updated_at: datetime = Field(..., alias="updatedAt")
     finalized_at: datetime | None = Field(None, alias="finalizedAt")
