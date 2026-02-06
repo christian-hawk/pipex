@@ -133,3 +133,14 @@ class TestListCompassFilters:
 
         assert summaries == []
         assert total == 0
+
+    def test_filter_by_status_draft(self, db_session: Session) -> None:
+        _create_snapshot(db_session, status="draft")
+        _create_snapshot(db_session, status="finalized")
+
+        summaries, total = list_compass_reports(
+            db_session, page=1, limit=20, status="draft"
+        )
+
+        assert total == 1
+        assert summaries[0].status == "draft"

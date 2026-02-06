@@ -111,3 +111,21 @@ class TestListCompassFiltersEndpoint:
         assert len(body["data"]) == 1
         assert body["data"][0]["householdName"] == "Household A"
         assert body["pagination"]["total"] == 1
+
+    def test_filter_by_status(
+        self, client: TestClient, db_session: Session
+    ) -> None:
+        _insert_compass_fixture(db_session, status="draft")
+        _insert_compass_fixture(db_session, status="finalized")
+
+        response = client.get("/api/v1/compass?status=draft")
+
+        assert response.status_code == 200
+        body = response.json()
+        assert len(body["data"]) == 1
+        assert body["data"][0]["status"] == "draft"
+
+    def test_invalid_status_returns_422(self, client: TestClient) -> None:
+        response = client.get("/api/v1/compass?status=invalid")
+
+        assert response.status_code == 422

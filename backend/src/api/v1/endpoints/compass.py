@@ -1,5 +1,6 @@
 """Compass endpoints for creating and retrieving compass reports."""
 
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -62,7 +63,7 @@ def list_compass(
     limit: int = Query(20, ge=1, le=100),
     household_id: UUID | None = Query(None),
     client_id: UUID | None = Query(None),
-    status: str | None = Query(None),
+    status: Literal["draft", "finalized"] | None = Query(None),
     db: Session = Depends(get_db),
 ) -> CompassListResponse:
     summaries, total = list_compass_reports(
