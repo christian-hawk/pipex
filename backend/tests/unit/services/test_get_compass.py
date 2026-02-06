@@ -8,6 +8,7 @@ from src.db.models.compass.snapshots import CompassSnapshot
 from src.services.compass import (
     CompassNotFoundError,
     build_compass_response,
+    filter_payload_sections,
     get_compass_by_id,
 )
 
@@ -73,3 +74,52 @@ class TestBuildCompassResponse:
             "createdAt", "updatedAt", "finalizedAt",
         }
         assert expected_keys == set(response.keys())
+
+
+SAMPLE_PAYLOAD = {
+    "meeting": {"id": "m1", "date": "2025-03-15", "teamNotes": None},
+    "household": {
+        "id": "h1",
+        "clients": [{"id": "c1", "firstName": "Alice"}],
+        "accounts": [{"id": "a1", "name": "IRA"}],
+        "estatePlan": {"hasPlan": True},
+        "incomeDepartment": {"desiredIncomeYears": 25},
+    },
+    "lastMeetingRecap": {"whatTheyDid": ["item1"]},
+    "meetingAgenda": [{"topicNumber": 1, "title": "Review"}],
+}
+
+
+class TestFilterPayloadSections:
+
+    def test_returns_full_payload_when_sections_is_none(self) -> None:
+        result = filter_payload_sections(SAMPLE_PAYLOAD, None)
+        assert set(result.keys()) == set(SAMPLE_PAYLOAD.keys())
+
+    def test_filters_top_level_section(self) -> None:
+        result = filter_payload_sections(SAMPLE_PAYLOAD, ["meeting"])
+        assert "meeting" in result
+        assert "household" not in result
+        assert "meetingAgenda" not in result
+
+    def test_sub_household_section_nested_in_wrapper(self) -> None:
+        result = filter_payload_sections(SAMPLE_PAYLOAD, ["clients"])
+        assert "household" in result
+        assert "clients" in result["household"]
+        assert "accounts" not in result["household"]
+        assert "meeting" not in result
+
+    def test_multiple_sub_household_sections_merged(self) -> None:
+        result = filter_payload_sections(SAMPLE_PAYLOAD, ["clients", "accounts"])
+        assert "household" in result
+        assert "clients" in result["household"]
+        assert "accounts" in result["household"]
+        assert "estatePlan" not in result["household"]
+
+    def test_household_section_returns_full_household(self) -> None:
+        result = filter_payload_sections(SAMPLE_PAYLOAD, ["household"])
+        assert result["household"] == SAMPLE_PAYLOAD["household"]
+
+    def test_empty_sections_list_returns_full_payload(self) -> None:
+        result = filter_payload_sections(SAMPLE_PAYLOAD, [])
+        assert set(result.keys()) == set(SAMPLE_PAYLOAD.keys())

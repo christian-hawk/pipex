@@ -50,3 +50,46 @@ class TestGetCompassEndpoint:
     def test_get_compass_invalid_uuid_returns_422(self, client) -> None:
         response = client.get("/api/v1/compass/not-a-uuid")
         assert response.status_code == 422
+
+
+class TestGetCompassSectionsEndpoint:
+
+    def test_sections_filter_returns_only_requested(
+        self, client, compass_full_fixture
+    ) -> None:
+        activity_id = str(compass_full_fixture["meeting"].meeting_id)
+        post_response = client.post("/api/v1/compass", json={"activityId": activity_id})
+        compass_id = post_response.json()["id"]
+
+        response = client.get(f"/api/v1/compass/{compass_id}?sections=meeting")
+        assert response.status_code == 200
+
+        data = response.json()
+        assert "meeting" in data
+        assert "household" not in data
+        assert "meetingAgenda" not in data
+
+    def test_sub_household_section_nested(
+        self, client, compass_full_fixture
+    ) -> None:
+        activity_id = str(compass_full_fixture["meeting"].meeting_id)
+        post_response = client.post("/api/v1/compass", json={"activityId": activity_id})
+        compass_id = post_response.json()["id"]
+
+        response = client.get(f"/api/v1/compass/{compass_id}?sections=clients")
+        assert response.status_code == 200
+
+        data = response.json()
+        assert "household" in data
+        assert "clients" in data["household"]
+        assert "meeting" not in data
+
+    def test_invalid_section_name_returns_422(
+        self, client, compass_full_fixture
+    ) -> None:
+        activity_id = str(compass_full_fixture["meeting"].meeting_id)
+        post_response = client.post("/api/v1/compass", json={"activityId": activity_id})
+        compass_id = post_response.json()["id"]
+
+        response = client.get(f"/api/v1/compass/{compass_id}?sections=invalidSection")
+        assert response.status_code == 422
