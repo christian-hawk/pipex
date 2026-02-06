@@ -1,6 +1,9 @@
-"""POST /compass endpoint for creating compass reports."""
+"""Compass endpoints for creating and retrieving compass reports."""
+
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from src.db.session import get_db
@@ -9,9 +12,12 @@ from src.services.compass import (
     ActivityHasNoHouseholdError,
     ActivityNotFoundError,
     CompassAlreadyExistsError,
+    CompassNotFoundError,
+    build_compass_response,
     compass_exists_for_meeting,
     create_compass as create_compass_service,
     get_activity_with_household,
+    get_compass_by_id,
 )
 
 router = APIRouter()
@@ -46,3 +52,22 @@ def create_compass(
         "updatedAt": snapshot.updated_at.isoformat() if snapshot.updated_at else None,
         "finalizedAt": None,
     }
+
+
+@router.get("/compass/{report_id}")
+def get_compass(
+    report_id: UUID,
+    db: Session = Depends(get_db),
+) -> dict:
+    try:
+        snapshot = get_compass_by_id(db, report_id)
+    except CompassNotFoundError:
+        return JSONResponse(
+            status_code=404,
+            content={
+                "error": "Not Found",
+                "message": "Compass not found",
+                "statusCode": 404,
+            },
+        )
+    return build_compass_response(snapshot)
