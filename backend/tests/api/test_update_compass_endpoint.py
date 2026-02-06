@@ -137,3 +137,33 @@ class TestUpdateCompassEndpointHappyPath:
         assert response.status_code == 200
         body = response.json()
         assert body["meetingAgenda"] == new_agenda
+
+
+class TestUpdateFinalizedCompassEndpoint:
+    """PATCH finalized compass returns 400."""
+
+    def test_finalized_compass_returns_400(
+        self, client: TestClient, db_session: Session
+    ) -> None:
+        snapshot = _insert_draft_compass(db_session, status="finalized")
+
+        response = client.patch(
+            f"/api/v1/compass/{snapshot.report_id}",
+            json={"meeting": {"teamNotes": "edit"}},
+        )
+
+        assert response.status_code == 400
+
+
+class TestUpdateNonExistentCompassEndpoint:
+    """PATCH non-existent compass returns 404."""
+
+    def test_non_existent_compass_returns_404(self, client: TestClient) -> None:
+        fake_id = str(uuid4())
+
+        response = client.patch(
+            f"/api/v1/compass/{fake_id}",
+            json={"meeting": {"teamNotes": "edit"}},
+        )
+
+        assert response.status_code == 404

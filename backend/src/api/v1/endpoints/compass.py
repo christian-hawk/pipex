@@ -13,6 +13,7 @@ from src.services.compass import (
     ActivityHasNoHouseholdError,
     ActivityNotFoundError,
     CompassAlreadyExistsError,
+    CompassFinalizedError,
     CompassNotFoundError,
     SECTION_MAPPING,
     build_compass_response,
@@ -109,6 +110,10 @@ def update_compass_endpoint(
         snapshot = update_compass(db, report_id, sections)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except CompassFinalizedError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except CompassNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     return build_compass_response(snapshot)
 

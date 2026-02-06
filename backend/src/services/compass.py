@@ -439,6 +439,10 @@ def update_compass(
         raise ValueError("No updateable sections provided")
 
     snapshot = get_compass_by_id(db, report_id)
+
+    if snapshot.status == "finalized":
+        raise CompassFinalizedError(report_id)
+
     payload = snapshot.payload or {}
     snapshot.payload = deep_merge_payload(payload, sections)
     snapshot.updated_at = func.now()

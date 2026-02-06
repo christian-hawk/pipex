@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from src.db.models.compass.snapshots import CompassSnapshot
 from src.db.models.external_data.households import Household
 from src.db.models.external_data.meetings import Meeting
-from src.services.compass import update_compass
+from src.services.compass import CompassFinalizedError, CompassNotFoundError, update_compass
 
 
 def _create_draft_snapshot(
@@ -123,3 +123,27 @@ class TestUpdateCompassHappyPath:
 
         assert updated.updated_at is not None
         assert updated.updated_at >= original_updated_at
+
+
+class TestUpdateFinalizedCompass:
+    """Finalized compass cannot be updated."""
+
+    def test_finalized_compass_raises_error(self, db_session: Session) -> None:
+        snapshot = _create_draft_snapshot(db_session, status="finalized")
+
+        with pytest.raises(CompassFinalizedError):
+            update_compass(
+                db_session, snapshot.report_id, {"meeting": {"teamNotes": "edit"}}
+            )
+
+
+class TestUpdateNonExistentCompass:
+    """Non-existent compass raises CompassNotFoundError."""
+
+    def test_non_existent_compass_raises_error(self, db_session: Session) -> None:
+        fake_id = uuid4()
+
+        with pytest.raises(CompassNotFoundError):
+            update_compass(
+                db_session, fake_id, {"meeting": {"teamNotes": "edit"}}
+            )
