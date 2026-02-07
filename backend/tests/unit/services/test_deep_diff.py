@@ -11,3 +11,7 @@ class TestDeepDiffNoneGuard:
     def test_old_is_none_raises_type_error(self) -> None:
         with pytest.raises(TypeError):
             deep_diff_payload(None, {"a": 1})
+
+    def test_new_is_none_raises_type_error(self) -> None:
+        with pytest.raises(TypeError):
+            deep_diff_payload({"a": 1}, None)
