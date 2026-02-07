@@ -48,7 +48,6 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit {
 	) { super(); }
 
 	ngOnInit(): void {
-		// this.createCompass();
 		this.load();
 	}
 

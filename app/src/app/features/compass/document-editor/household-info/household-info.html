@@ -21,20 +21,25 @@
 		<div class="form-row">
 			<div class="advisors">
 				<h3>Meeting Attendees</h3>
-				<app-advisors-chips />
+				<app-advisors-chips
+					[selected]="meeting.attendees || []"
+					(selectedChange)="onFieldChange('meeting.attendees', $event)"
+				/>
 			</div>
 		</div>
 		<div class="form-row">
 			<div class="preparation">
 				<h3>Prepared By</h3>
 				<app-advisors-chips
-					type="preparation"
+					[selected]="meeting.preparedBy || []" type="preparation"
+					(selectedChange)="onFieldChange('meeting.preparedBy', $event)"
 				/>
 			</div>
 			<div class="reviewers">
 				<app-select
 					label="Reviewed By"
 					[options]="advisors"
+					[value]="meeting.reviewedBy?.userId"
 				/>
 			</div>
 		</div>

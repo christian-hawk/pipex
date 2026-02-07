@@ -1,20 +1,17 @@
 import { IObjectKeys } from "@app/shared/_general";
 
+export interface iCompassAdvisor extends IObjectKeys {
+	userId?: string;
+	displayName?: string;
+	selected?: boolean;
+}
+
 export interface iCompassMeeting extends IObjectKeys {
 	id?: string;
 	date?: string;
-	attendees?: Array<{
-		userId?: string;
-		displayName?: string;
-	}>;
-	preparedBy?: Array<{
-		userId?: string;
-		displayName?: string;
-	}>;
-	reviewedBy?: {
-		userId?: string;
-		displayName?: string;
-	};
+	attendees?: Array<iCompassAdvisor>;
+	preparedBy?: Array<iCompassAdvisor>;
+	reviewedBy?: iCompassAdvisor;
 	nextMeeting?: {
 		date?: string;
 		topic?: string;

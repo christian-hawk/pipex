@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { BaseAppComponent } from '@app/shared/components/base-app.component';
 import { SharedModule } from '@app/shared/shared.module';
 import { NewCompassSteps } from '../new-compass-steps/new-compass-steps';
-import { iClient } from '@app/features/clients/client.interface';
+
 import { NewCompassStep1 } from '../new-compass-step-1/new-compass-step-1';
 import { NewCompassStep2 } from '../new-compass-step-2/new-compass-step-2';
 import { NewCompassStep3 } from '../new-compass-step-3/new-compass-step-3';
@@ -27,7 +27,7 @@ import { iCompass } from '../compass.interface';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewCompassHome extends BaseAppComponent implements OnInit {
-	public step: number = 0;
+	public step: number = 1;
 	public showNext: boolean = false;
 	public showBack: boolean = false;
 	public meetingId?: string;

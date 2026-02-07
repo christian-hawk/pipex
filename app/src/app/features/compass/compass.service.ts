@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CompassApi } from './compass.api';
-import { firstValueFrom, Observable } from 'rxjs';
+import { firstValueFrom, map, Observable } from 'rxjs';
+import { iCompassAdvisor } from './compass.interface';
 
 @Injectable({
 	providedIn: 'root',
@@ -70,9 +71,12 @@ export class CompassService {
 		return this.api.getCompass(session);
 	}
 
-	public async getAdvisors(): Promise<string[]> {
-		return await ["Ben","Jill","Jake","Joel","Joe","Victoria","Jessica","Cole","April",];
-		// return firstValueFrom(this.api.getAdvisors());
+	public async getAdvisors(): Promise<iCompassAdvisor[]> {
+		// return await ["Ben","Jill","Jake","Joel","Joe","Victoria","Jessica","Cole","April",];
+		return firstValueFrom(
+			this.api.getAdvisors()
+				.pipe(map((rs: any) => rs["data"]))
+			);
 	}
 
 }

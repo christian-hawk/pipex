@@ -37,7 +37,6 @@ export class LastMeetingRecap extends BaseAppComponent implements OnInit {
 	}
 
 	private process() {
-		console.log("processing ", this.recap);
 		this.manageThey();
 		this.manageWe();
 		this.documentsRequested = this.recap.documentsRequested?.join(', ') ?? '';
@@ -57,7 +56,6 @@ export class LastMeetingRecap extends BaseAppComponent implements OnInit {
 				};
 			});
 		}
-		console.log(this.theyDid);
 	}
 	private manageWe() {
 		const what = this.recap.whatEvexiaDid;
