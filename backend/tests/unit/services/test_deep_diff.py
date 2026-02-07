@@ -37,3 +37,16 @@ class TestDeepDiffTypeMismatch:
         assert result[0]["field"] == "a"
         assert result[0]["from"] == "flat"
         assert result[0]["to"] == {"nested": 1}
+
+
+class TestDeepDiffMissingKeys:
+    """Edge cases: keys present in only one dict."""
+
+    def test_key_removed_reports_from_value_to_none(self) -> None:
+        old = {"a": 1, "b": 2}
+        new = {"a": 1}
+        result = deep_diff_payload(old, new)
+        assert len(result) == 1
+        assert result[0]["field"] == "b"
+        assert result[0]["from"] == 2
+        assert result[0]["to"] is None
