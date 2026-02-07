@@ -476,5 +476,9 @@ def refresh_compass(db: Session, report_id: UUID) -> list[dict]:
 
     Returns a list of changed fields without modifying the snapshot.
     """
-    get_compass_by_id(db, report_id)
+    snapshot = get_compass_by_id(db, report_id)
+
+    if snapshot.status == "finalized":
+        raise CompassFinalizedError(report_id)
+
     return []

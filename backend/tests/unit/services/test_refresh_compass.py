@@ -9,7 +9,11 @@ from sqlalchemy.orm import Session
 from src.db.models.compass.snapshots import CompassSnapshot
 from src.db.models.external_data.households import Household
 from src.db.models.external_data.meetings import Meeting
-from src.services.compass import CompassNotFoundError, refresh_compass
+from src.services.compass import (
+    CompassFinalizedError,
+    CompassNotFoundError,
+    refresh_compass,
+)
 
 
 def _create_snapshot(
@@ -49,3 +53,12 @@ class TestRefreshCompassNotFound:
     def test_random_uuid_raises_not_found(self, db_session: Session) -> None:
         with pytest.raises(CompassNotFoundError):
             refresh_compass(db_session, uuid4())
+
+
+class TestRefreshCompassFinalized:
+    """Error path: refresh finalized compass raises CompassFinalizedError."""
+
+    def test_finalized_compass_raises_error(self, db_session: Session) -> None:
+        snapshot = _create_snapshot(db_session, status="finalized")
+        with pytest.raises(CompassFinalizedError):
+            refresh_compass(db_session, snapshot.report_id)
