@@ -50,3 +50,12 @@ class TestDeepDiffMissingKeys:
         assert result[0]["field"] == "b"
         assert result[0]["from"] == 2
         assert result[0]["to"] is None
+
+    def test_key_added_reports_from_none_to_value(self) -> None:
+        old = {"a": 1}
+        new = {"a": 1, "b": 2}
+        result = deep_diff_payload(old, new)
+        assert len(result) == 1
+        assert result[0]["field"] == "b"
+        assert result[0]["from"] is None
+        assert result[0]["to"] == 2
