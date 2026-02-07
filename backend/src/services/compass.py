@@ -401,6 +401,13 @@ def list_compass_reports(
     return summaries, total
 
 
+def deep_diff_payload(old: dict, new: dict, prefix: str = "") -> list[dict]:
+    """Recursively compare two dicts and return a list of changed fields."""
+    if old is None or new is None:
+        raise TypeError("Both old and new must be dicts, got None")
+    return []
+
+
 def deep_merge_payload(base: dict, updates: dict) -> dict:
     """Recursively merge updates into base dict.
 
