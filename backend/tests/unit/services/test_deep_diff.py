@@ -66,3 +66,7 @@ class TestDeepDiffHappyPath:
 
     def test_identical_empty_dicts_returns_empty(self) -> None:
         assert deep_diff_payload({}, {}) == []
+
+    def test_identical_non_empty_dicts_returns_empty(self) -> None:
+        data = {"a": 1, "b": {"c": 2}, "d": [1, 2, 3]}
+        assert deep_diff_payload(data, dict(data)) == []
