@@ -129,3 +129,20 @@ class TestRefreshCompassDetectsChanges:
 
         db_session.refresh(snapshot)
         assert snapshot.payload == original_payload
+
+    def test_multi_section_changes_all_reported(
+        self, db_session: Session, compass_full_fixture: dict
+    ) -> None:
+        snapshot = _create_snapshot_from_fixture(db_session, compass_full_fixture)
+
+        household = compass_full_fixture["household"]
+        household.net_worth = Decimal("999999.00")
+        household.risk_tolerance = "aggressive"
+        db_session.flush()
+
+        changes = refresh_compass(db_session, snapshot.report_id)
+        changed_fields = {c["field"] for c in changes}
+
+        assert "household.netWorth.amount" in changed_fields
+        assert "household.riskProfile" in changed_fields
+        assert len(changes) == 2
