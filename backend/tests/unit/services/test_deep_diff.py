@@ -97,3 +97,12 @@ class TestDeepDiffHappyPath:
         assert result[0]["field"] == "a.b.c.d"
         assert result[0]["from"] == 1
         assert result[0]["to"] == 2
+
+    def test_list_compared_atomically(self) -> None:
+        old = {"items": [1, 2, 3]}
+        new = {"items": [1, 2, 4]}
+        result = deep_diff_payload(old, new)
+        assert len(result) == 1
+        assert result[0]["field"] == "items"
+        assert result[0]["from"] == [1, 2, 3]
+        assert result[0]["to"] == [1, 2, 4]
