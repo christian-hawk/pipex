@@ -53,3 +53,20 @@ class TestRefreshEndpointNotFound:
         assert response.status_code == 404
         body = response.json()
         assert fake_id in body["message"]
+
+
+class TestRefreshEndpointFinalized:
+    """POST /compass/{id}/refresh on finalized compass returns 400."""
+
+    def test_finalized_compass_returns_400(
+        self, client: TestClient, db_session: Session
+    ) -> None:
+        snapshot = _insert_compass(db_session, status="finalized")
+
+        response = client.post(
+            f"/api/v1/compass/{snapshot.report_id}/refresh"
+        )
+
+        assert response.status_code == 400
+        body = response.json()
+        assert "finalized" in body["message"].lower()

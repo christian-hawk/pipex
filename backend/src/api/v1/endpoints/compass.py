@@ -127,6 +127,8 @@ def refresh_compass_endpoint(
 ) -> dict:
     try:
         changes = refresh_compass(db, report_id)
+    except CompassFinalizedError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except CompassNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
