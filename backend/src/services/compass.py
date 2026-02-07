@@ -405,7 +405,21 @@ def deep_diff_payload(old: dict, new: dict, prefix: str = "") -> list[dict]:
     """Recursively compare two dicts and return a list of changed fields."""
     if old is None or new is None:
         raise TypeError("Both old and new must be dicts, got None")
-    return []
+
+    changes: list[dict] = []
+    all_keys = set(old) | set(new)
+
+    for key in sorted(all_keys):
+        field = f"{prefix}{key}" if not prefix else f"{prefix}.{key}"
+        old_val = old.get(key)
+        new_val = new.get(key)
+
+        if isinstance(old_val, dict) and isinstance(new_val, dict):
+            changes.extend(deep_diff_payload(old_val, new_val, field))
+        elif old_val != new_val:
+            changes.append({"field": field, "from": old_val, "to": new_val})
+
+    return changes
 
 
 def deep_merge_payload(base: dict, updates: dict) -> dict:

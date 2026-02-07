@@ -15,3 +15,16 @@ class TestDeepDiffNoneGuard:
     def test_new_is_none_raises_type_error(self) -> None:
         with pytest.raises(TypeError):
             deep_diff_payload({"a": 1}, None)
+
+
+class TestDeepDiffTypeMismatch:
+    """Edge cases: one value is dict, the other is scalar."""
+
+    def test_dict_to_scalar_reports_single_change(self) -> None:
+        old = {"a": {"nested": 1}}
+        new = {"a": "flat"}
+        result = deep_diff_payload(old, new)
+        assert len(result) == 1
+        assert result[0]["field"] == "a"
+        assert result[0]["from"] == {"nested": 1}
+        assert result[0]["to"] == "flat"
