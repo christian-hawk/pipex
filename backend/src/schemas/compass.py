@@ -175,14 +175,18 @@ class CompassListResponse(BaseModel):
 class ChangedField(BaseModel):
     """A single field difference detected during compass refresh."""
 
+    model_config = ConfigDict(populate_by_name=True)
+
     field: str
-    from_: Any = Field(serialization_alias="from")
+    from_: Any = Field(alias="from")
     to: Any
 
 
 class RefreshResponse(BaseModel):
     """Response body for POST /compass/{id}/refresh."""
 
+    model_config = ConfigDict(populate_by_name=True)
+
     changed_fields: list[ChangedField] = Field(
-        default_factory=list, serialization_alias="changedFields"
+        default_factory=list, alias="changedFields"
     )

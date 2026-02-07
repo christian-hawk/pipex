@@ -132,12 +132,7 @@ def refresh_compass_endpoint(
     except CompassNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
-    response = RefreshResponse(
-        changed_fields=[
-            {"field": c["field"], "from_": c["from"], "to": c["to"]}
-            for c in changes
-        ]
-    )
+    response = RefreshResponse(changed_fields=changes)
     return response.model_dump(by_alias=True)
 
 
