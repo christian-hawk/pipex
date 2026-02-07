@@ -70,3 +70,12 @@ class TestDeepDiffHappyPath:
     def test_identical_non_empty_dicts_returns_empty(self) -> None:
         data = {"a": 1, "b": {"c": 2}, "d": [1, 2, 3]}
         assert deep_diff_payload(data, dict(data)) == []
+
+    def test_top_level_scalar_change(self) -> None:
+        old = {"name": "Alice", "age": 30}
+        new = {"name": "Alice", "age": 31}
+        result = deep_diff_payload(old, new)
+        assert len(result) == 1
+        assert result[0]["field"] == "age"
+        assert result[0]["from"] == 30
+        assert result[0]["to"] == 31
