@@ -59,3 +59,10 @@ class TestDeepDiffMissingKeys:
         assert result[0]["field"] == "b"
         assert result[0]["from"] is None
         assert result[0]["to"] == 2
+
+
+class TestDeepDiffHappyPath:
+    """Happy paths: identical dicts, scalar changes, nested, lists."""
+
+    def test_identical_empty_dicts_returns_empty(self) -> None:
+        assert deep_diff_payload({}, {}) == []
