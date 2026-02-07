@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from src.db.session import get_db
 from src.schemas.compass import CompassListResponse, CompassUpdate, CreateCompassRequest
 from src.schemas.common import PaginationMeta
+from src.schemas.compass import RefreshResponse
 from src.services.compass import (
     ActivityHasNoHouseholdError,
     ActivityNotFoundError,
@@ -22,6 +23,7 @@ from src.services.compass import (
     get_activity_with_household,
     get_compass_by_id,
     list_compass_reports,
+    refresh_compass,
     update_compass,
 )
 
@@ -116,6 +118,25 @@ def update_compass_endpoint(
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     return build_compass_response(snapshot)
+
+
+@router.post("/compass/{report_id}/refresh")
+def refresh_compass_endpoint(
+    report_id: UUID,
+    db: Session = Depends(get_db),
+) -> dict:
+    try:
+        changes = refresh_compass(db, report_id)
+    except CompassNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    response = RefreshResponse(
+        changed_fields=[
+            {"field": c["field"], "from_": c["from"], "to": c["to"]}
+            for c in changes
+        ]
+    )
+    return response.model_dump(by_alias=True)
 
 
 def _parse_sections(sections: str | None) -> list[str] | None:
