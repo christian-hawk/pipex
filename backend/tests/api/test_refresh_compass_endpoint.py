@@ -129,3 +129,23 @@ class TestRefreshEndpoint200WithChanges:
         change = body["changedFields"][0]
         assert change["field"] == "household.netWorth.amount"
         assert change["to"] == 999999.0
+
+
+class TestRefreshEndpoint200NoChanges:
+    """POST /compass/{id}/refresh 200 with no external data changes."""
+
+    def test_no_changes_returns_empty_list(
+        self,
+        client: TestClient,
+        db_session: Session,
+        compass_full_fixture: dict,
+    ) -> None:
+        snapshot = _insert_compass_from_fixture(db_session, compass_full_fixture)
+
+        response = client.post(
+            f"/api/v1/compass/{snapshot.report_id}/refresh"
+        )
+
+        assert response.status_code == 200
+        body = response.json()
+        assert body["changedFields"] == []
