@@ -1,6 +1,5 @@
 """Unit tests for _assemble_income_department_payload with expanded fields."""
 
-from decimal import Decimal
 from uuid import uuid4
 
 from sqlalchemy.orm import Session

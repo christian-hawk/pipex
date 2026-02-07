@@ -7,6 +7,7 @@ from uuid import uuid4
 import pytest
 from sqlalchemy.orm import Session
 
+from src.db.models.app.household_documents import HouseholdDocument
 from src.db.models.compass.snapshots import CompassSnapshot
 from src.db.models.external_data.households import Household
 from src.db.models.external_data.meetings import Meeting
@@ -146,3 +147,51 @@ class TestRefreshCompassDetectsChanges:
         assert "household.netWorth.amount" in changed_fields
         assert "household.riskProfile" in changed_fields
         assert len(changes) == 2
+
+    def test_changed_income_need_travel_detected(
+        self, db_session: Session, compass_full_fixture: dict
+    ) -> None:
+        snapshot = _create_snapshot_from_fixture(db_session, compass_full_fixture)
+
+        planning = compass_full_fixture["planning"]
+        planning.income_need_travel = Decimal("50000.00")
+        db_session.flush()
+
+        changes = refresh_compass(db_session, snapshot.report_id)
+        changed_fields = {c["field"] for c in changes}
+
+        assert "household.incomeDepartment.incomeNeedTravel" in changed_fields
+
+    def test_changed_comfort_spectrum_detected(
+        self, db_session: Session, compass_full_fixture: dict
+    ) -> None:
+        snapshot = _create_snapshot_from_fixture(db_session, compass_full_fixture)
+
+        planning = compass_full_fixture["planning"]
+        planning.comfort_spectrum_on_file = False
+        db_session.flush()
+
+        changes = refresh_compass(db_session, snapshot.report_id)
+        changed_fields = {c["field"] for c in changes}
+
+        assert "household.incomeDepartment.comfortSpectrum.isOnFile" in changed_fields
+
+    def test_added_document_detected(
+        self, db_session: Session, compass_full_fixture: dict
+    ) -> None:
+        snapshot = _create_snapshot_from_fixture(db_session, compass_full_fixture)
+
+        new_doc = HouseholdDocument(
+            document_id=uuid4(),
+            household_id=compass_full_fixture["household"].household_id,
+            name="New Report",
+            doc_type="spreadsheet",
+            uri="https://docs.evexia.com/new-report",
+        )
+        db_session.add(new_doc)
+        db_session.flush()
+
+        changes = refresh_compass(db_session, snapshot.report_id)
+        changed_fields = {c["field"] for c in changes}
+
+        assert "household.incomeDepartment.referencedDocuments" in changed_fields
