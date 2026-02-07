@@ -70,3 +70,12 @@ class TestRefreshEndpointFinalized:
         assert response.status_code == 400
         body = response.json()
         assert "finalized" in body["message"].lower()
+
+
+class TestRefreshEndpointInvalidUUID:
+    """POST /compass/{id}/refresh with invalid UUID returns 422."""
+
+    def test_invalid_uuid_returns_422(self, client: TestClient) -> None:
+        response = client.post("/api/v1/compass/not-a-uuid/refresh")
+
+        assert response.status_code == 422
