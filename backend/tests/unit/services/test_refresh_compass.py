@@ -114,3 +114,18 @@ class TestRefreshCompassDetectsChanges:
         changes = refresh_compass(db_session, snapshot.report_id)
 
         assert changes == []
+
+    def test_snapshot_payload_unmodified_after_refresh(
+        self, db_session: Session, compass_full_fixture: dict
+    ) -> None:
+        snapshot = _create_snapshot_from_fixture(db_session, compass_full_fixture)
+        original_payload = dict(snapshot.payload)
+
+        household = compass_full_fixture["household"]
+        household.net_worth = Decimal("999999.00")
+        db_session.flush()
+
+        refresh_compass(db_session, snapshot.report_id)
+
+        db_session.refresh(snapshot)
+        assert snapshot.payload == original_payload
