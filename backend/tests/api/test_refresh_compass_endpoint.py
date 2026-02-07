@@ -149,3 +149,30 @@ class TestRefreshEndpoint200NoChanges:
         assert response.status_code == 200
         body = response.json()
         assert body["changedFields"] == []
+
+
+class TestRefreshEndpointCamelCase:
+    """POST /compass/{id}/refresh response uses camelCase keys."""
+
+    def test_response_keys_are_camel_case(
+        self,
+        client: TestClient,
+        db_session: Session,
+        compass_full_fixture: dict,
+    ) -> None:
+        snapshot = _insert_compass_from_fixture(db_session, compass_full_fixture)
+
+        household = compass_full_fixture["household"]
+        household.net_worth = Decimal("999999.00")
+        db_session.flush()
+
+        response = client.post(
+            f"/api/v1/compass/{snapshot.report_id}/refresh"
+        )
+
+        body = response.json()
+        assert "changedFields" in body
+        assert "changed_fields" not in body
+        change = body["changedFields"][0]
+        assert "from" in change
+        assert "from_" not in change
