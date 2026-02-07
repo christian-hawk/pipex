@@ -28,3 +28,12 @@ class TestDeepDiffTypeMismatch:
         assert result[0]["field"] == "a"
         assert result[0]["from"] == {"nested": 1}
         assert result[0]["to"] == "flat"
+
+    def test_scalar_to_dict_reports_single_change(self) -> None:
+        old = {"a": "flat"}
+        new = {"a": {"nested": 1}}
+        result = deep_diff_payload(old, new)
+        assert len(result) == 1
+        assert result[0]["field"] == "a"
+        assert result[0]["from"] == "flat"
+        assert result[0]["to"] == {"nested": 1}
