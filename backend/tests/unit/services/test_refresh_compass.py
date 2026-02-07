@@ -105,3 +105,12 @@ class TestRefreshCompassDetectsChanges:
         assert changes[0]["field"] == "household.netWorth.amount"
         assert changes[0]["from"] == original_amount
         assert changes[0]["to"] == 999999.0
+
+    def test_no_changes_returns_empty(
+        self, db_session: Session, compass_full_fixture: dict
+    ) -> None:
+        snapshot = _create_snapshot_from_fixture(db_session, compass_full_fixture)
+
+        changes = refresh_compass(db_session, snapshot.report_id)
+
+        assert changes == []
