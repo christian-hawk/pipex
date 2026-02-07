@@ -1,7 +1,7 @@
 """Pydantic schemas for Compass report creation and response."""
 
 from datetime import date, datetime
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -170,3 +170,19 @@ class CompassListResponse(BaseModel):
 
     data: list[CompassSummary] = Field(description="List of compass summaries")
     pagination: PaginationMeta = Field(description="Pagination metadata")
+
+
+class ChangedField(BaseModel):
+    """A single field difference detected during compass refresh."""
+
+    field: str
+    from_: Any = Field(serialization_alias="from")
+    to: Any
+
+
+class RefreshResponse(BaseModel):
+    """Response body for POST /compass/{id}/refresh."""
+
+    changed_fields: list[ChangedField] = Field(
+        default_factory=list, serialization_alias="changedFields"
+    )
