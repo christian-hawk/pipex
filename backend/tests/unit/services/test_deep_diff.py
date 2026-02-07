@@ -88,3 +88,12 @@ class TestDeepDiffHappyPath:
         assert result[0]["field"] == "household.netWorth.amount"
         assert result[0]["from"] == 847230
         assert result[0]["to"] == 852105
+
+    def test_deeply_nested_three_levels(self) -> None:
+        old = {"a": {"b": {"c": {"d": 1}}}}
+        new = {"a": {"b": {"c": {"d": 2}}}}
+        result = deep_diff_payload(old, new)
+        assert len(result) == 1
+        assert result[0]["field"] == "a.b.c.d"
+        assert result[0]["from"] == 1
+        assert result[0]["to"] == 2
