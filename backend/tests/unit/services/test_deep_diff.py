@@ -79,3 +79,12 @@ class TestDeepDiffHappyPath:
         assert result[0]["field"] == "age"
         assert result[0]["from"] == 30
         assert result[0]["to"] == 31
+
+    def test_nested_dict_change_uses_dot_path(self) -> None:
+        old = {"household": {"netWorth": {"amount": 847230}}}
+        new = {"household": {"netWorth": {"amount": 852105}}}
+        result = deep_diff_payload(old, new)
+        assert len(result) == 1
+        assert result[0]["field"] == "household.netWorth.amount"
+        assert result[0]["from"] == 847230
+        assert result[0]["to"] == 852105
