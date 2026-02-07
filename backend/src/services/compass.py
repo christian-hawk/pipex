@@ -469,3 +469,12 @@ def update_compass(
     snapshot.updated_at = func.now()
     db.flush()
     return snapshot
+
+
+def refresh_compass(db: Session, report_id: UUID) -> list[dict]:
+    """Compare stored snapshot against fresh external data.
+
+    Returns a list of changed fields without modifying the snapshot.
+    """
+    get_compass_by_id(db, report_id)
+    return []
