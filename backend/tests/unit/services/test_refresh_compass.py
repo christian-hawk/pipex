@@ -1,6 +1,7 @@
 """Unit tests for the refresh_compass service function."""
 
 from datetime import date
+from decimal import Decimal
 from uuid import uuid4
 
 import pytest
@@ -12,6 +13,7 @@ from src.db.models.external_data.meetings import Meeting
 from src.services.compass import (
     CompassFinalizedError,
     CompassNotFoundError,
+    assemble_compass_payload,
     refresh_compass,
 )
 
@@ -47,6 +49,26 @@ def _create_snapshot(
     return snapshot
 
 
+def _create_snapshot_from_fixture(
+    db_session: Session,
+    fixture: dict,
+    status: str = "draft",
+) -> CompassSnapshot:
+    """Create a snapshot with payload assembled from full fixture data."""
+    meeting = fixture["meeting"]
+    payload = assemble_compass_payload(db_session, meeting)
+    snapshot = CompassSnapshot(
+        report_id=uuid4(),
+        meeting_id=meeting.meeting_id,
+        trigger_type="manual",
+        status=status,
+        payload=payload,
+    )
+    db_session.add(snapshot)
+    db_session.flush()
+    return snapshot
+
+
 class TestRefreshCompassNotFound:
     """Error path: refresh non-existent compass raises CompassNotFoundError."""
 
@@ -62,3 +84,24 @@ class TestRefreshCompassFinalized:
         snapshot = _create_snapshot(db_session, status="finalized")
         with pytest.raises(CompassFinalizedError):
             refresh_compass(db_session, snapshot.report_id)
+
+
+class TestRefreshCompassDetectsChanges:
+    """Happy path: refresh detects external data changes."""
+
+    def test_changed_net_worth_detected(
+        self, db_session: Session, compass_full_fixture: dict
+    ) -> None:
+        snapshot = _create_snapshot_from_fixture(db_session, compass_full_fixture)
+        original_amount = snapshot.payload["household"]["netWorth"]["amount"]
+
+        household = compass_full_fixture["household"]
+        household.net_worth = Decimal("999999.00")
+        db_session.flush()
+
+        changes = refresh_compass(db_session, snapshot.report_id)
+
+        assert len(changes) == 1
+        assert changes[0]["field"] == "household.netWorth.amount"
+        assert changes[0]["from"] == original_amount
+        assert changes[0]["to"] == 999999.0

@@ -481,4 +481,6 @@ def refresh_compass(db: Session, report_id: UUID) -> list[dict]:
     if snapshot.status == "finalized":
         raise CompassFinalizedError(report_id)
 
-    return []
+    meeting = get_activity_with_household(db, snapshot.meeting_id)
+    fresh_payload = assemble_compass_payload(db, meeting)
+    return deep_diff_payload(snapshot.payload, fresh_payload)
