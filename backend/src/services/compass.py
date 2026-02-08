@@ -401,6 +401,27 @@ def list_compass_reports(
     return summaries, total
 
 
+def deep_diff_payload(old: dict, new: dict, prefix: str = "") -> list[dict]:
+    """Recursively compare two dicts and return a list of changed fields."""
+    if old is None or new is None:
+        raise TypeError("Both old and new must be dicts, got None")
+
+    changes: list[dict] = []
+    all_keys = set(old) | set(new)
+
+    for key in sorted(all_keys):
+        field = f"{prefix}{key}" if not prefix else f"{prefix}.{key}"
+        old_val = old.get(key)
+        new_val = new.get(key)
+
+        if isinstance(old_val, dict) and isinstance(new_val, dict):
+            changes.extend(deep_diff_payload(old_val, new_val, field))
+        elif old_val != new_val:
+            changes.append({"field": field, "from": old_val, "to": new_val})
+
+    return changes
+
+
 def deep_merge_payload(base: dict, updates: dict) -> dict:
     """Recursively merge updates into base dict.
 
@@ -448,3 +469,18 @@ def update_compass(
     snapshot.updated_at = func.now()
     db.flush()
     return snapshot
+
+
+def refresh_compass(db: Session, report_id: UUID) -> list[dict]:
+    """Compare stored snapshot against fresh external data.
+
+    Returns a list of changed fields without modifying the snapshot.
+    """
+    snapshot = get_compass_by_id(db, report_id)
+
+    if snapshot.status == "finalized":
+        raise CompassFinalizedError(report_id)
+
+    meeting = get_activity_with_household(db, snapshot.meeting_id)
+    fresh_payload = assemble_compass_payload(db, meeting)
+    return deep_diff_payload(snapshot.payload, fresh_payload)
