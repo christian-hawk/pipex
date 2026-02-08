@@ -264,80 +264,20 @@ def refresh(db):
 # Reset — delete seed data in reverse dependency order
 # ---------------------------------------------------------------------------
 def reset(db):
-    deleted = 0
+    from sqlalchemy import delete
 
-    # Compass snapshots referencing seed meetings
-    from sqlalchemy import select
+    total = 0
+    total += db.execute(delete(CompassSnapshot).where(CompassSnapshot.meeting_id.in_(MEETING_IDS))).rowcount
+    total += db.execute(delete(MeetingParticipant).where(MeetingParticipant.meeting_id.in_(MEETING_IDS))).rowcount
+    total += db.execute(delete(AccountBeneficiary).where(AccountBeneficiary.account_id.in_(ACCOUNT_IDS))).rowcount
+    total += db.execute(delete(Meeting).where(Meeting.meeting_id.in_(MEETING_IDS))).rowcount
+    total += db.execute(delete(Account).where(Account.account_id.in_(ACCOUNT_IDS))).rowcount
+    total += db.execute(delete(HouseholdMember).where(HouseholdMember.household_id.in_(HOUSEHOLD_IDS))).rowcount
+    total += db.execute(delete(Person).where(Person.person_id.in_(PERSON_IDS))).rowcount
+    total += db.execute(delete(Household).where(Household.household_id.in_(HOUSEHOLD_IDS))).rowcount
+    total += db.execute(delete(User).where(User.user_id.in_(USER_IDS))).rowcount
 
-    snapshot_ids = db.scalars(
-        select(CompassSnapshot.report_id).where(
-            CompassSnapshot.meeting_id.in_(MEETING_IDS)
-        )
-    ).all()
-    for report_id in snapshot_ids:
-        snapshot = db.get(CompassSnapshot, report_id)
-        if snapshot:
-            db.delete(snapshot)
-            deleted += 1
-    db.flush()
-
-    # Leaf tables
-    for meeting_id in MEETING_IDS:
-        for person_id in PERSON_IDS:
-            participant = db.get(MeetingParticipant, (meeting_id, person_id))
-            if participant:
-                db.delete(participant)
-                deleted += 1
-
-    for account_id in ACCOUNT_IDS:
-        for person_id in PERSON_IDS:
-            beneficiary = db.get(AccountBeneficiary, (account_id, person_id))
-            if beneficiary:
-                db.delete(beneficiary)
-                deleted += 1
-    db.flush()
-
-    # Child tables
-    for meeting_id in MEETING_IDS:
-        meeting = db.get(Meeting, meeting_id)
-        if meeting:
-            db.delete(meeting)
-            deleted += 1
-
-    for account_id in ACCOUNT_IDS:
-        account = db.get(Account, account_id)
-        if account:
-            db.delete(account)
-            deleted += 1
-
-    for household_id in HOUSEHOLD_IDS:
-        for person_id in PERSON_IDS:
-            member = db.get(HouseholdMember, (household_id, person_id))
-            if member:
-                db.delete(member)
-                deleted += 1
-    db.flush()
-
-    # Parent tables
-    for person_id in PERSON_IDS:
-        person = db.get(Person, person_id)
-        if person:
-            db.delete(person)
-            deleted += 1
-
-    for household_id in HOUSEHOLD_IDS:
-        household = db.get(Household, household_id)
-        if household:
-            db.delete(household)
-            deleted += 1
-
-    for user_id in USER_IDS:
-        user = db.get(User, user_id)
-        if user:
-            db.delete(user)
-            deleted += 1
-
-    print(f"Deleted {deleted} seed records.")
+    print(f"Deleted {total} seed records.")
 
 
 # ---------------------------------------------------------------------------
