@@ -14,7 +14,7 @@ import uuid
 import asyncio
 import tempfile
 
-router = APIRouter(prefix="/api/compass", tags=["compass-local"])
+router = APIRouter(prefix="/compass-local", tags=["compass-local"])
 
 # Store execution results in memory
 execution_store = {}

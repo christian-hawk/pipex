@@ -27,10 +27,7 @@ class LocalSecretSettings(BaseSettings):
     apigw_api_key: str
 
 
-SECRETS_MANAGER_ARN = os.getenv(
-    "SECRETS_MANAGER_ARN",
-    "arn:aws:secretsmanager:us-east-1:752995910791:secret:dev-evexia-secret-manager-ixEUNJ", # TODO: review keeping hardcoded account
-)
+SECRETS_MANAGER_ARN = os.getenv("SECRETS_MANAGER_ARN", "")
 
 
 def _region_from_arn(arn: str) -> str | None:

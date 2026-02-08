@@ -21,8 +21,11 @@ class OrionService:
         self.session_token = os.getenv("ORION_SESSION_TOKEN")
         
         if not self.session_token:
-            # Try loading from evexia-dagster's .env.orion file
-            orion_env_path = "/Users/christophercampbell/Desktop/lemonade-stand/evexia-wealth/develop/evexia-dagster/.env.orion"
+            # Try loading from .env.orion file (configurable via ORION_ENV_FILE)
+            orion_env_path = os.getenv(
+                "ORION_ENV_FILE",
+                os.path.join(os.path.dirname(__file__), "..", ".env.orion"),
+            )
             if os.path.exists(orion_env_path):
                 with open(orion_env_path, 'r') as f:
                     for line in f:
