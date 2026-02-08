@@ -51,6 +51,7 @@ export class NewCompassHome extends BaseAppComponent implements OnInit {
 		public router: Router,
 		private route: ActivatedRoute,
 		private compassService: CompassService,
+		private compassApi: CompassApi,
 	) { super(); }
 
 	ngOnInit(): void {
@@ -141,40 +142,32 @@ export class NewCompassHome extends BaseAppComponent implements OnInit {
 		this.refresh();
 	}
 
-	private async checkAndLoadCompassForActivity(activityId: string): Promise<void> {
+	private checkAndLoadCompassForActivity(activityId: string): void {
 		this.isLoadingCompass = true;
-		try {
-			// First check if a compass exists for this activity
-			const response = await fetch(`http://localhost:8000/api/v1/compass/by-activity/${activityId}`);
-			const data = await response.json();
-			
-			if (data && data.id && !data.error) {
-				// Compass exists for this activity
-				console.log('Found existing compass for activity:', data);
-				this.compass = data;
-				this.meetingId = activityId;
-				localStorage.setItem('currentCompassId', data.id);
-				
-				// Load the full compass data
-				this.loadExistingCompass(data.id);
-			} else {
-				// No compass exists, proceed to step 2 to create one
-				console.log('No existing compass for activity, proceeding to create');
+		this.compassApi.getCompassByActivity(activityId).subscribe({
+			next: (data) => {
+				if (data && data.id && !data.error) {
+					this.compass = data;
+					this.meetingId = activityId;
+					localStorage.setItem('currentCompassId', data.id);
+					this.loadExistingCompass(data.id);
+				} else {
+					this.meetingId = activityId;
+					this.step = 2;
+					this.showNext = false;
+					this.isLoadingCompass = false;
+					this.refresh();
+				}
+			},
+			error: (error) => {
+				console.error('Error checking for existing compass:', error);
 				this.meetingId = activityId;
 				this.step = 2;
 				this.showNext = false;
 				this.isLoadingCompass = false;
 				this.refresh();
 			}
-		} catch (error) {
-			console.error('Error checking for existing compass:', error);
-			// On error, proceed to step 2
-			this.meetingId = activityId;
-			this.step = 2;
-			this.showNext = false;
-			this.isLoadingCompass = false;
-			this.refresh();
-		}
+		});
 	}
 
 	private loadExistingCompass(compassId: string): void {

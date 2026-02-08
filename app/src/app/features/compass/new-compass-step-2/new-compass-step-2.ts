@@ -48,6 +48,7 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit {
 	constructor(
 		private service: CompassService,
 		private toaster: Toaster,
+		private compassApi: CompassApi,
 	) { super(); }
 
 	ngOnInit(): void {
@@ -78,19 +79,20 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit {
 		});
 	}
 	
-	private async checkExistingCompass(): Promise<any> {
+	private checkExistingCompass(): Promise<any> {
 		if (!this.meetingId) {
-			return null;
+			return Promise.resolve(null);
 		}
-		
-		try {
-			const response = await fetch(`http://localhost:8000/api/v1/compass/by-activity/${this.meetingId}`);
-			const data = await response.json();
-			return data;
-		} catch (error) {
-			console.error("Error checking for existing compass:", error);
-			return null;
-		}
+
+		return new Promise((resolve) => {
+			this.compassApi.getCompassByActivity(this.meetingId!).subscribe({
+				next: (data) => resolve(data),
+				error: (error) => {
+					console.error("Error checking for existing compass:", error);
+					resolve(null);
+				}
+			});
+		});
 	}
 
 	public setSync() {

@@ -26,6 +26,10 @@ export class CompassApi extends BaseApi {
 		return this.download(this.url("compass/:session_id/export/excel").params({ session_id }));
 	}
 
+	public getCompassByActivity(activityId: string): Observable<any> {
+		return this.get(this.url("compass/by-activity/:activityId").params({ activityId }));
+	}
+
 	public getAdvisors(): Observable<string[]> {
 		return this.get(this.url("team/advisors"));
 	}
