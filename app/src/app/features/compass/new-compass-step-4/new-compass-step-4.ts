@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { CompassService } from '../compass.service';
+import { CompassApi } from '../compass.api';
 
 @Component({
   selector: 'app-new-compass-step-4',
@@ -10,6 +11,7 @@ import { CompassService } from '../compass.service';
   imports: [CommonModule, FaIconComponent],
   templateUrl: './new-compass-step-4.html',
   styleUrl: './new-compass-step-4.scss',
+  providers: [CompassApi]
 })
 export class NewCompassStep4 implements OnInit {
   @Input() compass: any;
@@ -21,7 +23,8 @@ export class NewCompassStep4 implements OnInit {
   constructor(
     private router: Router,
     private route: ActivatedRoute,
-    private compassService: CompassService
+    private compassService: CompassService,
+    private compassApi: CompassApi
   ) {}
   
   ngOnInit(): void {
@@ -40,51 +43,49 @@ export class NewCompassStep4 implements OnInit {
     }
   }
   
-  async exportExcel(): Promise<void> {
+  exportExcel(): void {
     if (!this.compassId) {
       alert('No compass ID available');
       return;
     }
     
     this.loading = true;
-    try {
-      // Call the export endpoint
-      const response = await fetch(`http://localhost:8000/api/v1/compass/${this.compassId}/export-excel`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
+    this.compassApi.exportExcel(this.compassId).subscribe({
+      next: (response: any) => {
+        // Handle the response - it could be a blob or need conversion
+        let blob: Blob;
+        if (response instanceof Blob) {
+          blob = response;
+        } else {
+          // If not a blob, try to create one from the response
+          blob = new Blob([response], { 
+            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+          });
         }
-      });
-      
-      if (!response.ok) {
-        throw new Error(`Export failed: ${response.statusText}`);
+        
+        // Create a download link
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `compass_${this.compassId}_${new Date().toISOString().split('T')[0]}.xlsx`;
+        
+        // Trigger the download
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        
+        // Clean up the URL
+        window.URL.revokeObjectURL(url);
+        
+        console.log('Excel export completed successfully');
+        this.loading = false;
+      },
+      error: (error) => {
+        console.error('Error exporting Excel:', error);
+        alert('Failed to export Excel file. Please try again.');
+        this.loading = false;
       }
-      
-      // Get the blob from the response
-      const blob = await response.blob();
-      
-      // Create a download link
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `compass_${this.compassId}_${new Date().toISOString().split('T')[0]}.xlsx`;
-      
-      // Trigger the download
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      
-      // Clean up the URL
-      window.URL.revokeObjectURL(url);
-      
-      console.log('Excel export completed successfully');
-      
-    } catch (error) {
-      console.error('Error exporting Excel:', error);
-      alert('Failed to export Excel file. Please try again.');
-    } finally {
-      this.loading = false;
-    }
+    });
   }
   
   exportPDF(): void {

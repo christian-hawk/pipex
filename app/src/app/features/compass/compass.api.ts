@@ -22,8 +22,8 @@ export class CompassApi extends BaseApi {
 		return this.post(this.url("compass/:session_id/calculate-fields").params({ session_id }), {});
 	}
 	
-	public exportExcel(session_id: string): Observable<any> {
-		return this.get(this.url("compass/:session_id/export/excel").params({ session_id }));
+	public exportExcel(session_id: string): Observable<Blob> {
+		return this.download(this.url("compass/:session_id/export/excel").params({ session_id }));
 	}
 
 	public getAdvisors(): Observable<string[]> {
