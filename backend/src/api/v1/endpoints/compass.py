@@ -10,12 +10,14 @@ from sqlalchemy.orm import Session
 import asyncio
 
 from src.db.session import get_db
-from src.schemas.compass import CompassListResponse, CreateCompassRequest
+from src.schemas.compass import CompassListResponse, CompassUpdate, CreateCompassRequest
 from src.schemas.common import PaginationMeta
+from src.schemas.compass import RefreshResponse
 from src.services.compass import (
     ActivityHasNoHouseholdError,
     ActivityNotFoundError,
     CompassAlreadyExistsError,
+    CompassFinalizedError,
     CompassNotFoundError,
     SECTION_MAPPING,
     build_compass_response,
@@ -24,6 +26,8 @@ from src.services.compass import (
     get_activity_with_household,
     get_compass_by_id,
     list_compass_reports,
+    refresh_compass,
+    update_compass,
 )
 from src.db.models.compass.snapshots import CompassSnapshot
 from src.services.computed_fields_service import computed_fields_service
@@ -371,6 +375,42 @@ def get_compass(
     except CompassNotFoundError as exc:
         raise HTTPException(status_code=404, detail="Compass not found") from exc
     return build_compass_response(snapshot, parsed_sections)
+
+
+@router.patch("/compass/{report_id}")
+def update_compass_endpoint(
+    report_id: UUID,
+    body: CompassUpdate,
+    db: Session = Depends(get_db),
+) -> dict:
+    sections = body.model_dump(exclude_unset=True, by_alias=True)
+
+    try:
+        snapshot = update_compass(db, report_id, sections)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except CompassFinalizedError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except CompassNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    return build_compass_response(snapshot)
+
+
+@router.post("/compass/{report_id}/refresh")
+def refresh_compass_endpoint(
+    report_id: UUID,
+    db: Session = Depends(get_db),
+) -> dict:
+    try:
+        changes = refresh_compass(db, report_id)
+    except CompassFinalizedError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except CompassNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    response = RefreshResponse(changed_fields=changes)
+    return response.model_dump(by_alias=True)
 
 
 def _parse_sections(sections: str | None) -> list[str] | None:

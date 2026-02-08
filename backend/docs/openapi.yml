@@ -609,6 +609,46 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
+  /team-members:
+    get:
+      tags:
+        - Lookup
+      summary: List team members
+      description: List active team members (from auth.users where is_active=true), optionally filtered by role
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [advisor, ops, admin, viewer]
+          style: form
+          explode: true
+          description: Filter by one or more roles
+      responses:
+        '200':
+          description: Team members retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TeamMember'
+              example:
+                data:
+                  - userId: aa0e8400-e29b-41d4-a716-446655440001
+                    displayName: Sarah Johnson
+                  - userId: bb0e8400-e29b-41d4-a716-446655440002
+                    displayName: Mike Chen
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
 components:
   securitySchemes:
     bearerAuth:
