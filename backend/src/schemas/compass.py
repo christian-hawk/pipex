@@ -61,6 +61,20 @@ class EstatePlanResponse(BaseModel):
     )
 
 
+class ComfortSpectrumResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    is_on_file: bool = Field(False, alias="isOnFile")
+
+
+class ReferencedDocumentResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    name: str
+    type: str | None = Field(None)
+    uri: str
+
+
 class IncomeDepartmentResponse(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
@@ -69,6 +83,16 @@ class IncomeDepartmentResponse(BaseModel):
         None, alias="withdrawalRate10YearPercentage"
     )
     financial_goals: str | None = Field(None, alias="financialGoals")
+    income_need_travel: float | None = Field(None, alias="incomeNeedTravel")
+    other_goals_and_notes: str | None = Field(None, alias="otherGoalsAndNotes")
+    explanation: str | None = None
+    wealth_coach_notes: str | None = Field(None, alias="wealthCoachNotes")
+    comfort_spectrum: ComfortSpectrumResponse | None = Field(
+        None, alias="comfortSpectrum"
+    )
+    referenced_documents: list[ReferencedDocumentResponse] = Field(
+        default_factory=list, alias="referencedDocuments"
+    )
 
 
 class NetWorthResponse(BaseModel):

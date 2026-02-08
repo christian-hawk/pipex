@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from src.db.models.app.client_assumptions import ClientAssumption
+from src.db.models.app.household_documents import HouseholdDocument
 from src.db.models.app.household_planning import HouseholdPlanning
 from src.db.models.compass.snapshots import CompassSnapshot
 from src.db.models.external_data.accounts import Account
@@ -158,6 +159,18 @@ def _assemble_estate_plan_payload(
     }
 
 
+def _fetch_referenced_documents(db: Session, household_id: UUID) -> list[dict]:
+    documents = (
+        db.query(HouseholdDocument)
+        .filter(HouseholdDocument.household_id == household_id)
+        .all()
+    )
+    return [
+        {"name": doc.name, "type": doc.doc_type, "uri": doc.uri}
+        for doc in documents
+    ]
+
+
 def _assemble_income_department_payload(
     db: Session, household_id: UUID
 ) -> dict:
@@ -166,14 +179,29 @@ def _assemble_income_department_payload(
         .filter(HouseholdPlanning.household_id == household_id)
         .first()
     )
+    referenced_docs = _fetch_referenced_documents(db, household_id)
+
     if not planning:
-        return {}
+        return {"referencedDocuments": referenced_docs} if referenced_docs else {}
+
     return {
         "desiredIncomeYears": planning.income_years,
         "withdrawalRate10YearPercentage": (
             float(planning.withdrawal_rate) if planning.withdrawal_rate else None
         ),
         "financialGoals": planning.financial_goals,
+        "incomeNeedTravel": (
+            float(planning.income_need_travel)
+            if planning.income_need_travel
+            else None
+        ),
+        "otherGoalsAndNotes": planning.other_goals_notes,
+        "explanation": planning.income_explanation,
+        "wealthCoachNotes": planning.wealth_coach_notes,
+        "comfortSpectrum": {
+            "isOnFile": planning.comfort_spectrum_on_file or False,
+        },
+        "referencedDocuments": referenced_docs,
     }
 
 
