@@ -10,7 +10,7 @@ export const routes: Routes = [
 	{
 		path: 'app',
 		component: MainAppComponent,
-		// canActivate: [IsLogged],
+		canActivate: [IsLogged],
 		children: [
 			{ path: "", redirectTo: "home", pathMatch: "full" },
 			{ path: "home", component: Home, title: "Home" },

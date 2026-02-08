@@ -13,6 +13,7 @@ class SecretSettings(BaseModel):
     database_username: str
     database_password: str
     apigw_api_key: str
+    jwt_secret_key: str = "change-me-in-production"
 
 
 class LocalSecretSettings(BaseSettings):
@@ -25,6 +26,7 @@ class LocalSecretSettings(BaseSettings):
     database_username: str
     database_password: str
     apigw_api_key: str
+    jwt_secret_key: str = "local-dev-jwt-secret-key"
 
 
 SECRETS_MANAGER_ARN = os.getenv("SECRETS_MANAGER_ARN", "")
@@ -72,11 +74,13 @@ def _get_secret_value(key: str) -> str:
 
 
 def _load_from_aws() -> SecretSettings:
+    payload = _load_secret_payload()
     return SecretSettings(
         database_url=_get_secret_value("DATABASE_URL"),
         database_username=_get_secret_value("DATABASE_USERNAME"),
         database_password=_get_secret_value("DATABASE_PASSWORD"),
         apigw_api_key=_get_secret_value("APIGW_API_KEY"),
+        jwt_secret_key=payload.get("JWT_SECRET_KEY", "change-me-in-production"),
     )
 
 

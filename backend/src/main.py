@@ -5,8 +5,11 @@ including middleware, routers, and startup configuration.
 """
 
 import logging
+import os
+import uuid
 from contextlib import asynccontextmanager
 
+import bcrypt
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
@@ -15,7 +18,7 @@ from src.api.exception_handlers import register_exception_handlers
 from src.api.v1.router import router as v1_router
 from src.config import app_settings
 from src.db.base import Base
-from src.db.session import engine
+from src.db.session import engine, SessionLocal
 
 logger = logging.getLogger(__name__)
 
@@ -28,8 +31,9 @@ SCHEMAS = ["external_data", "compass", "app", "auth"]
 
 @asynccontextmanager
 async def lifespan(application: FastAPI):
-    """Create database schemas and tables on startup."""
+    """Create database schemas, tables, and seed admin user on startup."""
     import src.db.models  # noqa: F401 — ensure all models are registered with Base.metadata
+    from src.db.models.auth.users import User
 
     with engine.connect() as conn:
         for schema in SCHEMAS:
@@ -37,6 +41,27 @@ async def lifespan(application: FastAPI):
         conn.commit()
     Base.metadata.create_all(bind=engine)
     logger.info("Database schemas and tables initialized")
+
+    # Seed default admin user if not present
+    db = SessionLocal()
+    try:
+        admin = db.query(User).filter(User.email == "admin@evexia.com").first()
+        if not admin:
+            default_password = os.getenv("ADMIN_DEFAULT_PASSWORD", "admin123")
+            hashed = bcrypt.hashpw(default_password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+            admin = User(
+                user_id=uuid.uuid4(),
+                email="admin@evexia.com",
+                password_hash=hashed,
+                display_name="Admin User",
+                role="admin",
+            )
+            db.add(admin)
+            db.commit()
+            logger.info("Seeded default admin user (admin@evexia.com)")
+    finally:
+        db.close()
+
     yield
 
 

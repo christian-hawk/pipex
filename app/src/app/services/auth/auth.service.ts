@@ -27,20 +27,23 @@ export class AuthService {
 			this.api.login(email, password)
 				.subscribe({
 					next: (rs) => {
-						console.log("login rs: ", rs);
 						const token = rs.accessToken;
 						if(!token) {
 							resolve(false);
+							return;
 						}
 						this.store.setToken(token);
-						// this.store.setExpiration(rs.expires_in);
+						this.store.setLoggedUser({ email });
+						if (rs.expires_in) {
+							this.store.setExpiration(Math.floor(Date.now() / 1000) + rs.expires_in);
+						}
 						resolve(true);
 					},
 					error: (err) => {
 						this.toaster.error("error on login!");
                         reject(err);
 					},
-	
+
 				})
 		});
 	}
