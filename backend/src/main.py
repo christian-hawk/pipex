@@ -4,21 +4,47 @@ This module creates and configures the FastAPI application instance,
 including middleware, routers, and startup configuration.
 """
 
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 
 from src.api.exception_handlers import register_exception_handlers
 from src.api.v1.router import router as v1_router
 from src.config import app_settings
+from src.db.base import Base
+from src.db.session import engine
+
+logger = logging.getLogger(__name__)
 
 API_TITLE = "Evexia Compass API"
 API_VERSION = "0.1.0"
 API_DESCRIPTION = "Backend API for Evexia Compass health platform"
 
+SCHEMAS = ["external_data", "compass", "app", "auth"]
+
+
+@asynccontextmanager
+async def lifespan(application: FastAPI):
+    """Create database schemas and tables on startup."""
+    import src.db.models  # noqa: F401 — ensure all models are registered with Base.metadata
+
+    with engine.connect() as conn:
+        for schema in SCHEMAS:
+            conn.execute(text(f"CREATE SCHEMA IF NOT EXISTS {schema}"))
+        conn.commit()
+    Base.metadata.create_all(bind=engine)
+    logger.info("Database schemas and tables initialized")
+    yield
+
+
 app = FastAPI(
     title=API_TITLE,
     version=API_VERSION,
     description=API_DESCRIPTION,
+    lifespan=lifespan,
 )
 
 # Configure CORS to allow frontend access

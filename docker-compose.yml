@@ -30,6 +30,7 @@ services:
     environment:
       DATABASE_URL: postgresql://user:apppwd@postgres:5432/evexia
       ENVIRONMENT: development
+      ENV: local
     ports:
       - "8000:8000"
     volumes:

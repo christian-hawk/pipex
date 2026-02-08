@@ -59,7 +59,7 @@ export class DocumentEditor extends BaseAppComponent implements OnInit, OnDestro
 		if (this.compass) {
 			this.compassData = { ...this.compass };
 			// Use the compass ID from the database (report_id)
-			this.session = this.compass.id;
+			this.session = this.compass.id ?? "";
 			
 			if (!this.session) {
 				console.error('Compass ID not found. Cannot save changes.');
