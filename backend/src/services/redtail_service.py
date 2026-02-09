@@ -1,16 +1,12 @@
-"""Service layer for Redtail CRM integration."""
+"""Service for interacting with Redtail CRM API"""
 
-import base64
 import os
-import requests
+import base64
 import logging
-from typing import Dict, Any, Optional, List
-from datetime import datetime
+import requests
 import uuid
-from dotenv import load_dotenv
-
-# Load environment variables from .env file
-load_dotenv()
+from datetime import datetime, timedelta
+from typing import Dict, List, Optional, Any
 
 logger = logging.getLogger(__name__)
 
@@ -68,10 +64,9 @@ class RedtailService:
         self.headers = {
             "Authorization": f"Userkeyauth {encoded_api_credentials}",
             "Content-Type": "application/json",
-            "Accept": "application/json",
         }
         
-        logger.info("Successfully authenticated with Redtail")
+        logger.info(f"Successfully authenticated with Redtail (UserKey: {self.user_key[:10]}...)")
         return self.user_key
     
     def search_contacts(self, email: Optional[str] = None, name: Optional[str] = None) -> List[Dict[str, Any]]:
@@ -102,39 +97,44 @@ class RedtailService:
         try:
             response = requests.get(url, headers=self.headers, timeout=30)
             response.raise_for_status()
-            return response.json()
+            data = response.json()
+            
+            # The response has a nested 'contact' object
+            if "contact" in data:
+                return data["contact"]
+            return data
         except Exception as e:
             logger.error(f"Failed to get contact {contact_id}: {e}")
             return {}
     
     def get_contact_activities(self, contact_id: str) -> List[Dict[str, Any]]:
-        """Get activities/meetings - using general activities endpoint"""
+        """Get activities/meetings from Redtail API"""
         
-        # Redtail doesn't have per-contact activities endpoint
-        # Use the general activities endpoint instead
         url = f"{self.base_url}/activities"
         
         try:
-            # Redtail requires start_date and end_date in YYYY-MM-DD format
-            # Get activities from last 2 years to next year
-            from datetime import datetime, timedelta
-            end_date = datetime.now() + timedelta(days=365)
-            start_date = datetime.now() - timedelta(days=730)
+            # Get activities from last 30 days to next 30 days (more reasonable range)
+            end_date = datetime.now() + timedelta(days=30)
+            start_date = datetime.now() - timedelta(days=30)
             
+            # Redtail prefers MM/DD/YYYY format
             params = {
-                "start_date": start_date.strftime("%Y-%m-%d"),
-                "end_date": end_date.strftime("%Y-%m-%d")
+                "start_date": start_date.strftime("%m/%d/%Y"),
+                "end_date": end_date.strftime("%m/%d/%Y")
             }
+            
             response = requests.get(url, headers=self.headers, params=params, timeout=30)
             response.raise_for_status()
             
             data = response.json()
-            activities = data.get("activities", data.get("data", []))
+            activities = data.get("activities", [])
             
-            # Filter activities for the specific contact if possible
-            # Note: Since Redtail doesn't provide contact filtering on activities endpoint,
-            # we return all activities. In production, you may want to filter by linked_contacts
+            logger.info(f"Retrieved {len(activities)} activities from Redtail API")
+            
+            # Note: Redtail activities don't have contact_id filtering in this endpoint
+            # In production, you might need to use a different endpoint or filter client-side
             return activities
+            
         except Exception as e:
             logger.error(f"Failed to get activities: {e}")
             return []
@@ -148,19 +148,31 @@ class RedtailService:
             # Get detailed contact info
             detailed_contact = self.get_contact(contact.get("id"))
             
+            # Use both the search result and detailed contact for complete data
+            first_name = detailed_contact.get("first_name") or contact.get("first_name", "")
+            last_name = detailed_contact.get("last_name") or contact.get("last_name", "")
+            full_name = detailed_contact.get("full_name") or contact.get("full_name") or f"{first_name} {last_name}".strip()
+            company_name = detailed_contact.get("company_name") or contact.get("company_name")
+            
             # Create household-like structure from contact
             household = {
                 "id": str(contact.get("id", uuid.uuid4())),
-                "name": contact.get("company_name") or f"{contact.get('last_name', '')} Household",
-                "client_names": [contact.get("full_name", f"{contact.get('first_name', '')} {contact.get('last_name', '')}".strip())],
+                "name": company_name or f"{last_name} Household" if last_name else full_name,
+                "client_names": [full_name] if full_name else [],
                 "net_worth": 0,  # Will be fetched from Orion
                 "email": email or self._get_email_from_contact(detailed_contact),
-                "advisor": "TeammateAI"  # Default advisor for all households
+                "advisor": detailed_contact.get("writing_advisor") or contact.get("writing_advisor") or "TeammateAI",
+                "first_name": first_name,
+                "last_name": last_name,
+                "date_of_birth": detailed_contact.get("dob") or contact.get("dob"),
+                "tax_id": detailed_contact.get("tax_id") or contact.get("tax_id"),
+                "status": detailed_contact.get("status") or contact.get("status")
             }
             
             # Add spouse if exists
-            if detailed_contact.get("spouse_name"):
-                household["client_names"].append(detailed_contact["spouse_name"])
+            spouse_name = detailed_contact.get("spouse_name") or contact.get("spouse_name")
+            if spouse_name:
+                household["client_names"].append(spouse_name)
             
             households.append(household)
         
@@ -169,80 +181,134 @@ class RedtailService:
     def get_activities_from_redtail(self, contact_id: str) -> List[Dict[str, Any]]:
         """Get activities from Redtail for a specific contact"""
         
-        # Note: Redtail test environment doesn't support filtering activities by contact
-        # For demo purposes, return sample activities for specific known contacts
+        url = f"{self.base_url}/activities"
         
-        from datetime import datetime, timedelta
-        
-        # Sample activities for Paula Bakovka (contact ID 17452)
-        if str(contact_id) == "17452":
-            return [
-                {
-                    "id": str(uuid.uuid4()),
+        try:
+            # Get activities from last 30 days to next 60 days
+            end_date = datetime.now() + timedelta(days=60)
+            start_date = datetime.now() - timedelta(days=30)
+            
+            # Fetch ALL activities and filter by linked_contacts
+            # Note: The contact_id parameter doesn't work as activities use linked_contacts instead
+            params = {
+                "start_date": start_date.strftime("%Y-%m-%d"),
+                "end_date": end_date.strftime("%Y-%m-%d")
+            }
+            
+            # Add include header for more data
+            headers_with_include = dict(self.headers)
+            headers_with_include["include"] = "attendees,linked_contacts,activity_associations"
+            
+            logger.info(f"Fetching activities from Redtail for contact {contact_id}, date range {params['start_date']} to {params['end_date']}")
+            response = requests.get(url, headers=headers_with_include, params=params, timeout=30)
+            response.raise_for_status()
+            
+            data = response.json()
+            all_activities = data.get("activities", [])
+            
+            # Filter activities by linked_contacts
+            contact_activities = []
+            for activity in all_activities:
+                linked_contacts = activity.get("linked_contacts", [])
+                # Check if this contact_id is in the linked_contacts
+                for linked_contact in linked_contacts:
+                    if str(linked_contact.get("contact_id")) == str(contact_id):
+                        contact_activities.append(activity)
+                        break
+            
+            # Only return activities that are linked to this contact
+            activities = contact_activities
+            logger.info(f"Found {len(activities)} activities linked to contact {contact_id} out of {len(all_activities)} total activities")
+            
+            # Get contact info to get the name
+            contact_name = "Client"
+            try:
+                contact = self.get_contact(contact_id)
+                if contact:
+                    contact_name = contact.get("full_name", f"{contact.get('first_name', '')} {contact.get('last_name', '')}".strip())
+            except:
+                pass
+            
+            # Transform Redtail activities to our format
+            formatted_activities = []
+            for activity in activities:
+                # Parse the activity date
+                activity_date_str = activity.get("start_date", "")
+                if activity_date_str:
+                    try:
+                        # Handle ISO format with timezone
+                        activity_date = datetime.fromisoformat(activity_date_str.replace('Z', '+00:00')).date()
+                    except:
+                        try:
+                            # Try other formats
+                            activity_date = datetime.strptime(activity_date_str.split("T")[0], "%Y-%m-%d").date()
+                        except:
+                            activity_date = datetime.now().date()
+                else:
+                    activity_date = datetime.now().date()
+                
+                # Determine meeting type based on activity details
+                subject = (activity.get("subject") or "").lower()
+                description = (activity.get("description") or "").lower()
+                
+                # Map to valid enum values: "investment" or "wealth_coaching"
+                if any(word in subject + description for word in ["investment", "portfolio", "review", "performance"]):
+                    meeting_type = "investment"
+                else:
+                    meeting_type = "wealth_coaching"
+                
+                # Use contact name if available, otherwise use subject
+                if contact_name and contact_name != "Client":
+                    client_names = [contact_name]
+                else:
+                    # Use the subject as the display name
+                    client_names = [activity.get("subject", "Meeting")]
+                
+                formatted_activity = {
+                    "id": str(activity.get("id", uuid.uuid4())),
                     "household_id": str(contact_id),
-                    "meeting_type": "investment",
-                    "meeting_date": (datetime.now() - timedelta(days=30)).date(),
-                    "client_names": ["Paula Bakovka"],
-                    "description": "Q4 2025 Portfolio Review"
-                },
-                {
-                    "id": str(uuid.uuid4()),
-                    "household_id": str(contact_id),
-                    "meeting_type": "wealth_coaching",
-                    "meeting_date": (datetime.now() - timedelta(days=90)).date(),
-                    "client_names": ["Paula Bakovka"],
-                    "description": "Estate Planning Discussion"
-                },
-                {
-                    "id": str(uuid.uuid4()),
-                    "household_id": str(contact_id),
-                    "meeting_type": "investment",
-                    "meeting_date": (datetime.now() - timedelta(days=180)).date(),
-                    "client_names": ["Paula Bakovka"],
-                    "description": "Mid-Year Investment Review"
+                    "meeting_type": meeting_type,
+                    "meeting_date": activity_date,
+                    "client_names": client_names,
+                    "description": activity.get("subject") or activity.get("description") or "Meeting"
                 }
-            ]
-        
-        # No activities for other contacts in test environment
-        logger.info(f"No specific activities for contact {contact_id} in test environment")
-        return []
+                formatted_activities.append(formatted_activity)
+            
+            # Sort by date (newest first)
+            formatted_activities.sort(key=lambda x: x["meeting_date"], reverse=True)
+            
+            logger.info(f"Returning {len(formatted_activities)} formatted activities for contact {contact_id}")
+            return formatted_activities
+            
+        except Exception as e:
+            logger.error(f"Failed to get activities from Redtail: {e}")
+            # Return empty list instead of fallback data
+            return []
     
     def _get_email_from_contact(self, contact: Dict) -> Optional[str]:
         """Extract primary email from contact"""
         emails = contact.get("emails", [])
         if emails:
             return emails[0].get("address")
-        return contact.get("email")
+        return None
     
-    def _parse_date(self, date_str: Optional[str]) -> datetime:
-        """Parse date string from Redtail"""
-        if not date_str:
-            return datetime.now().date()
-        
-        try:
-            # Handle ISO format with timezone (2026-02-05T00:00:00.000-08:00)
-            if "T" in date_str:
-                # Strip timezone info and microseconds for simple parsing
-                date_str = date_str.split("T")[0] + "T" + date_str.split("T")[1].split(".")[0].split("-")[0].split("+")[0]
-            
-            # Try common date formats
-            for fmt in ["%Y-%m-%dT%H:%M:%S", "%Y-%m-%d", "%m/%d/%Y"]:
-                try:
-                    return datetime.strptime(date_str[:19] if "T" in date_str else date_str, fmt).date()
-                except ValueError:
-                    continue
-            return datetime.now().date()
-        except Exception:
-            return datetime.now().date()
+    def get_accounts_from_redtail(self, contact_id: str) -> List[Dict[str, Any]]:
+        """Get accounts for a contact from Redtail"""
+        # Placeholder - Redtail accounts endpoint would go here
+        return []
+    
+    def sync_contact_to_db(self, contact_data: Dict[str, Any]) -> None:
+        """Sync Redtail contact data to local database"""
+        # Placeholder for database sync
+        pass
 
-# Singleton instance - lazy initialization
+
+# Create singleton instance
 _redtail_service_instance = None
 
-def get_redtail_service():
+def get_redtail_service() -> RedtailService:
+    """Get or create the Redtail service singleton"""
     global _redtail_service_instance
     if _redtail_service_instance is None:
         _redtail_service_instance = RedtailService()
     return _redtail_service_instance
-
-# For backward compatibility
-redtail_service = get_redtail_service

@@ -8,7 +8,17 @@ span.subtitle {
 
 .header-action {
 	margin-top: -60px;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	
 	.r-msg {
 		margin-top: 60px;
+		margin-left: auto;
+	}
+	
+	.last-save {
+		color: vars.$text-clear-color;
+		font-size: 0.875rem;
 	}
 }

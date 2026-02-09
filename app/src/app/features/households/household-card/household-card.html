@@ -52,6 +52,28 @@
 		@if(loadingMeetings) {
 			<app-loading />
 		}
+		@if(!loadingMeetings && meetings.length === 0) {
+			<div class="no-activities">
+				<p class="info-text">No activities found. Enter an activity ID or URL from Redtail:</p>
+				<div class="manual-activity-input">
+					<input 
+						type="text" 
+						[(ngModel)]="manualActivityId" 
+						placeholder="Enter ID (e.g., 104842) or paste URL"
+						class="form-control"
+					/>
+					<app-button
+						type="primary"
+						caption="Lookup & Create Compass"
+						[disabled]="!manualActivityId || loadingManualActivity"
+						(action)="lookupAndCreateCompass()"
+					/>
+				</div>
+				@if(manualActivityError) {
+					<p class="error-text">{{ manualActivityError }}</p>
+				}
+			</div>
+		}
 		@for(m of meetings; track $index) {
 			<div class="meeting">
 				<div class="meeting-info">

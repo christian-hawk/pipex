@@ -86,6 +86,17 @@ export class HouseholdService {
 			.pipe( map((rs: any) => rs["data"].map((a: any) => this.dataToActivity(a))) );
 	}
 
+	public validateRedtailActivity(activityId: string): Observable<boolean> {
+		// Validate if an activity ID exists in Redtail
+		return this.api.validateActivity(activityId)
+			.pipe(
+				map((response: any) => {
+					// If we get a response with activity data, it exists
+					return response && response.activity && response.activity.id;
+				})
+			);
+	}
+
 	public getRandomHousehold(): iHousehold {
 		const mockHouseholds: iHousehold[] = [
 			{

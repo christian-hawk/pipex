@@ -2,12 +2,18 @@
 	title="Compass 2.0 Document Editor"
 >
 	<div header-action class="header-action">
-		<button class="btn btn-secondary" (click)="calculateFields()" [disabled]="loading">
-			<fa-icon icon="calculator" /> Calculate Fields
-		</button>
-		<button class="btn btn-primary" (click)="exportExcel()" [disabled]="loading">
-			<fa-icon icon="file-excel" /> Export to Excel
-		</button>
+		<app-button 
+			type="secondary" 
+			(action)="calculateFields()" 
+			[disabled]="loading">
+			<fa-icon [icon]="['fas', 'calculator']" /> Calculate Fields
+		</app-button>
+		<app-button 
+			type="primary" 
+			(action)="exportExcel()" 
+			[disabled]="loading">
+			<fa-icon [icon]="['fas', 'file-excel']" /> Export to Excel
+		</app-button>
 		@if(loading) {
 			<app-loading />
 		} @else {

@@ -30,7 +30,8 @@ class OrionService:
                             self.session_token = line.split('=', 1)[1].strip()
                             break
         
-        self.base_url = os.getenv("ORION_BASE_URL", "https://api.cloud.orionadvisor.com/api")
+        # Use the correct base URL from evexia-dagster
+        self.base_url = os.getenv("ORION_BASE_URL", "https://api.orionadvisor.com/api/v1")
         self.headers = {}
         
         if not self.session_token:
@@ -42,6 +43,36 @@ class OrionService:
                 "Authorization": f"Session {self.session_token}"
             }
             logger.info("Successfully configured Orion API")
+    
+    def test_connection(self) -> bool:
+        """Test if Orion API is accessible"""
+        if not self.session_token:
+            logger.warning("Orion not configured, cannot test connection")
+            return False
+        
+        try:
+            # Try a simple endpoint that should work if authenticated
+            url = f"{self.base_url}/Users/Me"
+            response = requests.get(url, headers=self.headers, timeout=10)
+            
+            if response.status_code == 200:
+                logger.info("Orion API connection successful")
+                return True
+            else:
+                logger.warning(f"Orion API returned status {response.status_code}")
+                
+                # Try alternate endpoint
+                url = f"{self.base_url}/Advisors"
+                response = requests.get(url, headers=self.headers, timeout=10)
+                
+                if response.status_code == 200:
+                    logger.info("Orion API connection successful (via Advisors endpoint)")
+                    return True
+                    
+                return False
+        except Exception as e:
+            logger.error(f"Orion connection test failed: {e}")
+            return False
     
     def search_clients(self, email: Optional[str] = None) -> List[Dict[str, Any]]:
         """Search for clients in Orion by email"""

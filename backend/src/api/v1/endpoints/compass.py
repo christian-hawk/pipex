@@ -152,19 +152,13 @@ async def calculate_compass_fields(
         # Get current data from payload
         current_data = snapshot.payload or {}
         
-        # Prepare household data for calculation
-        household_data = {
-            "client_name": current_data.get("client_name", ""),
-            "meeting_attendees": current_data.get("meeting_attendees", []),
-            "prepared_by": current_data.get("prepared_by", []),
-            "comfort_spectrum": current_data.get("comfort_spectrum", ""),
-            # Add more fields as needed for calculations
-        }
+        # Pass all current data for calculation
+        # The calculator will use whatever fields it needs
         
-        # Call the computed fields service
+        # Call the computed fields service with all compass data
         computed_values = await computed_fields_service.initialize_computed_fields(
             meeting_id=snapshot.meeting_id,
-            household_data=household_data
+            household_data=current_data  # Pass all data
         )
         
         # Merge computed values into compass data
