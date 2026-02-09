@@ -54,8 +54,8 @@ export class HouseholdCard extends BaseAppComponent implements OnInit, OnChanges
 	}
 
 	public createDefaultCompass() {
-		// If we have an activity, use it; otherwise use a generated ID for the household
-		const compassId = this.defaultActivityId || `compass-${this.household?.household_id}-${Date.now()}`;
+		// If we have an activity, use it; otherwise generate a proper UUID
+		const compassId = this.defaultActivityId || crypto.randomUUID();
 		this.createCompass.emit(compassId);
 	}
 	public createCompassById(activityId: string) {

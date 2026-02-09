@@ -51,6 +51,7 @@ export class DocumentEditor extends BaseAppComponent implements OnInit, OnDestro
 	constructor(
 		private service: CompassService,
 		private autoSaveService: AutoSaveService,
+		private compassApi: CompassApi,
 	) { super(); }
 
 	ngOnInit(): void {
@@ -59,7 +60,7 @@ export class DocumentEditor extends BaseAppComponent implements OnInit, OnDestro
 		if (this.compass) {
 			this.compassData = { ...this.compass };
 			// Use the compass ID from the database (report_id)
-			this.session = this.compass.id || '';
+			this.session = this.compass.id ?? "";
 			
 			if (!this.session) {
 				console.error('Compass ID not found. Cannot save changes.');
@@ -168,40 +169,35 @@ export class DocumentEditor extends BaseAppComponent implements OnInit, OnDestro
 			console.error('No session ID available for field calculation');
 			return;
 		}
-		
+
 		this.setLoading(true);
 		try {
 			// First save any pending changes
 			await this.service.updateFields(this.session, this.compassData);
-			
-			const response = await fetch(`http://localhost:8000/api/v1/compass/${this.session}/calculate-fields`, {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json'
+
+			this.compassApi.calculateFields(this.session).subscribe({
+				next: (result) => {
+					if (result.success) {
+						this.loadSavedData();
+						alert(`Successfully calculated ${result.fields?.length || 0} computed fields`);
+					} else if (result.error) {
+						console.error('Failed to calculate fields:', result);
+						alert(result.error + (result.details ? ': ' + result.details : ''));
+					} else {
+						console.error('Failed to calculate fields:', result);
+						alert('Failed to calculate computed fields. Check console for details.');
+					}
+					this.setLoading(false);
+				},
+				error: (error) => {
+					console.error('Error calculating fields:', error);
+					alert('Error calculating computed fields. Check console for details.');
+					this.setLoading(false);
 				}
 			});
-			
-			const result = await response.json();
-			
-			if (result.success) {
-				console.log('Computed fields calculated:', result);
-				
-				// Reload the compass data to get the calculated fields
-				this.loadSavedData();
-				
-				// Show success message
-				alert(`Successfully calculated ${result.fields?.length || 0} computed fields`);
-			} else if (result.error) {
-				console.error('Failed to calculate fields:', result);
-				alert(result.error + (result.details ? ': ' + result.details : ''));
-			} else {
-				console.error('Failed to calculate fields:', result);
-				alert('Failed to calculate computed fields. Check console for details.');
-			}
 		} catch (error) {
 			console.error('Error calculating fields:', error);
 			alert('Error calculating computed fields. Check console for details.');
-		} finally {
 			this.setLoading(false);
 		}
 	}
@@ -239,51 +235,31 @@ export class DocumentEditor extends BaseAppComponent implements OnInit, OnDestro
 		}
 	}
 
-	async exportExcel() {
+	exportExcel() {
 		if (!this.session) {
 			console.error('No session ID available');
 			return;
 		}
-		
+
 		this.loading = true;
-		try {
-			// Call the export endpoint
-			const response = await fetch(`http://localhost:8000/api/v1/compass/${this.session}/export/excel`, {
-				method: 'GET',
-				headers: {
-					'Content-Type': 'application/json'
-				}
-			});
-			
-			if (!response.ok) {
-				throw new Error(`Export failed: ${response.statusText}`);
+		this.compassApi.exportExcel(this.session).subscribe({
+			next: (blob: Blob) => {
+				const url = window.URL.createObjectURL(blob);
+				const a = document.createElement('a');
+				a.href = url;
+				a.download = `compass_${this.session}_${new Date().toISOString().split('T')[0]}.xlsx`;
+				document.body.appendChild(a);
+				a.click();
+				document.body.removeChild(a);
+				window.URL.revokeObjectURL(url);
+				this.loading = false;
+			},
+			error: (error) => {
+				console.error('Error exporting Excel:', error);
+				alert('Failed to export Excel file. Please try again.');
+				this.loading = false;
 			}
-			
-			// Get the blob from the response
-			const blob = await response.blob();
-			
-			// Create a download link
-			const url = window.URL.createObjectURL(blob);
-			const a = document.createElement('a');
-			a.href = url;
-			a.download = `compass_${this.session}_${new Date().toISOString().split('T')[0]}.xlsx`;
-			
-			// Trigger the download
-			document.body.appendChild(a);
-			a.click();
-			document.body.removeChild(a);
-			
-			// Clean up the URL
-			window.URL.revokeObjectURL(url);
-			
-			console.log('Excel export completed successfully');
-			
-		} catch (error) {
-			console.error('Error exporting Excel:', error);
-			alert('Failed to export Excel file. Please try again.');
-		} finally {
-			this.loading = false;
-		}
+		});
 	}
 
 }

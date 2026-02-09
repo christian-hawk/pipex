@@ -63,11 +63,11 @@ export class HouseholdService {
 			);
 	}
 
-	public searchByEmail(email: string): Observable<iHousehold> {
+	public searchByEmail(email: string): Observable<iHousehold | null> {
 		return this.api.searchByEmail(email)
 			.pipe( map((rs: any) => rs["data"]) )
 			.pipe(
-				map((rs: any[]) => this.dataToHousehold(rs[0]))
+				map((rs: any[]) => rs && rs.length > 0 ? this.dataToHousehold(rs[0]) : null)
 			);
 	}
 

@@ -3,7 +3,7 @@ import { iEnv } from "./interface";
 export const environment: iEnv = {
 	envName: "prod",
 	dev: false,
-	production: false,
+	production: true,
 	debug: false,
 	api: "https://prod-evexia-backend.onteammateai.com",
 	title: "Evexia",

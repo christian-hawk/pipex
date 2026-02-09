@@ -35,9 +35,9 @@ export class CompassService {
 	}
 
 	private async pollExecutionStatus(executionId: string): Promise<any> {
-		const maxAttempts = 30; // 30 seconds max
+		const maxAttempts = 60; // 60 seconds max
 		let attempts = 0;
-		
+
 		return new Promise((resolve, reject) => {
 			const subscription = interval(1000) // Poll every second
 				.pipe(
@@ -47,13 +47,13 @@ export class CompassService {
 						if (attempts >= maxAttempts) {
 							throw new Error('Execution timeout');
 						}
-						return status.status === 'RUNNING';
+						// Keep polling while PENDING or RUNNING
+						return status.status === 'RUNNING' || status.status === 'PENDING';
 					}, true)
 				)
 				.subscribe({
 					next: (status) => {
 						if (status.status === 'SUCCEEDED') {
-							// The status endpoint already includes the result
 							resolve(status.result);
 						} else if (status.status === 'FAILED') {
 							reject(new Error(status.error || 'Execution failed'));

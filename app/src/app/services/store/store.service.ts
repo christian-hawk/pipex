@@ -19,7 +19,6 @@ export class Store implements iStore {
   }
 
   private debugStore(msg: string, data?: any) {
-		return false;
     if(!this.debug) return;
     console.info(msg, data);
   }

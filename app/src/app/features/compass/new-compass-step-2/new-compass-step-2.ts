@@ -23,7 +23,7 @@ import { Toaster } from '@app/services/toaster/toaster.service';
 	styleUrl: './new-compass-step-2.scss',
 })
 export class NewCompassStep2 extends BaseAppComponent implements OnInit {
-	@Input() meetingId?: string = "550e8400-e29b-41d4-a716-446655440000";
+	@Input() meetingId?: string;
 	@Input() clientEmail?: string;
 	@Input() clientId?: string;
 	@Input() orionKey?: string;
@@ -48,6 +48,7 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit {
 	constructor(
 		private service: CompassService,
 		private toaster: Toaster,
+		private compassApi: CompassApi,
 	) { super(); }
 
 	ngOnInit(): void {
@@ -78,19 +79,20 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit {
 		});
 	}
 	
-	private async checkExistingCompass(): Promise<any> {
+	private checkExistingCompass(): Promise<any> {
 		if (!this.meetingId) {
-			return null;
+			return Promise.resolve(null);
 		}
-		
-		try {
-			const response = await fetch(`http://localhost:8000/api/v1/compass/by-activity/${this.meetingId}`);
-			const data = await response.json();
-			return data;
-		} catch (error) {
-			console.error("Error checking for existing compass:", error);
-			return null;
-		}
+
+		return new Promise((resolve) => {
+			this.compassApi.getCompassByActivity(this.meetingId!).subscribe({
+				next: (data) => resolve(data),
+				error: (error) => {
+					console.error("Error checking for existing compass:", error);
+					resolve(null);
+				}
+			});
+		});
 	}
 
 	public setSync() {
@@ -121,14 +123,19 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit {
 
 	public async createCompass(): Promise<void> {
 		try {
+			// Generate a meeting ID if one wasn't provided
+			if (!this.meetingId) {
+				this.meetingId = crypto.randomUUID();
+			}
+
 			// Update status for each sync card as we progress
 			this.updateSyncCardStatus('redtail', 'Syncing...', 'syncing');
-			
+
 			// Execute Step Functions with the provided parameters
 			const result = await this.service.executeStepFunctions({
 				client_email: this.clientEmail,
-				client_id: this.clientId || '9214', // Default to test client
-				orion_key: this.orionKey || 'GP-001', // Default to test key
+				client_id: this.clientId,
+				orion_key: this.orionKey,
 				meeting_id: this.meetingId
 			});
 
