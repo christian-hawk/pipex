@@ -41,19 +41,25 @@ class TestErrorResponse:
 
     def test_has_required_fields(self):
         fields = ErrorResponse.model_fields.keys()
-        assert "detail" in fields
-        assert "error_code" in fields
-        assert "timestamp" in fields
+        assert "error" in fields
+        assert "message" in fields
+        assert "status_code" in fields
 
     def test_valid_error_response(self):
-        error = ErrorResponse(detail="Something went wrong")
-        assert error.detail == "Something went wrong"
-        assert error.error_code is None
-        assert isinstance(error.timestamp, datetime)
+        error = ErrorResponse(error="Not Found", message="Compass not found", status_code=404)
+        assert error.error == "Not Found"
+        assert error.message == "Compass not found"
+        assert error.status_code == 404
 
-    def test_error_response_with_error_code(self):
-        error = ErrorResponse(detail="Not found", error_code="NOT_FOUND")
-        assert error.error_code == "NOT_FOUND"
+    def test_serializes_status_code_as_camel_case(self):
+        error = ErrorResponse(error="Not Found", message="Compass not found", status_code=404)
+        json_data = error.model_dump(by_alias=True)
+        assert "statusCode" in json_data
+        assert json_data["statusCode"] == 404
+
+    def test_all_fields_required(self):
+        with pytest.raises(ValidationError):
+            ErrorResponse(error="Not Found")
 
 
 class TestHealthResponse:

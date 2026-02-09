@@ -1,10 +1,12 @@
 """Pydantic schemas for Compass report creation and response."""
 
 from datetime import date, datetime
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
+
+from src.schemas.common import PaginationMeta
 
 
 class CreateCompassRequest(BaseModel):
@@ -59,6 +61,20 @@ class EstatePlanResponse(BaseModel):
     )
 
 
+class ComfortSpectrumResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    is_on_file: bool = Field(False, alias="isOnFile")
+
+
+class ReferencedDocumentResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    name: str
+    type: str | None = Field(None)
+    uri: str
+
+
 class IncomeDepartmentResponse(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
@@ -67,6 +83,16 @@ class IncomeDepartmentResponse(BaseModel):
         None, alias="withdrawalRate10YearPercentage"
     )
     financial_goals: str | None = Field(None, alias="financialGoals")
+    income_need_travel: float | None = Field(None, alias="incomeNeedTravel")
+    other_goals_and_notes: str | None = Field(None, alias="otherGoalsAndNotes")
+    explanation: str | None = None
+    wealth_coach_notes: str | None = Field(None, alias="wealthCoachNotes")
+    comfort_spectrum: ComfortSpectrumResponse | None = Field(
+        None, alias="comfortSpectrum"
+    )
+    referenced_documents: list[ReferencedDocumentResponse] = Field(
+        default_factory=list, alias="referencedDocuments"
+    )
 
 
 class NetWorthResponse(BaseModel):
@@ -101,6 +127,25 @@ class HouseholdResponse(BaseModel):
     )
 
 
+class LastMeetingRecapResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    what_they_did: list[str] = Field(default_factory=list, alias="whatTheyDid")
+    what_evexia_did: list[str] = Field(default_factory=list, alias="whatEvexiaDid")
+    documents_requested: list[str] = Field(
+        default_factory=list, alias="documentsRequested"
+    )
+
+
+class MeetingAgendaItemResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    topic_number: int = Field(..., alias="topicNumber")
+    title: str
+    notes_to_wealth_coach: str | None = Field(None, alias="notesToWealthCoach")
+    team_notes: str | None = Field(None, alias="teamNotes")
+
+
 class CompassResponse(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
@@ -108,6 +153,64 @@ class CompassResponse(BaseModel):
     status: Literal["draft", "finalized"]
     meeting: MeetingResponse
     household: HouseholdResponse
+    last_meeting_recap: LastMeetingRecapResponse | None = Field(
+        None, alias="lastMeetingRecap"
+    )
+    meeting_agenda: list[MeetingAgendaItemResponse] = Field(
+        default_factory=list, alias="meetingAgenda"
+    )
     created_at: datetime = Field(..., alias="createdAt")
     updated_at: datetime = Field(..., alias="updatedAt")
     finalized_at: datetime | None = Field(None, alias="finalizedAt")
+
+
+class CompassUpdate(BaseModel):
+    """Partial update payload for PATCH /compass/{id}."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    meeting: dict | None = None
+    household: dict | None = None
+    last_meeting_recap: dict | None = Field(None, alias="lastMeetingRecap")
+    meeting_agenda: list[dict] | None = Field(None, alias="meetingAgenda")
+
+
+class CompassSummary(BaseModel):
+    """Lightweight summary of a compass report for list display."""
+
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+
+    id: UUID
+    status: Literal["draft", "finalized"]
+    meeting_date: date = Field(serialization_alias="meetingDate")
+    household_name: str = Field(serialization_alias="householdName")
+    created_at: datetime = Field(serialization_alias="createdAt")
+
+
+class CompassListResponse(BaseModel):
+    """Paginated list of compass report summaries."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    data: list[CompassSummary] = Field(description="List of compass summaries")
+    pagination: PaginationMeta = Field(description="Pagination metadata")
+
+
+class ChangedField(BaseModel):
+    """A single field difference detected during compass refresh."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    field: str
+    from_: Any = Field(alias="from")
+    to: Any
+
+
+class RefreshResponse(BaseModel):
+    """Response body for POST /compass/{id}/refresh."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    changed_fields: list[ChangedField] = Field(
+        default_factory=list, alias="changedFields"
+    )

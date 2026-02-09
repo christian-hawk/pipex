@@ -252,6 +252,8 @@ def compass_full_fixture(db_session: Session):
     """Create a complete set of data for compass payload assembly tests."""
     from decimal import Decimal
 
+    from src.db.models.app.household_documents import HouseholdDocument
+    from src.db.models.app.household_planning import HouseholdPlanning
     from src.db.models.external_data.accounts import Account
     from src.db.models.external_data.household_members import HouseholdMember
     from src.db.models.external_data.households import Household
@@ -314,6 +316,30 @@ def compass_full_fixture(db_session: Session):
     db_session.add(account)
     db_session.flush()
 
+    planning = HouseholdPlanning(
+        household_id=household.household_id,
+        income_years=12,
+        withdrawal_rate=Decimal("4.20"),
+        financial_goals="Retire at 65",
+        income_need_travel=Decimal("25000.00"),
+        other_goals_notes="Fund grandchildren education",
+        income_explanation="Current allocation supports 12 years",
+        wealth_coach_notes="Consider rebalancing toward income",
+        comfort_spectrum_on_file=True,
+    )
+    db_session.add(planning)
+    db_session.flush()
+
+    document = HouseholdDocument(
+        document_id=uuid4(),
+        household_id=household.household_id,
+        name="Income Projection Report",
+        doc_type="pdf",
+        uri="https://docs.evexia.com/reports/income-2025",
+    )
+    db_session.add(document)
+    db_session.flush()
+
     meeting = Meeting(
         meeting_id=uuid4(),
         household_id=household.household_id,
@@ -328,5 +354,7 @@ def compass_full_fixture(db_session: Session):
         "household": household,
         "persons": [person_one, person_two],
         "account": account,
+        "planning": planning,
+        "document": document,
         "meeting": meeting,
     }

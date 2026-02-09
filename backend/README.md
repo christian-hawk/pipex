@@ -20,6 +20,15 @@ cp .env.secrets.example .env.secrets
 # Edit .env.secrets with your local database credentials
 ```
 
+### Development
+
+```bash
+poetry install                   # install dependencies
+poetry run alembic upgrade head  # run migrations
+python -m src.main               # start server at http://localhost:8000
+poetry run pytest                # run tests
+```
+
 ### `.env` variables
 
 | Variable | Required | Default | Description |
@@ -52,3 +61,7 @@ export SECRETS_MANAGER_ARN="arn:aws:secretsmanager:..."
 Each env var (`DATABASE_URL`, `DATABASE_USERNAME`, etc.) holds the **key name** to look up inside the Secrets Manager JSON payload, not the value itself.
 
 Required IAM permission: `secretsmanager:GetSecretValue` on the configured ARN.
+
+## API
+
+See [`docs/openapi.yml`](docs/openapi.yml) for the full endpoint specification.
