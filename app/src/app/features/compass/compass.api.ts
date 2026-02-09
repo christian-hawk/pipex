@@ -43,20 +43,20 @@ export class CompassApi extends BaseApi {
 		skip_orion?: boolean;
 		trigger_type?: string;
 	}): Observable<any> {
-		return this.post(this.url("api/compass/create"), {
+		return this.post(this.url("compass-pipeline/create"), {
 			...params,
-			skip_orion: params.skip_orion ?? true,
+			skip_orion: params.skip_orion ?? false,
 			trigger_type: params.trigger_type ?? 'api'
 		});
 	}
 
 	public getExecutionStatus(executionId: string): Observable<any> {
-		return this.get(this.url("api/compass/status/:executionId").params({ executionId }));
+		return this.get(this.url("compass-pipeline/status/:executionId").params({ executionId }));
 	}
 
 	public getExecutionResult(executionId: string): Observable<any> {
 		// The status endpoint returns the full result when complete
-		return this.get(this.url("api/compass/status/:executionId").params({ executionId }));
+		return this.get(this.url("compass-pipeline/status/:executionId").params({ executionId }));
 	}
 
 }

@@ -1,38 +1,39 @@
-"""
-FastAPI router for Compass Step Functions integration.
+"""FastAPI router for Compass Step Functions integration.
+
 This bridges the UI to our local Step Functions implementation.
+Runs Lambda handlers directly, then persists results to PostgreSQL.
 """
+
+import logging
+import sys
+import os
+import uuid
+import asyncio
+from datetime import datetime
+from typing import Optional, Dict, Any
 
 from fastapi import APIRouter, HTTPException, BackgroundTasks
 from pydantic import BaseModel
-from typing import Optional, Dict, Any
-import subprocess
-import json
-import sys
-import os
-from datetime import datetime
-import uuid
-import asyncio
-from concurrent.futures import ThreadPoolExecutor
+
+from src.db.session import SessionLocal
+from src.services.entity_resolver import persist_extraction_results
+
+logger = logging.getLogger(__name__)
 
 # Add step functions path - use relative path from backend directory
 BACKEND_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 STEP_FUNCTIONS_PATH = os.path.join(BACKEND_PATH, "step-functions")
-sys.path.insert(0, os.path.join(STEP_FUNCTIONS_PATH, 'functions', 'extract_redtail'))
-sys.path.insert(0, os.path.join(STEP_FUNCTIONS_PATH, 'functions', 'extract_orion'))
-sys.path.insert(0, os.path.join(STEP_FUNCTIONS_PATH, 'functions', 'consolidate_data'))
-sys.path.insert(0, os.path.join(STEP_FUNCTIONS_PATH, 'functions', 'calculate_rmd'))
-sys.path.insert(0, os.path.join(STEP_FUNCTIONS_PATH, 'functions', 'store_data'))
+if STEP_FUNCTIONS_PATH not in sys.path:
+    sys.path.insert(0, STEP_FUNCTIONS_PATH)
 
-# Load environment variables - DO NOT hardcode credentials
-# These should be set in .env file or environment
 os.environ.setdefault('USE_MOCK_DATA', 'false')
 os.environ.setdefault('LOG_LEVEL', 'INFO')
 
-router = APIRouter(prefix="/api/compass", tags=["compass-stepfunctions"])
+router = APIRouter(prefix="/compass-pipeline", tags=["compass-pipeline"])
 
-# Store execution results in memory (in production, use Redis or database)
-execution_store = {}
+# In-memory execution tracking (replaced by DB snapshot on completion)
+execution_store: dict[str, dict] = {}
+
 
 class CompassRequest(BaseModel):
     client_email: Optional[str] = None
@@ -40,14 +41,16 @@ class CompassRequest(BaseModel):
     orion_key: Optional[str] = None
     meeting_id: Optional[str] = None
     trigger_type: str = "api"
-    skip_orion: bool = True  # Default to true since we don't have real Orion credentials
-    store_data: bool = False
+    skip_orion: bool = False
+    store_data: bool = True
+
 
 class CompassResponse(BaseModel):
     execution_id: str
     status: str
     message: str
     started_at: str
+
 
 class ExecutionStatus(BaseModel):
     execution_id: str
@@ -56,119 +59,129 @@ class ExecutionStatus(BaseModel):
     completed_at: Optional[str] = None
     result: Optional[Dict[str, Any]] = None
     error: Optional[str] = None
+    report_id: Optional[str] = None
+
 
 class MockContext:
-    """Mock Lambda context for local execution"""
+    """Mock Lambda context for local execution."""
     def __init__(self):
         self.aws_request_id = f"local-{uuid.uuid4().hex[:8]}"
 
+
 async def run_step_functions_locally(execution_id: str, request: CompassRequest):
-    """
-    Run the Step Functions flow locally by calling Lambda handlers directly.
-    This simulates the Step Functions state machine execution.
-    """
+    """Run the Step Functions flow locally by calling Lambda handlers directly,
+    then persist extraction results to PostgreSQL."""
     try:
-        # Import Lambda handlers
         from functions.extract_redtail.handler import lambda_handler as redtail_handler
         from functions.extract_orion.handler import lambda_handler as orion_handler
         from functions.consolidate_data.handler import lambda_handler as consolidate_handler
         from functions.calculate_rmd.handler import lambda_handler as rmd_handler
-        from functions.store_data.handler import lambda_handler as store_handler
-        
+
         context = MockContext()
-        
-        # Update status
         execution_store[execution_id]['status'] = 'RUNNING'
-        
-        # Step 1: Extract Redtail Data (Parallel)
+
+        # Step 1 & 2: Extract Redtail + Orion in parallel
         redtail_event = {
             "client_email": request.client_email,
-            "client_id": request.client_id
+            "client_id": request.client_id,
         }
-        redtail_result = await asyncio.to_thread(redtail_handler, redtail_event, context)
-        
-        # Step 2: Extract Orion Data (Parallel)
         orion_event = {
             "orion_key": request.orion_key or request.client_id or "GP-001",
-            "skip_orion": request.skip_orion
+            "skip_orion": request.skip_orion,
         }
-        orion_result = await asyncio.to_thread(orion_handler, orion_event, context)
-        
-        # Step 3: Consolidate Data
+
+        redtail_result, orion_result = await asyncio.gather(
+            asyncio.to_thread(redtail_handler, redtail_event, context),
+            asyncio.to_thread(orion_handler, orion_event, context),
+        )
+
+        # Step 3: Consolidate
         consolidate_event = {
             "extractionResults": [
                 {"redtail": redtail_result},
-                {"orion": orion_result}
+                {"orion": orion_result},
             ],
             "meeting_id": request.meeting_id or execution_id,
-            "trigger_type": request.trigger_type
+            "trigger_type": request.trigger_type,
         }
         consolidation_result = await asyncio.to_thread(consolidate_handler, consolidate_event, context)
-        
+
         # Step 4: Calculate RMD (if applicable)
         rmd_result = None
-        if consolidation_result.get('consolidatedData', {}).get('portfolio', {}).get('qualified_balance', 0) > 0:
+        consolidated_data = consolidation_result.get('consolidatedData', {})
+        if consolidated_data.get('portfolio', {}).get('qualified_balance', 0) > 0:
             rmd_event = {
-                "calculations_input": consolidation_result['consolidatedData']['calculations_input']
+                "calculations_input": consolidated_data.get('calculations_input', {}),
             }
             rmd_result = await asyncio.to_thread(rmd_handler, rmd_event, context)
-        
-        # Step 5: Store Data (if requested)
-        storage_result = None
+
+        # Step 5: Persist to PostgreSQL
+        report_id = None
         if request.store_data:
-            store_event = {
-                "compass_data": consolidation_result
-            }
-            storage_result = await asyncio.to_thread(store_handler, store_event, context)
-        
-        # Prepare final output
+            db = SessionLocal()
+            try:
+                redtail_contact_id = redtail_result.get("contact_id")
+                snapshot = persist_extraction_results(
+                    db=db,
+                    consolidated_data=consolidated_data,
+                    redtail_contact_id=redtail_contact_id,
+                    meeting_id_str=request.meeting_id or execution_id,
+                    rmd_calculations=rmd_result.get("rmd_calculations") if rmd_result else None,
+                )
+                report_id = str(snapshot.report_id)
+                logger.info("Pipeline persisted: report_id=%s", report_id)
+            except Exception as db_err:
+                logger.error("DB persistence failed: %s", db_err, exc_info=True)
+                db.rollback()
+            finally:
+                db.close()
+
+        # Build final output
         final_output = {
             "statusCode": 200,
             "message": "Compass data extraction completed successfully",
+            "report_id": report_id,
             "meeting_id": request.meeting_id or execution_id,
             "extraction_timestamp": datetime.utcnow().isoformat(),
-            "demographics": consolidation_result.get('consolidatedData', {}).get('demographics', {}),
-            "portfolio": consolidation_result.get('consolidatedData', {}).get('portfolio', {}),
-            "accounts": consolidation_result.get('consolidatedData', {}).get('accounts', []),
+            "demographics": consolidated_data.get('demographics', {}),
+            "portfolio": consolidated_data.get('portfolio', {}),
+            "accounts": consolidated_data.get('accounts', []),
             "calculations": rmd_result.get('rmd_calculations', {}) if rmd_result else None,
             "metadata": {
                 "sources": consolidation_result.get('sources', {}),
                 "field_count": consolidation_result.get('field_count', 0),
-                "execution_id": execution_id
-            }
+                "execution_id": execution_id,
+            },
         }
-        
-        # Update execution store
-        execution_store[execution_id]['status'] = 'SUCCEEDED'
-        execution_store[execution_id]['completed_at'] = datetime.utcnow().isoformat()
-        execution_store[execution_id]['result'] = final_output
-        
+
+        execution_store[execution_id].update({
+            'status': 'SUCCEEDED',
+            'completed_at': datetime.utcnow().isoformat(),
+            'result': final_output,
+            'report_id': report_id,
+        })
+
     except Exception as e:
-        # Update execution store with error
-        execution_store[execution_id]['status'] = 'FAILED'
-        execution_store[execution_id]['completed_at'] = datetime.utcnow().isoformat()
-        execution_store[execution_id]['error'] = str(e)
-        
-        print(f"Step Functions execution failed: {e}")
-        import traceback
-        traceback.print_exc()
+        execution_store[execution_id].update({
+            'status': 'FAILED',
+            'completed_at': datetime.utcnow().isoformat(),
+            'error': str(e),
+        })
+        logger.error("Step Functions execution failed: %s", e, exc_info=True)
+
+
+# ---------------------------------------------------------------------------
+# Endpoints
+# ---------------------------------------------------------------------------
 
 @router.post("/create", response_model=CompassResponse)
 async def create_compass(request: CompassRequest, background_tasks: BackgroundTasks):
-    """
-    Create a new Compass report by triggering the Step Functions flow locally.
-    """
-    # Validate input
+    """Trigger a new Compass extraction pipeline."""
     if not request.client_email and not request.client_id:
-        raise HTTPException(
-            status_code=400,
-            detail="Either client_email or client_id is required"
-        )
-    
-    # Generate execution ID
+        raise HTTPException(status_code=400, detail="Either client_email or client_id is required")
+
     execution_id = f"compass-{datetime.utcnow().strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:8]}"
-    
-    # Store initial execution state
+
     execution_store[execution_id] = {
         "execution_id": execution_id,
         "status": "PENDING",
@@ -176,90 +189,68 @@ async def create_compass(request: CompassRequest, background_tasks: BackgroundTa
         "completed_at": None,
         "result": None,
         "error": None,
-        "request": request.dict()
+        "report_id": None,
+        "request": request.model_dump(),
     }
-    
-    # Run Step Functions flow in background
+
     background_tasks.add_task(run_step_functions_locally, execution_id, request)
-    
+
     return CompassResponse(
         execution_id=execution_id,
         status="ACCEPTED",
         message="Compass extraction started",
-        started_at=execution_store[execution_id]['started_at']
+        started_at=execution_store[execution_id]['started_at'],
     )
+
 
 @router.get("/status/{execution_id}", response_model=ExecutionStatus)
 async def get_execution_status(execution_id: str):
-    """
-    Get the status of a Compass execution.
-    """
+    """Get the status of a Compass pipeline execution."""
     if execution_id not in execution_store:
-        raise HTTPException(
-            status_code=404,
-            detail=f"Execution {execution_id} not found"
-        )
-    
-    execution = execution_store[execution_id]
-    
+        raise HTTPException(status_code=404, detail=f"Execution {execution_id} not found")
+
+    ex = execution_store[execution_id]
     return ExecutionStatus(
         execution_id=execution_id,
-        status=execution['status'],
-        started_at=execution['started_at'],
-        completed_at=execution.get('completed_at'),
-        result=execution.get('result'),
-        error=execution.get('error')
+        status=ex['status'],
+        started_at=ex['started_at'],
+        completed_at=ex.get('completed_at'),
+        result=ex.get('result'),
+        error=ex.get('error'),
+        report_id=ex.get('report_id'),
     )
+
 
 @router.get("/{session_id}")
 async def get_compass(session_id: str):
-    """
-    Get Compass data by session/execution ID.
-    This endpoint is compatible with the existing UI.
-    """
+    """Get Compass data by session/execution ID (UI-compatible)."""
     if session_id not in execution_store:
-        # Try to find by partial match (UI might send different format)
         for exec_id in execution_store:
             if session_id in exec_id or exec_id in session_id:
                 session_id = exec_id
                 break
         else:
-            raise HTTPException(
-                status_code=404,
-                detail=f"Compass session {session_id} not found"
-            )
-    
-    execution = execution_store[session_id]
-    
-    # Return in format expected by UI
-    if execution['status'] == 'SUCCEEDED' and execution['result']:
-        return execution['result']
-    elif execution['status'] == 'RUNNING':
-        return {
-            "status": "processing",
-            "message": "Compass extraction in progress"
-        }
-    elif execution['status'] == 'FAILED':
-        return {
-            "status": "error",
-            "error": execution.get('error', 'Unknown error occurred')
-        }
+            raise HTTPException(status_code=404, detail=f"Compass session {session_id} not found")
+
+    ex = execution_store[session_id]
+
+    if ex['status'] == 'SUCCEEDED' and ex['result']:
+        return ex['result']
+    elif ex['status'] == 'RUNNING':
+        return {"status": "processing", "message": "Compass extraction in progress"}
+    elif ex['status'] == 'FAILED':
+        return {"status": "error", "error": ex.get('error', 'Unknown error occurred')}
     else:
-        return {
-            "status": execution['status'],
-            "message": "Compass data not yet available"
-        }
+        return {"status": ex['status'], "message": "Compass data not yet available"}
+
 
 @router.post("")
 async def create_compass_legacy(data: Dict[str, Any], background_tasks: BackgroundTasks):
-    """
-    Legacy endpoint for backward compatibility with existing UI.
-    """
+    """Legacy endpoint for backward compatibility with existing UI."""
     request = CompassRequest(
         client_id=data.get('clientId') or data.get('client_id'),
         client_email=data.get('clientEmail') or data.get('client_email'),
         meeting_id=data.get('activityId') or data.get('meeting_id'),
-        skip_orion=True
+        skip_orion=True,
     )
-    
     return await create_compass(request, background_tasks)

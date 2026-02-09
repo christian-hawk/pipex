@@ -60,24 +60,30 @@ export class NewCompassHome extends BaseAppComponent implements OnInit {
 			this.householdId = params['householdId'];
 			this.activityId = params['activityId'];
 			const compassId = params['compassId'];
-			
+
 			// Get household data from localStorage
 			const householdData = localStorage.getItem('selectedHousehold');
 			if (householdData) {
 				const household = JSON.parse(householdData);
 				this.clientEmail = household.servicing_advisor || household.email;
 			}
-			
-			// Check if we have an existing compass ID (from refresh or navigation)
-			const savedCompassId = compassId || localStorage.getItem('currentCompassId');
-			if (savedCompassId) {
-				// Load existing compass and go directly to step 3
-				this.loadExistingCompass(savedCompassId);
+
+			if (compassId) {
+				// Explicit compass ID in URL — load it directly (e.g. page refresh)
+				this.loadExistingCompass(compassId);
 			} else if (this.activityId) {
-				// Check if a compass already exists for this activity
+				// New flow for a specific activity — clear any stale compass state
+				localStorage.removeItem('currentCompassId');
+				this.compass = undefined;
 				this.checkAndLoadCompassForActivity(this.activityId);
 			} else {
-				this.nextStep();
+				// No activity or compass ID — check localStorage only as last resort
+				const savedCompassId = localStorage.getItem('currentCompassId');
+				if (savedCompassId) {
+					this.loadExistingCompass(savedCompassId);
+				} else {
+					this.nextStep();
+				}
 			}
 			this.refresh();
 		});

@@ -38,14 +38,22 @@ export class NewCompassStep1 extends BaseAppComponent {
 
 	public search(query: string) {
 		this.setLoading(true);
+		this.household = undefined;
 		this.householdService.searchByEmail(query)
 			.subscribe({
-				next: (h: iHousehold) => {
-					this.household = h;
+				next: (h: iHousehold | null) => {
+					if (h) {
+						this.household = h;
+						this.householdSelected.emit(h);
+					} else {
+						console.warn('No households found for:', query);
+					}
 					this.setLoading(false);
-					this.householdSelected.emit(h);
 				},
-				error: (err: any) => console.error(err),
+				error: (err: any) => {
+					console.error(err);
+					this.setLoading(false);
+				},
 				complete: () => this.setLoading(false),
 			});
 	}

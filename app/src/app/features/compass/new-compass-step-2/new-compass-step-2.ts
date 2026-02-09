@@ -23,7 +23,7 @@ import { Toaster } from '@app/services/toaster/toaster.service';
 	styleUrl: './new-compass-step-2.scss',
 })
 export class NewCompassStep2 extends BaseAppComponent implements OnInit {
-	@Input() meetingId?: string = "550e8400-e29b-41d4-a716-446655440000";
+	@Input() meetingId?: string;
 	@Input() clientEmail?: string;
 	@Input() clientId?: string;
 	@Input() orionKey?: string;
@@ -123,14 +123,19 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit {
 
 	public async createCompass(): Promise<void> {
 		try {
+			// Generate a meeting ID if one wasn't provided
+			if (!this.meetingId) {
+				this.meetingId = crypto.randomUUID();
+			}
+
 			// Update status for each sync card as we progress
 			this.updateSyncCardStatus('redtail', 'Syncing...', 'syncing');
-			
+
 			// Execute Step Functions with the provided parameters
 			const result = await this.service.executeStepFunctions({
 				client_email: this.clientEmail,
-				client_id: this.clientId || '9214', // Default to test client
-				orion_key: this.orionKey || 'GP-001', // Default to test key
+				client_id: this.clientId,
+				orion_key: this.orionKey,
 				meeting_id: this.meetingId
 			});
 

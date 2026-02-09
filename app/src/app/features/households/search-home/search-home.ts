@@ -36,13 +36,21 @@ export class SearchHome extends BaseAppComponent implements OnInit {
 
 	public search(query: string) {
 		this.setLoading(true);
+		this.household = undefined;
 		this.householdService.searchByEmail(query)
 			.subscribe({
-				next: (h: iHousehold) => {
-					this.household = h;
+				next: (h: iHousehold | null) => {
+					if (h) {
+						this.household = h;
+					} else {
+						console.warn('No households found for:', query);
+					}
 					window.setTimeout(() => this.setLoading(false), 500);
 				},
-				error: (err: any) => console.error(err),
+				error: (err: any) => {
+					console.error(err);
+					this.setLoading(false);
+				},
 				complete: () => this.setLoading(false),
 			});
 	}

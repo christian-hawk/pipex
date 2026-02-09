@@ -31,6 +31,13 @@ services:
       DATABASE_URL: postgresql://user:apppwd@postgres:5432/evexia
       ENVIRONMENT: development
       ENV: local
+      AWS_DEFAULT_REGION: us-east-1
+      USE_MOCK_DATA: "false"
+      # Redtail CRM credentials
+      REDTAIL_API_KEY: "62888bde-f4db-49b4-92f4-f3c739e5f646"
+      REDTAIL_USERNAME: "TeammateAI"
+      REDTAIL_PASSWORD: "TeammateAI#2025"
+      REDTAIL_USER_TOKEN: "643F8365-A2B8-4952-B4A7-FDF916DCA624"
     ports:
       - "8000:8000"
     volumes:

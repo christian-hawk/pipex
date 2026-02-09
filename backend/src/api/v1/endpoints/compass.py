@@ -45,28 +45,53 @@ def create_compass(
     db: Session = Depends(get_db),
 ) -> dict:
     """Create a new compass report for an activity/meeting."""
+    from src.db.models.external_data.meetings import Meeting
+
     try:
-        # Convert activity_id string to UUID
-        meeting_id = UUID(request.activity_id)
-        
-        # Check if compass already exists
-        if compass_exists_for_meeting(db, meeting_id):
-            # Get existing compass
+        # Try to parse as UUID first
+        meeting_id: UUID | None = None
+        try:
+            meeting_id = UUID(request.activity_id)
+        except ValueError:
+            pass
+
+        # If valid UUID, look up by meeting_id directly
+        if meeting_id:
+            if compass_exists_for_meeting(db, meeting_id):
+                existing = db.query(CompassSnapshot).filter(
+                    CompassSnapshot.meeting_id == meeting_id
+                ).first()
+                if existing:
+                    return build_compass_response(existing)
+
+            meeting = get_activity_with_household(db, meeting_id)
+            snapshot = create_compass_service(db, meeting)
+            db.commit()
+            return build_compass_response(snapshot)
+
+        # Not a UUID — look up meeting by external_event_id
+        meeting = db.query(Meeting).filter(
+            Meeting.external_event_id == request.activity_id
+        ).order_by(Meeting.meeting_date.desc()).first()
+
+        if meeting:
             existing = db.query(CompassSnapshot).filter(
-                CompassSnapshot.meeting_id == meeting_id
+                CompassSnapshot.meeting_id == meeting.meeting_id
             ).first()
             if existing:
                 return build_compass_response(existing)
-        
-        # Get meeting with household
-        meeting = get_activity_with_household(db, meeting_id)
-        
-        # Create new compass
-        snapshot = create_compass_service(db, meeting)
-        db.commit()
-        
-        return build_compass_response(snapshot)
-        
+
+            snapshot = create_compass_service(db, meeting)
+            db.commit()
+            return build_compass_response(snapshot)
+
+        raise HTTPException(
+            status_code=404,
+            detail=f"No meeting found for activity: {request.activity_id}",
+        )
+
+    except HTTPException:
+        raise
     except ActivityNotFoundError:
         raise HTTPException(status_code=404, detail="Activity not found")
     except ActivityHasNoHouseholdError:
@@ -116,21 +141,36 @@ def get_compass_by_activity(
     activity_id: str,
     db: Session = Depends(get_db),
 ) -> dict:
-    """Get compass data by activity/meeting ID."""
+    """Get compass data by activity/meeting ID (supports UUID or external_event_id)."""
+    from src.db.models.external_data.meetings import Meeting
+
+    # Try UUID lookup first
     try:
         meeting_id = UUID(activity_id)
         snapshot = db.query(CompassSnapshot).filter(
             CompassSnapshot.meeting_id == meeting_id
         ).first()
-        
         if snapshot:
             logger.info(f"Found compass {snapshot.report_id} for activity {activity_id}")
             return build_compass_response(snapshot)
-        
-        logger.info(f"No compass found for activity {activity_id}")
-        return {"error": "Compass not found for this activity", "activity_id": activity_id}
     except ValueError:
-        return {"error": "Invalid activity ID format", "activity_id": activity_id}
+        pass
+
+    # Fall back to external_event_id lookup
+    meeting = db.query(Meeting).filter(
+        Meeting.external_event_id == activity_id
+    ).order_by(Meeting.meeting_date.desc()).first()
+
+    if meeting:
+        snapshot = db.query(CompassSnapshot).filter(
+            CompassSnapshot.meeting_id == meeting.meeting_id
+        ).first()
+        if snapshot:
+            logger.info(f"Found compass {snapshot.report_id} via external_event_id {activity_id}")
+            return build_compass_response(snapshot)
+
+    logger.info(f"No compass found for activity {activity_id}")
+    return {"error": "Compass not found for this activity", "activity_id": activity_id}
 
 
 @router.post("/compass/{session_id}/calculate-fields")
