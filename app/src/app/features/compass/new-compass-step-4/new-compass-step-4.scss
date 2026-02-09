@@ -1,0 +1,110 @@
+@use "vars";
+@use "mixins";
+
+.export-options-section {
+	text-align: center;
+	padding: 2rem 0;
+
+	h3 {
+		font-size: 1.5rem;
+		font-weight: 700;
+		margin: 0 0 0.25rem;
+	}
+
+	.export-subtitle {
+		color: vars.$text-clear-color;
+		margin: 0 0 2rem;
+	}
+}
+
+.export-cards {
+	display: flex;
+	gap: 1.5rem;
+	justify-content: center;
+
+	@include mixins.mobile-on {
+		flex-direction: column;
+		align-items: center;
+	}
+}
+
+.export-card {
+	flex: 1;
+	max-width: 280px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 2rem 1.5rem;
+	background: vars.$surface-color;
+	border: 1px solid vars.$surface-border;
+	border-radius: 12px;
+	@include mixins.drop-shadow();
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+	@include mixins.mobile-on {
+		max-width: 100%;
+		width: 100%;
+	}
+
+	&:hover {
+		transform: translateY(-4px);
+		@include mixins.drop-shadow(0 6px 20px rgba(0, 0, 0, 0.12));
+	}
+
+	&.featured {
+		border-color: vars.$primary-color;
+		border-width: 2px;
+		position: relative;
+	}
+
+	h4 {
+		font-size: 1.1rem;
+		font-weight: 600;
+		margin: 1rem 0 0.5rem;
+	}
+
+	p {
+		color: vars.$text-clear-color;
+		font-size: 0.875rem;
+		line-height: 1.4;
+		margin: 0 0 1.5rem;
+		text-align: center;
+		flex: 1;
+	}
+
+	.btn {
+		width: 100%;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		padding: 0.6rem 1.25rem;
+		border-radius: 8px;
+		font-weight: 500;
+		transition: background-color 0.2s ease;
+	}
+}
+
+.export-icon {
+	width: 72px;
+	height: 72px;
+	border-radius: 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	&.word {
+		background: rgba(#2B579A, 0.1);
+		color: #2B579A;
+	}
+
+	&.excel {
+		background: rgba(#217346, 0.1);
+		color: #217346;
+	}
+
+	&.both {
+		background: rgba(vars.$primary-color, 0.1);
+		color: vars.$primary-color;
+	}
+}
