@@ -34,6 +34,7 @@ export interface iCompassClient extends IObjectKeys {
 	id?: string;
 	firstName?: string;
 	lastName?: string;
+	email?: string;
 	dateOfBirth?: string;
 	dateOfRetirement?: string;
 	age?: number;
@@ -80,6 +81,9 @@ export interface iCompassEstate extends IObjectKeys {
 	notes?: string;
 	powerOfAttorney?: {
 		hasFinancialPOA?: boolean;
+		financialPOAName?: string;
+		hasHealthcarePOA?: boolean;
+		healthcarePOAName?: string;
 		status?: string;
 		isOnFileWithEvexia?: boolean;
 		isOnFileWithCustodian?: boolean;
@@ -91,6 +95,8 @@ export interface iCompassEstate extends IObjectKeys {
 		phone?: string;
 		isInSchwab?: boolean;
 	}>;
+	estateDocsLocation?: string;
+	beneficiariesText?: string;
 }
 
 export interface iCompass extends IObjectKeys {
@@ -131,6 +137,29 @@ export interface iCompass extends IObjectKeys {
 		hasPermissionToShareWithAccountant?: boolean;
 		permissionToShareDate?: string;
 		taxAndAccountingNotes?: string;
+
+		// Additional fields for data validation (from Redtail/Orion)
+		contactInfo?: {
+			phone?: string;
+			address?: string;
+			clientSince?: string;
+		};
+		emergencyContact?: {
+			name?: string;
+			relationship?: string;
+			phone?: string;
+		};
+		professionalTeam?: {
+			cpaName?: string;
+			attorneyName?: string;
+			insuranceAgent?: string;
+		};
+		servicing?: {
+			lastReviewDate?: string;
+			nextReviewDate?: string;
+		};
+		tags?: string[];
+		category?: string;
 	};
 	status?: string;
 	lastMeetingRecap?: {

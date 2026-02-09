@@ -1,1 +1,39 @@
 @use '../compass-styles';
+
+// Make completed steps clickable
+.stepper-container {
+  // Override PrimeNG CSS variables to match text color to border color
+  --p-stepper-step-number-active-color: var(--p-stepper-step-number-active-border-color);
+
+  ::ng-deep .p-step-active {
+    .p-step-number {
+      color: var(--p-stepper-step-number-active-border-color) !important;
+    }
+
+    .p-step-title {
+      color: var(--p-stepper-step-number-active-border-color) !important;
+    }
+  }
+
+  p-step {
+    &.clickable {
+      cursor: pointer;
+
+      &:hover {
+        opacity: 0.8;
+        background-color: rgba(0, 0, 0, 0.02);
+        border-radius: 8px;
+      }
+    }
+
+    &.done {
+      cursor: pointer;
+
+      &:hover {
+        opacity: 0.8;
+        background-color: rgba(0, 0, 0, 0.02);
+        border-radius: 8px;
+      }
+    }
+  }
+}

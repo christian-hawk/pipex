@@ -148,6 +148,30 @@ export class NewCompassHome extends BaseAppComponent implements OnInit {
 		this.refresh();
 	}
 
+	public goToStep(targetStep: number) {
+		// Only allow navigation to steps we've already visited
+		if (targetStep <= this.step) {
+			this.step = targetStep;
+
+			// Update navigation button visibility
+			if (this.step === 1) {
+				this.showBack = false;
+				this.showNext = false;
+			} else if (this.step === 2) {
+				this.showBack = true;
+				this.showNext = !!this.compass;
+			} else if (this.step === 3) {
+				this.showBack = true;
+				this.showNext = true;
+			} else if (this.step === 4) {
+				this.showBack = false;
+				this.showNext = false;
+			}
+
+			this.refresh();
+		}
+	}
+
 	private checkAndLoadCompassForActivity(activityId: string): void {
 		this.isLoadingCompass = true;
 		this.compassApi.getCompassByActivity(activityId).subscribe({

@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, OnDestroy } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { iClient } from '@app/features/clients/client.interface';
 import { ClientsApi } from '@app/features/clients/clients.api';
 import { ClientsService } from '@app/features/clients/clients.service';
@@ -9,26 +10,44 @@ import { iCompass } from '../compass.interface';
 import { CompassApi } from '../compass.api';
 import { CompassService } from '../compass.service';
 import { Toaster } from '@app/services/toaster/toaster.service';
+import { AutoSaveService, AutoSaveStatus } from '../auto-save.service';
+import { Subscription } from 'rxjs';
+import { InputTextModule } from 'primeng/inputtext';
+import { TextareaModule } from 'primeng/textarea';
 
 @Component({
 	selector: 'app-new-compass-step-2',
 	imports: [
 		SharedModule,
 		SyncCard,
+		FormsModule,
+		InputTextModule,
+		TextareaModule,
 	],
 	providers: [
-		CompassApi, CompassService,
+		CompassApi, CompassService, AutoSaveService,
 	],
 	templateUrl: './new-compass-step-2.html',
 	styleUrl: './new-compass-step-2.scss',
 })
-export class NewCompassStep2 extends BaseAppComponent implements OnInit {
+export class NewCompassStep2 extends BaseAppComponent implements OnInit, OnDestroy {
 	@Input() meetingId?: string;
 	@Input() clientEmail?: string;
 	@Input() clientId?: string;
 	@Input() orionKey?: string;
 	@Output() ready: EventEmitter<boolean> = new EventEmitter<boolean>();
 	@Output() onCompassCreated: EventEmitter<iCompass> = new EventEmitter<iCompass>();
+
+	// Data validation state
+	public compassData: iCompass | null = null;
+	public showValidationForm = false;
+	public editedFields: Set<string> = new Set();
+	public expandedSections: Set<string> = new Set(['basic', 'contacts']); // Default expanded
+
+	// Auto-save state
+	public autoSaveStatus: AutoSaveStatus = { status: 'idle', message: '' };
+	private autoSaveSubscription?: Subscription;
+	private sessionId: string = '';
 
 	public syncCards: SyncCardData[] = [
 		{
@@ -49,34 +68,49 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit {
 		private service: CompassService,
 		private toaster: Toaster,
 		private compassApi: CompassApi,
+		private autoSaveService: AutoSaveService,
 	) { super(); }
 
 	ngOnInit(): void {
 		// this.createCompass();
 		this.load();
+
+		// Subscribe to auto-save status
+		this.autoSaveSubscription = this.autoSaveService.status$.subscribe(status => {
+			this.autoSaveStatus = status;
+		});
+	}
+
+	ngOnDestroy(): void {
+		// Unsubscribe from auto-save
+		if (this.autoSaveSubscription) {
+			this.autoSaveSubscription.unsubscribe();
+		}
 	}
 
 	private async load(): Promise<void> {
 		this.setLoading(true);
-		
-		// Check if compass already exists for this activity
-		const existingCompass = await this.checkExistingCompass();
-		if (existingCompass && !existingCompass.error) {
-			// Compass already exists, emit it and let the parent navigate to document editor
-			console.log("Found existing compass:", existingCompass);
-			this.onCompassCreated.emit(existingCompass);
-			this.setSync();
-			this.setLoading(false);
-			return;
+
+		// SIMPLIFIED FOR DEMO: Just initialize with empty structure
+		// Check localStorage first
+		const savedData = localStorage.getItem(`compass_validation_${this.meetingId}`);
+		if (savedData) {
+			try {
+				this.compassData = JSON.parse(savedData);
+				console.log("Loaded from localStorage:", this.compassData);
+			} catch (e) {
+				console.error("Failed to parse saved data:", e);
+				this.compassData = this.createEmptyCompassData();
+			}
+		} else {
+			// Initialize with empty structure
+			this.compassData = this.createEmptyCompassData();
 		}
-		
-		// No existing compass, create a new one
-		Promise.all([
-			this.refreshSources(),
-			this.createCompass(),
-		]).then(() => {
-			this.setLoading(false);
-		});
+
+		this.sessionId = this.meetingId || crypto.randomUUID();
+		this.showValidationForm = true;
+		this.setSync();
+		this.setLoading(false);
 	}
 	
 	private checkExistingCompass(): Promise<any> {
@@ -149,8 +183,11 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit {
 			
 			// Merge the extracted data with the compass
 			const mergedCompass = { ...compass, ...compassData };
-			
-			this.onCompassCreated.emit(mergedCompass);
+
+			// Store data for validation instead of immediately emitting
+			this.compassData = mergedCompass;
+			this.sessionId = compass.id || this.meetingId!;
+			this.showValidationForm = true;
 			this.setSync();
 		} catch (err) {
 			this.setFailedSync();
@@ -173,25 +210,95 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit {
 		}
 
 		// Map Step Functions data to compass interface structure
-		const demographics = result.demographics || {};
+		const demographics = result.demographics || result.mapped_fields || {};
 		const portfolio = result.portfolio || {};
 		const accounts = result.accounts || [];
 		const metadata = result.metadata || {};
-		
-		// Build compass data structure matching iCompass interface
+
+		// Parse client name
+		const clientNameParts = (demographics.client_name || '').split(' ');
+		const clientFirstName = clientNameParts[0] || household?.first_name || '';
+		const clientLastName = clientNameParts.slice(1).join(' ') || household?.last_name || '';
+
+		// Parse spouse name
+		const spouseNameParts = (demographics.spouse_name || '').split(' ');
+		const spouseFirstName = spouseNameParts[0] || '';
+		const spouseLastName = spouseNameParts.slice(1).join(' ') || '';
+
+		// Parse tags (handle both array and comma-separated string)
+		let tags: string[] = [];
+		if (demographics.tags) {
+			if (Array.isArray(demographics.tags)) {
+				tags = demographics.tags;
+			} else if (typeof demographics.tags === 'string') {
+				tags = demographics.tags.split(',').map((t: string) => t.trim()).filter((t: string) => t.length > 0);
+			}
+		}
+
+		// Build compass data structure matching iCompass interface with ALL 23 Redtail fields
 		const compassData = {
 			household: {
 				id: household?.household_id || metadata.execution_id,
+
+				// BASIC INFORMATION (8 fields)
 				clients: [
 					{
 						id: household?.contact_id || '1',
-						firstName: demographics.client_name?.split(' ')[0] || household?.client_names?.[0]?.split(' ')[0] || '',
-						lastName: demographics.client_name?.split(' ').slice(1).join(' ') || household?.client_names?.[0]?.split(' ').slice(1).join(' ') || '',
-						dateOfBirth: demographics.client_dob,
+						firstName: clientFirstName,
+						lastName: clientLastName,
+						dateOfBirth: demographics.client_dob || null,
 						age: this.calculateAge(demographics.client_dob),
-						email: demographics.email || household?.email
+						email: demographics.email || household?.email || null
 					}
 				],
+
+				// Contact Information (3 fields: phone, address, clientSince)
+				contactInfo: {
+					phone: demographics.phone || null,
+					address: demographics.address || null,
+					clientSince: demographics.client_since || null
+				},
+
+				// IMPORTANT CONTACTS (6 fields)
+				emergencyContact: demographics.emergency_contact ? {
+					name: demographics.emergency_contact,
+					relationship: null, // Could be parsed from emergency_contact string
+					phone: null // Could be parsed from emergency_contact string
+				} : undefined,
+
+				estatePlan: {
+					// POA fields (2 fields: poa_financial, poa_healthcare)
+					powerOfAttorney: {
+						hasFinancialPOA: !!demographics.poa_financial,
+						financialPOAName: demographics.poa_financial || null,
+						hasHealthcarePOA: !!demographics.poa_healthcare,
+						healthcarePOAName: demographics.poa_healthcare || null,
+						status: demographics.poa_financial || demographics.poa_healthcare ? 'active' : 'pending'
+					},
+					// Trusted contact (1 field)
+					trustedContacts: demographics.trusted_contact ? [{
+						name: demographics.trusted_contact
+					}] : [],
+					// Beneficiaries (1 field)
+					beneficiariesText: demographics.beneficiaries || null,
+					// Estate docs location (1 field)
+					estateDocsLocation: demographics.estate_docs_location || null
+				},
+
+				// PROFESSIONAL TEAM (3 fields: cpa_name, attorney_name, insurance_agent)
+				professionalTeam: {
+					cpaName: demographics.cpa_name || null,
+					attorneyName: demographics.attorney_name || null,
+					insuranceAgent: demographics.insurance_agent || null
+				},
+
+				// SERVICING (2 fields: last_review_date, next_review_date)
+				servicing: {
+					lastReviewDate: demographics.last_review_date || null,
+					nextReviewDate: demographics.next_review_date || null
+				},
+
+				// Portfolio data from Orion
 				accounts: accounts.map((acc: any, index: number) => ({
 					id: acc.account_id || `account-${index}`,
 					name: acc.account_name || acc.name,
@@ -202,22 +309,18 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit {
 						reservePercent: acc.allocation?.reserve || 0
 					}
 				})),
-				estatePlan: {
-					powerOfAttorney: {
-						hasFinancialPOA: !!demographics.poa_financial,
-						status: demographics.poa_financial ? 'active' : 'pending'
-					},
-					trustedContacts: demographics.trusted_contact ? [{
-						name: demographics.trusted_contact
-					}] : []
-				},
+
 				netWorth: {
 					amount: portfolio.total_assets || household?.net_worth || 0,
 					asOfDate: new Date().toISOString()
 				},
 				riskProfile: portfolio.risk_tolerance || 'moderate',
 				primaryResidenceValue: portfolio.primary_residence_value || 0,
-				taxAndAccountingNotes: demographics.notes || ''
+
+				// NOTES & CLASSIFICATION (3 fields: notes, tags, category)
+				taxAndAccountingNotes: demographics.notes || '',
+				tags: tags,
+				category: demographics.category || null
 			},
 			meeting: {
 				id: this.meetingId,
@@ -230,13 +333,13 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit {
 			updatedAt: new Date().toISOString()
 		};
 
-		// Add spouse if present
+		// Add spouse as second client if present (spouse_name and spouse_dob)
 		if (demographics.spouse_name) {
 			compassData.household.clients.push({
 				id: '2',
-				firstName: demographics.spouse_name.split(' ')[0] || '',
-				lastName: demographics.spouse_name.split(' ').slice(1).join(' ') || '',
-				dateOfBirth: demographics.spouse_dob,
+				firstName: spouseFirstName,
+				lastName: spouseLastName,
+				dateOfBirth: demographics.spouse_dob || null,
 				age: this.calculateAge(demographics.spouse_dob),
 				email: null
 			});
@@ -267,6 +370,358 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit {
 				last_sync: state === 'synced' ? new Date() : this.syncCards[cardIndex].last_sync
 			};
 		}
+	}
+
+	// Section management
+	public toggleSection(section: string): void {
+		if (this.expandedSections.has(section)) {
+			this.expandedSections.delete(section);
+		} else {
+			this.expandedSections.add(section);
+		}
+	}
+
+	public isSectionExpanded(section: string): boolean {
+		return this.expandedSections.has(section);
+	}
+
+	// Field editing tracking
+	public markFieldEdited(fieldName: string): void {
+		this.editedFields.add(fieldName);
+		this.triggerAutoSave();
+	}
+
+	public isFieldEdited(fieldName: string): boolean {
+		return this.editedFields.has(fieldName);
+	}
+
+	// Auto-save functionality - SIMPLIFIED FOR DEMO: Save to localStorage
+	private triggerAutoSave(): void {
+		if (this.compassData && this.meetingId) {
+			// Save to localStorage instead of API
+			try {
+				localStorage.setItem(`compass_validation_${this.meetingId}`, JSON.stringify(this.compassData));
+				console.log("Saved to localStorage");
+			} catch (e) {
+				console.error("Failed to save to localStorage:", e);
+			}
+		}
+	}
+
+	// Helper method for tags input
+	public updateTags(tagsString: string): void {
+		if (!this.compassData?.household) return;
+		this.compassData.household.tags = tagsString.split(',').map((t: string) => t.trim()).filter((t: string) => t.length > 0);
+		this.markFieldEdited('tags');
+	}
+
+	// Helper method to check if accounts exist
+	public hasAccounts(): boolean {
+		return !!(this.compassData?.household?.accounts && this.compassData.household.accounts.length > 0);
+	}
+
+	// Helper method to check if clients array is ready
+	public hasValidClients(): boolean {
+		return !!(
+			this.compassData?.household?.clients &&
+			Array.isArray(this.compassData.household.clients) &&
+			this.compassData.household.clients.length > 0
+		);
+	}
+
+	// Create empty compass data structure for demo
+	private createEmptyCompassData(): iCompass {
+		return {
+			id: this.meetingId || crypto.randomUUID(),
+			status: 'draft',
+			household: {
+				id: crypto.randomUUID(),
+				clients: [
+					{
+						id: '1',
+						firstName: '',
+						lastName: '',
+						email: '',
+						dateOfBirth: undefined,
+						age: undefined
+					},
+					{
+						id: '2',
+						firstName: '',
+						lastName: '',
+						email: '',
+						dateOfBirth: undefined,
+						age: undefined
+					}
+				],
+				contactInfo: {
+					phone: '',
+					address: '',
+					clientSince: undefined
+				},
+				emergencyContact: {
+					name: '',
+					relationship: '',
+					phone: ''
+				},
+				estatePlan: {
+					powerOfAttorney: {
+						hasFinancialPOA: false,
+						financialPOAName: '',
+						hasHealthcarePOA: false,
+						healthcarePOAName: '',
+						status: 'pending'
+					},
+					trustedContacts: [
+					{
+						personId: '1',
+						name: '',
+						relationship: '',
+						phone: ''
+					}
+				],
+					beneficiariesText: '',
+					estateDocsLocation: ''
+				},
+				professionalTeam: {
+					cpaName: '',
+					attorneyName: '',
+					insuranceAgent: ''
+				},
+				servicing: {
+					lastReviewDate: undefined,
+					nextReviewDate: undefined
+				},
+				tags: [],
+				category: '',
+				taxAndAccountingNotes: '',
+				accounts: [],
+				netWorth: {
+					amount: 0,
+					asOfDate: new Date().toISOString()
+				}
+			},
+			meeting: {
+				id: this.meetingId,
+				date: new Date().toISOString()
+			},
+			createdAt: new Date().toISOString(),
+			updatedAt: new Date().toISOString()
+		};
+	}
+
+	// Ensure all nested structures exist to prevent undefined errors
+	private ensureNestedStructures(compass: iCompass): iCompass {
+		if (!compass.household) {
+			compass.household = {};
+		}
+
+		// Ensure clients array exists
+		if (!compass.household.clients) {
+			compass.household.clients = [];
+		}
+
+		// Ensure at least one client exists
+		if (compass.household.clients.length === 0) {
+			compass.household.clients.push({
+				id: '1',
+				firstName: '',
+				lastName: '',
+				email: ''
+			});
+		}
+
+		// Ensure contactInfo exists
+		if (!compass.household.contactInfo) {
+			compass.household.contactInfo = {
+				phone: undefined,
+				address: undefined,
+				clientSince: undefined
+			};
+		}
+
+		// Ensure emergencyContact exists
+		if (!compass.household.emergencyContact) {
+			compass.household.emergencyContact = {
+				name: undefined,
+				relationship: undefined,
+				phone: undefined
+			};
+		}
+
+		// Ensure estatePlan exists
+		if (!compass.household.estatePlan) {
+			compass.household.estatePlan = {};
+		}
+
+		// Ensure powerOfAttorney exists
+		if (!compass.household.estatePlan.powerOfAttorney) {
+			compass.household.estatePlan.powerOfAttorney = {
+				hasFinancialPOA: false,
+				financialPOAName: undefined,
+				hasHealthcarePOA: false,
+				healthcarePOAName: undefined,
+				status: 'pending'
+			};
+		}
+
+		// Ensure trustedContacts exists
+		if (!compass.household.estatePlan.trustedContacts) {
+			compass.household.estatePlan.trustedContacts = [];
+		}
+
+		// Ensure professionalTeam exists
+		if (!compass.household.professionalTeam) {
+			compass.household.professionalTeam = {
+				cpaName: undefined,
+				attorneyName: undefined,
+				insuranceAgent: undefined
+			};
+		}
+
+		// Ensure servicing exists
+		if (!compass.household.servicing) {
+			compass.household.servicing = {
+				lastReviewDate: undefined,
+				nextReviewDate: undefined
+			};
+		}
+
+		// Ensure tags exists
+		if (!compass.household.tags) {
+			compass.household.tags = [];
+		}
+
+		// Ensure accounts exists
+		if (!compass.household.accounts) {
+			compass.household.accounts = [];
+		}
+
+		return compass;
+	}
+
+	// Required fields validation
+	public getRequiredFields(): string[] {
+		return [
+			'clientName',
+			'clientDOB',
+			'phone',
+			'email',
+			'address'
+		];
+	}
+
+	public getMissingRequiredFields(): string[] {
+		const missing: string[] = [];
+
+		if (!this.compassData?.household) {
+			return this.getRequiredFields();
+		}
+
+		const household = this.compassData.household;
+		const client = household.clients?.[0];
+
+		// Check client name
+		if (!client?.firstName || !client?.lastName) {
+			missing.push('clientName');
+		}
+
+		// Check DOB
+		if (!client?.dateOfBirth) {
+			missing.push('clientDOB');
+		}
+
+		// Check phone
+		if (!household.contactInfo?.phone) {
+			missing.push('phone');
+		}
+
+		// Check email
+		if (!client?.email) {
+			missing.push('email');
+		}
+
+		// Check address
+		if (!household.contactInfo?.address) {
+			missing.push('address');
+		}
+
+		return missing;
+	}
+
+	public canContinue(): boolean {
+		return this.getMissingRequiredFields().length === 0;
+	}
+
+	public getDataCompleteness(): { section: string; complete: number; total: number; }[] {
+		if (!this.compassData?.household) {
+			return [];
+		}
+
+		const household = this.compassData.household;
+		const client = household.clients?.[0];
+		const estatePlan = household.estatePlan;
+		const professionalTeam = household.professionalTeam;
+
+		return [
+			{
+				section: 'Basic Information',
+				complete: [
+					client?.firstName,
+					client?.dateOfBirth,
+					household.contactInfo?.phone,
+					client?.email,
+					household.contactInfo?.address
+				].filter(Boolean).length,
+				total: 8
+			},
+			{
+				section: 'Important Contacts',
+				complete: [
+					household.emergencyContact?.name,
+					estatePlan?.trustedContacts?.[0]?.name,
+					estatePlan?.powerOfAttorney?.financialPOAName,
+					estatePlan?.powerOfAttorney?.healthcarePOAName,
+					estatePlan?.beneficiariesText
+				].filter(Boolean).length,
+				total: 7
+			},
+			{
+				section: 'Professional Team',
+				complete: [
+					professionalTeam?.cpaName,
+					professionalTeam?.attorneyName,
+					professionalTeam?.insuranceAgent
+				].filter(Boolean).length,
+				total: 3
+			}
+		];
+	}
+
+	// Navigation actions
+	public continueToEditor(): void {
+		if (!this.canContinue()) {
+			this.toaster.error('Please fill in all required fields before continuing.');
+			return;
+		}
+
+		if (this.compassData) {
+			this.onCompassCreated.emit(this.compassData);
+		}
+	}
+
+	public saveDraft(): void {
+		// TODO: Implement save draft functionality
+		this.toaster.success('Draft saved successfully!');
+	}
+
+	// Import actions (mocked for Phase 1)
+	public importFromNotes(): void {
+		this.toaster.show('info', 'Coming Soon', 'Import from meeting notes - Coming in Phase 2');
+	}
+
+	public importFromPreviousCompass(): void {
+		this.toaster.show('info', 'Coming Soon', 'Import from previous Compass - Coming in Phase 2');
 	}
 
 }

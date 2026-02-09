@@ -15,12 +15,14 @@ export interface SyncCardData {
 	imports: [SharedModule, PanelModule],
 	styles: `
 		.source-card {
-			display: flex;
+			display: inline-block;
 			flex-direction: column;
 			align-items: flex-start;
 			height: 140px;
 			background-color: #F3FBF6;
 			border: 1px solid green;
+			width: 25%;
+			margin-right: 2rem;
 			.source-header {
 				width: 100%;
 				display: flex;

@@ -304,7 +304,7 @@ class AITopicGenerator:
         return {
             "department": TopicDepartment.GROWTH.value,
             "title": "Growth Department: Portfolio Review & Strategy",
-            "description": f"Comprehensive review of {client_info['client_name']}'s investment portfolio and growth strategy",
+            "description": "Comprehensive review of investment portfolio and growth strategy",
             "talking_points": talking_points,
             "compliance_checks": compliance_checks,
             "priority": TopicPriority.HIGH.value,
@@ -668,8 +668,8 @@ class AITopicGenerator:
         client_info: Dict[str, Any]
     ) -> str:
         """Generate contextual notes for a topic."""
-        
-        notes = f"Topic generated for {client_info['client_name']}. "
+
+        notes = "Topic generated for this client. "
         
         if topic["priority"] == TopicPriority.CRITICAL.value:
             notes += "This topic requires immediate attention. "

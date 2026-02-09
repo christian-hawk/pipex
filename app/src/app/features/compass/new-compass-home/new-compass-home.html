@@ -11,7 +11,7 @@
 			(action)="backToDashboard()"
 		/>	
 	</div>
-	<app-new-compass-steps [currentStep]="step" />
+	<app-new-compass-steps [currentStep]="step" (stepClicked)="goToStep($event)" />
 	<div class="compass-content">
 		@switch (step) {
 			@case(1) {

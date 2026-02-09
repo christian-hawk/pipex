@@ -324,50 +324,70 @@ async def export_compass_excel(
 ):
     """Export a compass document to Excel format."""
     from fastapi.responses import StreamingResponse
+    from fastapi import HTTPException
+    from src.db.models.external_data.meetings import Meeting
     import io
-    
+
+    snapshot = None
+
     try:
-        # Try to find compass by report_id
+        # Try to find compass by report_id (UUID)
         report_id = UUID(session_id)
         snapshot = db.query(CompassSnapshot).filter(
             CompassSnapshot.report_id == report_id
         ).first()
-        
-        if not snapshot:
-            return {"error": "Compass not found", "session_id": session_id}
-        
-        # Get compass data from snapshot
-        compass_data = snapshot.payload or {}
-        compass_data["id"] = str(snapshot.report_id)
-        compass_data["status"] = snapshot.status
-        compass_data["createdAt"] = snapshot.created_at.isoformat() if snapshot.created_at else None
-        compass_data["updatedAt"] = snapshot.updated_at.isoformat() if snapshot.updated_at else None
-        
-        # Generate Excel file
-        excel_bytes = excel_export_service.generate_compass_excel(compass_data)
-        
-        # Create a streaming response
-        output = io.BytesIO(excel_bytes)
-        output.seek(0)
-        
-        filename = f"compass_{session_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.xlsx"
-        
-        return StreamingResponse(
-            output,
-            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            headers={
-                "Content-Disposition": f"attachment; filename={filename}"
-            }
-        )
-        
     except ValueError:
-        return {"error": "Invalid session ID format", "session_id": session_id}
+        # session_id is not a UUID, might be a meeting_id or external_event_id
+        try:
+            # Try as UUID meeting_id
+            meeting_id = UUID(session_id)
+            snapshot = db.query(CompassSnapshot).filter(
+                CompassSnapshot.meeting_id == meeting_id
+            ).order_by(CompassSnapshot.updated_at.desc()).first()
+        except ValueError:
+            # Not a UUID - try as external_event_id
+            meeting = db.query(Meeting).filter(
+                Meeting.external_event_id == session_id
+            ).order_by(Meeting.meeting_date.desc()).first()
+
+            if meeting:
+                snapshot = db.query(CompassSnapshot).filter(
+                    CompassSnapshot.meeting_id == meeting.meeting_id
+                ).order_by(CompassSnapshot.updated_at.desc()).first()
+
+    if not snapshot:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No compass found for session {session_id}. Please save the compass before exporting."
+        )
+
+    # Get compass data from snapshot
+    compass_data = snapshot.payload or {}
+    compass_data["id"] = str(snapshot.report_id)
+    compass_data["status"] = snapshot.status
+    compass_data["createdAt"] = snapshot.created_at.isoformat() if snapshot.created_at else None
+    compass_data["updatedAt"] = snapshot.updated_at.isoformat() if snapshot.updated_at else None
+
+    # Generate Excel file
+    try:
+        excel_bytes = excel_export_service.generate_compass_excel(compass_data)
     except Exception as e:
-        logger.error(f"Error exporting Excel: {str(e)}")
-        return {
-            "error": "Failed to export Excel",
-            "details": str(e)
+        logger.error(f"Error generating Excel: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to generate Excel: {str(e)}")
+
+    # Create a streaming response
+    output = io.BytesIO(excel_bytes)
+    output.seek(0)
+
+    filename = f"compass_{session_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.xlsx"
+
+    return StreamingResponse(
+        output,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={
+            "Content-Disposition": f"attachment; filename={filename}"
         }
+    )
 
 
 @router.get("/compass/{session_id}/export/word")
@@ -377,50 +397,69 @@ async def export_compass_word(
 ):
     """Export a compass document to Word format."""
     from fastapi.responses import StreamingResponse
+    from fastapi import HTTPException
+    from src.db.models.external_data.meetings import Meeting
     import io
 
+    snapshot = None
+
     try:
-        # Try to find compass by report_id
+        # Try to find compass by report_id (UUID)
         report_id = UUID(session_id)
         snapshot = db.query(CompassSnapshot).filter(
             CompassSnapshot.report_id == report_id
         ).first()
+    except ValueError:
+        # session_id is not a UUID, might be a meeting_id or external_event_id
+        try:
+            meeting_id = UUID(session_id)
+            snapshot = db.query(CompassSnapshot).filter(
+                CompassSnapshot.meeting_id == meeting_id
+            ).order_by(CompassSnapshot.updated_at.desc()).first()
+        except ValueError:
+            # Not a UUID - try as external_event_id
+            meeting = db.query(Meeting).filter(
+                Meeting.external_event_id == session_id
+            ).order_by(Meeting.meeting_date.desc()).first()
 
-        if not snapshot:
-            return {"error": "Compass not found", "session_id": session_id}
+            if meeting:
+                snapshot = db.query(CompassSnapshot).filter(
+                    CompassSnapshot.meeting_id == meeting.meeting_id
+                ).order_by(CompassSnapshot.updated_at.desc()).first()
 
-        # Get compass data from snapshot
-        compass_data = snapshot.payload or {}
-        compass_data["id"] = str(snapshot.report_id)
-        compass_data["status"] = snapshot.status
-        compass_data["createdAt"] = snapshot.created_at.isoformat() if snapshot.created_at else None
-        compass_data["updatedAt"] = snapshot.updated_at.isoformat() if snapshot.updated_at else None
-
-        # Generate Word file
-        word_bytes = word_export_service.generate_compass_word(compass_data)
-
-        # Create a streaming response
-        output = io.BytesIO(word_bytes)
-        output.seek(0)
-
-        filename = f"compass_{session_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.docx"
-
-        return StreamingResponse(
-            output,
-            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            headers={
-                "Content-Disposition": f"attachment; filename={filename}"
-            }
+    if not snapshot:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No compass found for session {session_id}. Please save the compass before exporting."
         )
 
-    except ValueError:
-        return {"error": "Invalid session ID format", "session_id": session_id}
+    # Get compass data from snapshot
+    compass_data = snapshot.payload or {}
+    compass_data["id"] = str(snapshot.report_id)
+    compass_data["status"] = snapshot.status
+    compass_data["createdAt"] = snapshot.created_at.isoformat() if snapshot.created_at else None
+    compass_data["updatedAt"] = snapshot.updated_at.isoformat() if snapshot.updated_at else None
+
+    # Generate Word file
+    try:
+        word_bytes = word_export_service.generate_compass_word(compass_data)
     except Exception as e:
-        logger.error(f"Error exporting Word: {str(e)}")
-        return {
-            "error": "Failed to export Word",
-            "details": str(e)
+        logger.error(f"Error generating Word: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to generate Word: {str(e)}")
+
+    # Create a streaming response
+    output = io.BytesIO(word_bytes)
+    output.seek(0)
+
+    filename = f"compass_{session_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.docx"
+
+    return StreamingResponse(
+        output,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={
+            "Content-Disposition": f"attachment; filename={filename}"
         }
+    )
 
 
 @router.get("/compass/{session_id}/export/both")
@@ -430,67 +469,86 @@ async def export_compass_both(
 ):
     """Export a compass document to both Word and Excel formats as a ZIP file."""
     from fastapi.responses import StreamingResponse
+    from fastapi import HTTPException
+    from src.db.models.external_data.meetings import Meeting
     import io
     import zipfile
 
+    snapshot = None
+
     try:
-        # Try to find compass by report_id
+        # Try to find compass by report_id (UUID)
         report_id = UUID(session_id)
         snapshot = db.query(CompassSnapshot).filter(
             CompassSnapshot.report_id == report_id
         ).first()
+    except ValueError:
+        # session_id is not a UUID, might be a meeting_id or external_event_id
+        try:
+            meeting_id = UUID(session_id)
+            snapshot = db.query(CompassSnapshot).filter(
+                CompassSnapshot.meeting_id == meeting_id
+            ).order_by(CompassSnapshot.updated_at.desc()).first()
+        except ValueError:
+            # Not a UUID - try as external_event_id
+            meeting = db.query(Meeting).filter(
+                Meeting.external_event_id == session_id
+            ).order_by(Meeting.meeting_date.desc()).first()
 
-        if not snapshot:
-            return {"error": "Compass not found", "session_id": session_id}
+            if meeting:
+                snapshot = db.query(CompassSnapshot).filter(
+                    CompassSnapshot.meeting_id == meeting.meeting_id
+                ).order_by(CompassSnapshot.updated_at.desc()).first()
 
-        # Get compass data from snapshot
-        compass_data = snapshot.payload or {}
-        compass_data["id"] = str(snapshot.report_id)
-        compass_data["status"] = snapshot.status
-        compass_data["createdAt"] = snapshot.created_at.isoformat() if snapshot.created_at else None
-        compass_data["updatedAt"] = snapshot.updated_at.isoformat() if snapshot.updated_at else None
-
-        # Generate both files
-        word_bytes = word_export_service.generate_compass_word(compass_data)
-        excel_bytes = excel_export_service.generate_compass_excel(compass_data)
-
-        # Create ZIP file
-        zip_buffer = io.BytesIO()
-        with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zip_file:
-            timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-
-            # Add Word file
-            zip_file.writestr(
-                f"compass_{session_id}_{timestamp}.docx",
-                word_bytes
-            )
-
-            # Add Excel file
-            zip_file.writestr(
-                f"compass_{session_id}_{timestamp}.xlsx",
-                excel_bytes
-            )
-
-        zip_buffer.seek(0)
-
-        filename = f"compass_{session_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.zip"
-
-        return StreamingResponse(
-            zip_buffer,
-            media_type="application/zip",
-            headers={
-                "Content-Disposition": f"attachment; filename={filename}"
-            }
+    if not snapshot:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No compass found for session {session_id}. Please save the compass before exporting."
         )
 
-    except ValueError:
-        return {"error": "Invalid session ID format", "session_id": session_id}
+    # Get compass data from snapshot
+    compass_data = snapshot.payload or {}
+    compass_data["id"] = str(snapshot.report_id)
+    compass_data["status"] = snapshot.status
+    compass_data["createdAt"] = snapshot.created_at.isoformat() if snapshot.created_at else None
+    compass_data["updatedAt"] = snapshot.updated_at.isoformat() if snapshot.updated_at else None
+
+    # Generate both files
+    try:
+        word_bytes = word_export_service.generate_compass_word(compass_data)
+        excel_bytes = excel_export_service.generate_compass_excel(compass_data)
     except Exception as e:
-        logger.error(f"Error exporting both formats: {str(e)}")
-        return {
-            "error": "Failed to export both formats",
-            "details": str(e)
+        logger.error(f"Error generating export files: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to generate export files: {str(e)}")
+
+    # Create ZIP file
+    zip_buffer = io.BytesIO()
+    with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zip_file:
+        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+
+        # Add Word file
+        zip_file.writestr(
+            f"compass_{session_id}_{timestamp}.docx",
+            word_bytes
+        )
+
+        # Add Excel file
+        zip_file.writestr(
+            f"compass_{session_id}_{timestamp}.xlsx",
+            excel_bytes
+        )
+
+    zip_buffer.seek(0)
+
+    filename = f"compass_{session_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.zip"
+
+    return StreamingResponse(
+        zip_buffer,
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f"attachment; filename={filename}"
         }
+    )
 
 
 # ========== Additional endpoints ==========

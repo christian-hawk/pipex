@@ -1,22 +1,617 @@
 <app-window
-	title="Data Sync Status"
-	[icon]="['fas', 'refresh']"
+	title="Data Validation"
+	[icon]="['fas', 'check-square']"
 	iconColor="blue"
 >
 	<div class="panel-content step-2">
-		<div class="header-action" style="display: none;">
-			<app-button
-				type="primary"
-				icon="refresh"
-				caption="Sync All Sources"
-				(action)="refreshSources()"
-			/>
-		</div>
-		<div class="sources">
-			@for (sync of syncCards; track $index) {
-				<app-sync-card [data]="sync" />
-			}
-		</div>
-	</div>
+		<!-- Auto-save Status Indicator -->
+		@if(showValidationForm && autoSaveStatus.status !== 'idle') {
+			<div class="auto-save-indicator" [class.saving]="autoSaveStatus.status === 'saving'" [class.saved]="autoSaveStatus.status === 'saved'" [class.error]="autoSaveStatus.status === 'error'">
+				@if(autoSaveStatus.status === 'saving') {
+					<fa-icon [icon]="['fas', 'circle-notch']" class="fa-spin"></fa-icon>
+					<span>Saving...</span>
+				}
+				@if(autoSaveStatus.status === 'saved') {
+					<fa-icon [icon]="['fas', 'check-circle']"></fa-icon>
+					<span>Saved</span>
+				}
+				@if(autoSaveStatus.status === 'error') {
+					<fa-icon [icon]="['fas', 'exclamation-circle']"></fa-icon>
+					<span>Save failed</span>
+				}
+			</div>
+		}
 
+		<!-- Loading State -->
+		@if(loading) {
+			<div class="loading-state">
+				<app-loading />
+				<p>Syncing data from Redtail and Orion...</p>
+			</div>
+		}
+
+		<!-- Data Sources Section (Collapsible) -->
+		@if(showValidationForm && compassData) {
+			<div class="data-sources-section">
+				<div class="section-header collapsible" (click)="toggleSection('sources')">
+					<fa-icon [icon]="isSectionExpanded('sources') ? ['fas', 'chevron-down'] : ['fas', 'chevron-right']"></fa-icon>
+					<h3>Data Sources</h3>
+					<span class="section-badge">Synced</span>
+				</div>
+
+				@if(isSectionExpanded('sources')) {
+					<div class="section-content">
+						<div class="sources-grid">
+							@for (sync of syncCards; track $index) {
+								<app-sync-card [data]="sync" />
+							}
+						</div>
+
+						<div class="import-actions">
+							<button class="btn btn-outline-secondary btn-sm" (click)="importFromNotes()" disabled>
+								<fa-icon [icon]="['fas', 'file-upload']"></fa-icon>
+								Import from Meeting Notes
+								<span class="badge-coming-soon">Phase 2</span>
+							</button>
+							<button class="btn btn-outline-secondary btn-sm" (click)="importFromPreviousCompass()" disabled>
+								<fa-icon [icon]="['fas', 'history']"></fa-icon>
+								Import from Previous Compass
+								<span class="badge-coming-soon">Phase 2</span>
+							</button>
+						</div>
+					</div>
+				}
+			</div>
+
+			<!-- Validation Form -->
+			@if(hasValidClients()) {
+			<form #validationForm="ngForm" class="validation-form">
+
+				<!-- Section 1: Basic Information -->
+				<div class="validation-section">
+					<div class="section-header collapsible" (click)="toggleSection('basic')">
+						<fa-icon [icon]="isSectionExpanded('basic') ? ['fas', 'chevron-down'] : ['fas', 'chevron-right']"></fa-icon>
+						<h3>Basic Information</h3>
+						<span class="section-badge required">Required</span>
+					</div>
+
+					@if(isSectionExpanded('basic')) {
+						<div class="section-content">
+							<div class="field-grid">
+								<!-- Client Name -->
+								<div class="field-row">
+									<label class="field-label">
+										Client Name <span class="required-indicator">*</span>
+									</label>
+									<div class="field-input-group">
+										<input
+											type="text"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.clients![0].firstName"
+											name="clientFirstName"
+											placeholder="First Name"
+											required
+											(ngModelChange)="markFieldEdited('clientName')"
+										/>
+										<input
+											type="text"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.clients![0].lastName"
+											name="clientLastName"
+											placeholder="Last Name"
+											required
+											(ngModelChange)="markFieldEdited('clientName')"
+										/>
+										<!-- <span class="data-source">From Redtail</span> -->
+									</div>
+								</div>
+
+								<!-- Spouse Name -->
+								<div class="field-row">
+									<label class="field-label">Spouse/Partner Name</label>
+									<div class="field-input-group">
+										<input
+											type="text"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.clients![1]!.firstName"
+											name="spouseFirstName"
+											placeholder="First Name"
+											(ngModelChange)="markFieldEdited('spouseName')"
+										/>
+										<input
+											type="text"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.clients![1]!.lastName"
+											name="spouseLastName"
+											placeholder="Last Name"
+											(ngModelChange)="markFieldEdited('spouseName')"
+										/>
+										<!-- <span class="data-source">From Redtail</span> -->
+									</div>
+								</div>
+
+								<!-- Client DOB -->
+								<div class="field-row">
+									<label class="field-label">
+										Client Date of Birth <span class="required-indicator">*</span>
+									</label>
+									<div class="field-input-group">
+										<input
+											type="date"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.clients![0].dateOfBirth"
+											name="clientDOB"
+											required
+											(ngModelChange)="markFieldEdited('clientDOB')"
+										/>
+										<!-- <span class="data-source">From Redtail</span> -->
+									</div>
+								</div>
+
+								<!-- Spouse DOB -->
+								<div class="field-row">
+									<label class="field-label">Spouse Date of Birth</label>
+									<div class="field-input-group">
+										<input
+											type="date"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.clients![1]!.dateOfBirth"
+											name="spouseDOB"
+											(ngModelChange)="markFieldEdited('spouseDOB')"
+										/>
+										<!-- <span class="data-source">From Redtail</span> -->
+									</div>
+								</div>
+
+								<!-- Phone -->
+								<div class="field-row">
+									<label class="field-label">
+										Phone <span class="required-indicator">*</span>
+									</label>
+									<div class="field-input-group">
+										<input
+											type="tel"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.contactInfo!.phone"
+											name="phone"
+											placeholder="(555) 123-4567"
+											required
+											(ngModelChange)="markFieldEdited('phone')"
+										/>
+										<!-- <span class="data-source">From Redtail</span> -->
+									</div>
+								</div>
+
+								<!-- Email -->
+								<div class="field-row">
+									<label class="field-label">
+										Email <span class="required-indicator">*</span>
+									</label>
+									<div class="field-input-group">
+										<input
+											type="email"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.clients![0].email"
+											name="email"
+											placeholder="client@email.com"
+											required
+											(ngModelChange)="markFieldEdited('email')"
+										/>
+										<!-- <span class="data-source">From Redtail</span> -->
+									</div>
+								</div>
+
+								<!-- Address -->
+								<div class="field-row full-width">
+									<label class="field-label">
+										Address <span class="required-indicator">*</span>
+									</label>
+									<div class="field-input-group">
+										<textarea
+											class="form-control" pInputTextarea
+											[(ngModel)]="compassData.household!.contactInfo!.address"
+											name="address"
+											rows="2"
+											placeholder="123 Main Street, City, State, ZIP"
+											required
+											(ngModelChange)="markFieldEdited('address')"
+										></textarea>
+										<!-- <span class="data-source">From Redtail</span> -->
+									</div>
+								</div>
+
+								<!-- Client Since -->
+								<div class="field-row">
+									<label class="field-label">Client Since</label>
+									<div class="field-input-group">
+										<input
+											type="date"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.contactInfo!.clientSince"
+											name="clientSince"
+											(ngModelChange)="markFieldEdited('clientSince')"
+										/>
+										<!-- <span class="data-source">From Redtail</span> -->
+									</div>
+								</div>
+							</div>
+						</div>
+					}
+				</div>
+
+				<!-- Section 2: Important Contacts -->
+				<div class="validation-section">
+					<div class="section-header collapsible" (click)="toggleSection('contacts')">
+						<fa-icon [icon]="isSectionExpanded('contacts') ? ['fas', 'chevron-down'] : ['fas', 'chevron-right']"></fa-icon>
+						<h3>Important Contacts</h3>
+						<span class="section-badge important">Important</span>
+					</div>
+
+					@if(isSectionExpanded('contacts')) {
+						<div class="section-content">
+							<div class="field-grid">
+								<!-- Emergency Contact -->
+								<div class="field-row full-width">
+									<label class="field-label">
+										<fa-icon [icon]="['fas', 'exclamation-triangle']" class="warning-icon"></fa-icon>
+										Emergency Contact
+									</label>
+									<div class="field-input-group">
+										<input
+											type="text"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.emergencyContact!.name"
+											name="emergencyContact"
+											placeholder="Name - Relationship - Phone"
+											(ngModelChange)="markFieldEdited('emergencyContact')"
+										/>
+										<!-- <span class="data-source">From Redtail UDFs</span> -->
+									</div>
+								</div>
+
+								<!-- Trusted Contact -->
+								<div class="field-row full-width">
+									<label class="field-label">
+										<fa-icon [icon]="['fas', 'user-shield']" class="warning-icon"></fa-icon>
+										Trusted Contact
+									</label>
+									<div class="field-input-group">
+										<input
+											type="text"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.estatePlan!.trustedContacts![0]!.name"
+											name="trustedContact"
+											placeholder="Name - Relationship - Phone"
+											(ngModelChange)="markFieldEdited('trustedContact')"
+										/>
+										<!-- <span class="data-source">From Redtail</span> -->
+									</div>
+								</div>
+
+								<!-- POA Financial -->
+								<div class="field-row">
+									<label class="field-label">
+										<fa-icon [icon]="['fas', 'file-signature']" class="warning-icon"></fa-icon>
+										Power of Attorney (Financial)
+									</label>
+									<div class="field-input-group">
+										<input
+											type="text"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.estatePlan!.powerOfAttorney!.financialPOAName"
+											name="poaFinancial"
+											placeholder="Name"
+											(ngModelChange)="markFieldEdited('poaFinancial')"
+										/>
+										<!-- <span class="data-source">From Redtail UDFs</span> -->
+									</div>
+								</div>
+
+								<!-- POA Healthcare -->
+								<div class="field-row">
+									<label class="field-label">
+										<fa-icon [icon]="['fas', 'heartbeat']" class="warning-icon"></fa-icon>
+										Power of Attorney (Healthcare)
+									</label>
+									<div class="field-input-group">
+										<input
+											type="text"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.estatePlan!.powerOfAttorney!.healthcarePOAName"
+											name="poaHealthcare"
+											placeholder="Name"
+											(ngModelChange)="markFieldEdited('poaHealthcare')"
+										/>
+										<!-- <span class="data-source">From Redtail UDFs</span> -->
+									</div>
+								</div>
+
+								<!-- Beneficiaries -->
+								<div class="field-row full-width">
+									<label class="field-label">
+										<fa-icon [icon]="['fas', 'users']" class="warning-icon"></fa-icon>
+										Beneficiaries
+									</label>
+									<div class="field-input-group">
+										<textarea
+											class="form-control" pInputTextarea
+											[(ngModel)]="compassData.household!.estatePlan!.beneficiariesText"
+											name="beneficiaries"
+											rows="2"
+											placeholder="Spouse 50%, Child 1 25%, Child 2 25%"
+											(ngModelChange)="markFieldEdited('beneficiaries')"
+										></textarea>
+										<!-- <span class="data-source">From Redtail UDFs</span> -->
+									</div>
+								</div>
+
+								<!-- Estate Docs Location -->
+								<div class="field-row full-width">
+									<label class="field-label">Estate Documents Location</label>
+									<div class="field-input-group">
+										<input
+											type="text"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.estatePlan!.estateDocsLocation"
+											name="estateDocsLocation"
+											placeholder="Home safe, attorney office, etc."
+											(ngModelChange)="markFieldEdited('estateDocsLocation')"
+										/>
+										<!-- <span class="data-source">From Redtail UDFs</span> -->
+									</div>
+								</div>
+							</div>
+						</div>
+					}
+				</div>
+
+				<!-- Section 3: Professional Team -->
+				<div class="validation-section">
+					<div class="section-header collapsible" (click)="toggleSection('professional')">
+						<fa-icon [icon]="isSectionExpanded('professional') ? ['fas', 'chevron-down'] : ['fas', 'chevron-right']"></fa-icon>
+						<h3>Professional Team</h3>
+					</div>
+
+					@if(isSectionExpanded('professional')) {
+						<div class="section-content">
+							<div class="field-grid">
+								<!-- CPA Name -->
+								<div class="field-row">
+									<label class="field-label">CPA / Accountant</label>
+									<div class="field-input-group">
+										<input
+											type="text"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.professionalTeam!.cpaName"
+											name="cpaName"
+											placeholder="CPA Name or Firm"
+											(ngModelChange)="markFieldEdited('cpaName')"
+										/>
+										<!-- <span class="data-source">From Redtail</span> -->
+									</div>
+								</div>
+
+								<!-- Attorney Name -->
+								<div class="field-row">
+									<label class="field-label">Attorney</label>
+									<div class="field-input-group">
+										<input
+											type="text"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.professionalTeam!.attorneyName"
+											name="attorneyName"
+											placeholder="Attorney Name or Law Firm"
+											(ngModelChange)="markFieldEdited('attorneyName')"
+										/>
+										<!-- <span class="data-source">From Redtail</span> -->
+									</div>
+								</div>
+
+								<!-- Insurance Agent -->
+								<div class="field-row">
+									<label class="field-label">Insurance Agent</label>
+									<div class="field-input-group">
+										<input
+											type="text"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.professionalTeam!.insuranceAgent"
+											name="insuranceAgent"
+											placeholder="Agent Name or Agency"
+											(ngModelChange)="markFieldEdited('insuranceAgent')"
+										/>
+										<!-- <span class="data-source">From Redtail</span> -->
+									</div>
+								</div>
+							</div>
+						</div>
+					}
+				</div>
+
+				<!-- Section 4: Servicing Information -->
+				<div class="validation-section">
+					<div class="section-header collapsible" (click)="toggleSection('servicing')">
+						<fa-icon [icon]="isSectionExpanded('servicing') ? ['fas', 'chevron-down'] : ['fas', 'chevron-right']"></fa-icon>
+						<h3>Servicing Information</h3>
+					</div>
+
+					@if(isSectionExpanded('servicing')) {
+						<div class="section-content">
+							<div class="field-grid">
+								<!-- Last Review Date -->
+								<div class="field-row">
+									<label class="field-label">Last Review Date</label>
+									<div class="field-input-group">
+										<input
+											type="date"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.servicing!.lastReviewDate"
+											name="lastReviewDate"
+											(ngModelChange)="markFieldEdited('lastReviewDate')"
+										/>
+										<!-- <span class="data-source">From Redtail</span> -->
+									</div>
+								</div>
+
+								<!-- Next Review Date -->
+								<div class="field-row">
+									<label class="field-label">Next Review Date</label>
+									<div class="field-input-group">
+										<input
+											type="date"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.servicing!.nextReviewDate"
+											name="nextReviewDate"
+											(ngModelChange)="markFieldEdited('nextReviewDate')"
+										/>
+										<!-- <span class="data-source">From Redtail</span> -->
+									</div>
+								</div>
+							</div>
+						</div>
+					}
+				</div>
+
+				<!-- Section 5: Notes & Classification -->
+				<div class="validation-section">
+					<div class="section-header collapsible" (click)="toggleSection('notes')">
+						<fa-icon [icon]="isSectionExpanded('notes') ? ['fas', 'chevron-down'] : ['fas', 'chevron-right']"></fa-icon>
+						<h3>Notes & Classification</h3>
+					</div>
+
+					@if(isSectionExpanded('notes')) {
+						<div class="section-content">
+							<div class="field-grid">
+								<!-- Notes -->
+								<div class="field-row full-width">
+									<label class="field-label">Notes</label>
+									<div class="field-input-group">
+										<textarea
+											class="form-control" pInputTextarea
+											[(ngModel)]="compassData.household!.taxAndAccountingNotes"
+											name="notes"
+											rows="4"
+											placeholder="General notes about the client..."
+											(ngModelChange)="markFieldEdited('notes')"
+										></textarea>
+										<!-- <span class="data-source">From Redtail</span> -->
+									</div>
+								</div>
+
+								<!-- Tags -->
+								<div class="field-row">
+									<label class="field-label">Tags</label>
+									<div class="field-input-group">
+										<input
+											type="text"
+											class="form-control" pInputText
+											[ngModel]="compassData.household!.tags?.join(', ')"
+											(ngModelChange)="updateTags($event)"
+											name="tags"
+											placeholder="VIP, Tax Sensitive, Quarterly Review"
+										/>
+										<!-- <span class="data-source">From Redtail</span> -->
+									</div>
+								</div>
+
+								<!-- Category -->
+								<div class="field-row">
+									<label class="field-label">Category</label>
+									<div class="field-input-group">
+										<select
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.category"
+											name="category"
+											(ngModelChange)="markFieldEdited('category')"
+										>
+											<option value="">Select category...</option>
+											<option value="Retirement">Retirement</option>
+											<option value="Accumulation">Accumulation</option>
+											<option value="Distribution">Distribution</option>
+											<option value="Estate Planning">Estate Planning</option>
+											<option value="Tax Planning">Tax Planning</option>
+										</select>
+										<!-- <span class="data-source">From Redtail</span> -->
+									</div>
+								</div>
+							</div>
+						</div>
+					}
+				</div>
+
+				<!-- Section 6: Portfolio Summary (Read-Only) -->
+				<div class="validation-section">
+					<div class="section-header collapsible" (click)="toggleSection('portfolio')">
+						<fa-icon [icon]="isSectionExpanded('portfolio') ? ['fas', 'chevron-down'] : ['fas', 'chevron-right']"></fa-icon>
+						<h3>Portfolio Summary</h3>
+						<span class="section-badge">From Orion</span>
+					</div>
+
+					@if(isSectionExpanded('portfolio')) {
+						<div class="section-content">
+							<div class="portfolio-summary">
+								<div class="summary-row">
+									<span class="label">Total AUM:</span>
+									<span class="value">${{compassData.household?.netWorth?.amount || 0 | number:'1.2-2'}}</span>
+								</div>
+
+								@if(hasAccounts()) {
+									<div class="accounts-list">
+										<h4>Accounts</h4>
+										@for(account of compassData.household?.accounts; track account.id) {
+											<div class="account-item">
+												<span class="account-name">{{account.name}}</span>
+												<span class="account-balance">${{account.balance || 0 | number:'1.2-2'}}</span>
+											</div>
+										}
+									</div>
+								}
+							</div>
+						</div>
+					}
+				</div>
+
+			</form>
+			}
+
+			<!-- Data Completeness Summary -->
+			<div class="completeness-summary">
+				<h3>Data Completeness</h3>
+				@for(section of getDataCompleteness(); track section.section) {
+					<div class="completeness-row">
+						@if(section.complete === section.total) {
+							<fa-icon [icon]="['fas', 'check-circle']" class="status-icon complete"></fa-icon>
+						} @else {
+							<fa-icon [icon]="['fas', 'exclamation-circle']" class="status-icon incomplete"></fa-icon>
+						}
+						<span class="section-name">{{section.section}}:</span>
+						<span class="section-progress">{{section.complete}}/{{section.total}} fields</span>
+					</div>
+				}
+
+				@if(!canContinue()) {
+					<div class="validation-error">
+						<fa-icon [icon]="['fas', 'exclamation-triangle']"></fa-icon>
+						<strong>Required fields missing:</strong> Please fill in all required fields marked with *
+					</div>
+				}
+			</div>
+
+			<!-- Action Buttons -->
+			<div class="action-buttons">
+				<button type="button" class="btn btn-outline-secondary" (click)="saveDraft()">
+					<fa-icon [icon]="['fas', 'save']"></fa-icon>
+					Save Draft
+				</button>
+				<button
+					type="button"
+					class="btn btn-primary"
+					(click)="continueToEditor()"
+					[disabled]="!canContinue()"
+				>
+					<fa-icon [icon]="['fas', 'arrow-right']"></fa-icon>
+					Continue to Meeting Prep
+				</button>
+			</div>
+		}
+	</div>
 </app-window>
