@@ -54,6 +54,7 @@ export class AdvisorsChips extends BaseAppComponent implements OnInit {
 	}
 
 	private checkSelected() {
+		this.advisors.forEach(adv => adv.selected = false);
 		this.selected.forEach(advisor => {
 			const idx = this.advisors.findIndex(a => a.userId === advisor.userId);
 			if (idx > -1) this.advisors[idx].selected = true;
