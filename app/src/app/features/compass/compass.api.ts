@@ -18,8 +18,10 @@ export class CompassApi extends BaseApi {
 		return this.patch(url, data);
 	}
 
-	public getAdvisors(): Observable<string[]> {
-		return this.get(this.url("team/advisors"));
+public getAdvisors(role?: string): Observable<any> {
+		let url = this.url("team-members");
+		if(role) url = url.params({ role });
+		return this.get(url);
 	}
 
 }
