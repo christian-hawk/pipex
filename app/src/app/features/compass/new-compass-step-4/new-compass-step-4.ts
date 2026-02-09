@@ -17,7 +17,8 @@ export class NewCompassStep4 implements OnInit {
   @Input() compass: any;
   loading = false;
   compassId: string = '';
-  pdfAvailable = false;  // Set to true when PDF export is implemented
+  selectedTab: 'v2' | 'v1' = 'v2';  // Default to Compass 2.0
+  pdfAvailable = false;  // Deprecated - replaced with Word export
   emailAvailable = false;  // Set to true when email feature is implemented
   
   constructor(
@@ -88,17 +89,96 @@ export class NewCompassStep4 implements OnInit {
     });
   }
   
-  exportPDF(): void {
-    if (!this.pdfAvailable) return;
-    
-    // TODO: Implement PDF export
-    console.log('PDF export not yet implemented');
-    alert('PDF export coming soon!');
+  exportWord(): void {
+    if (!this.compassId) {
+      alert('No compass ID available');
+      return;
+    }
+
+    this.loading = true;
+    this.compassApi.exportWord(this.compassId).subscribe({
+      next: (response: any) => {
+        let blob: Blob;
+        if (response instanceof Blob) {
+          blob = response;
+        } else {
+          blob = new Blob([response], {
+            type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+          });
+        }
+
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `compass_${this.compassId}_${new Date().toISOString().split('T')[0]}.docx`;
+
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        window.URL.revokeObjectURL(url);
+
+        console.log('Word export completed successfully');
+        this.loading = false;
+      },
+      error: (error) => {
+        console.error('Error exporting Word:', error);
+        alert('Failed to export Word file. Please try again.');
+        this.loading = false;
+      }
+    });
   }
-  
+
+  exportBoth(): void {
+    if (!this.compassId) {
+      alert('No compass ID available');
+      return;
+    }
+
+    this.loading = true;
+    this.compassApi.exportBoth(this.compassId).subscribe({
+      next: (response: any) => {
+        let blob: Blob;
+        if (response instanceof Blob) {
+          blob = response;
+        } else {
+          blob = new Blob([response], { type: 'application/zip' });
+        }
+
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `compass_${this.compassId}_${new Date().toISOString().split('T')[0]}.zip`;
+
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        window.URL.revokeObjectURL(url);
+
+        console.log('Both formats export completed successfully');
+        this.loading = false;
+      },
+      error: (error) => {
+        console.error('Error exporting both formats:', error);
+        alert('Failed to export files. Please try again.');
+        this.loading = false;
+      }
+    });
+  }
+
+  selectTab(tab: 'v2' | 'v1'): void {
+    this.selectedTab = tab;
+  }
+
+  exportPDF(): void {
+    // Deprecated - redirects to Word export
+    this.exportWord();
+  }
+
   emailDocument(): void {
     if (!this.emailAvailable) return;
-    
+
     // TODO: Implement email functionality
     console.log('Email feature not yet implemented');
     alert('Email feature coming soon!');

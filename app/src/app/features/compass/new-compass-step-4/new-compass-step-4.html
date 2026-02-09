@@ -1,63 +1,145 @@
-<div class="export-container">
-	<div class="export-header">
-		<h2>Export Compass Document</h2>
-		<p class="subtitle">Your Compass document has been saved. Choose how you'd like to export it:</p>
+<div class="preview-export-container">
+	<!-- Header -->
+	<div class="preview-header">
+		<h2>Preview & Export Compass Document</h2>
+		<p class="subtitle">Review your Compass document and choose export options</p>
 	</div>
 
-	<div class="export-options">
-		<!-- Excel Export -->
-		<div class="export-card">
-			<div class="export-icon excel">
-				<fa-icon [icon]="['fas', 'file-excel']" size="3x"></fa-icon>
-			</div>
-			<h3>Excel Document</h3>
-			<p>Professional spreadsheet with multiple tabs for detailed analysis</p>
-			<button class="btn btn-success" (click)="exportExcel()" [disabled]="loading">
-				<fa-icon [icon]="['fas', 'download']"></fa-icon>
-				Export to Excel
-			</button>
-		</div>
+	<!-- Tab Navigation -->
+	<div class="tab-navigation">
+		<button
+			class="tab-button"
+			[class.active]="selectedTab === 'v2'"
+			(click)="selectTab('v2')"
+		>
+			<fa-icon [icon]="['fas', 'star']"></fa-icon>
+			Compass 2.0
+		</button>
+		<button
+			class="tab-button"
+			[class.active]="selectedTab === 'v1'"
+			(click)="selectTab('v1')"
+		>
+			<fa-icon [icon]="['fas', 'check-circle']"></fa-icon>
+			Compass 1.0 (Validation)
+		</button>
+	</div>
 
-		<!-- PDF Export -->
-		<div class="export-card">
-			<div class="export-icon pdf">
-				<fa-icon [icon]="['fas', 'file-pdf']" size="3x"></fa-icon>
+	<!-- Preview Area -->
+	<div class="preview-area">
+		@if(selectedTab === 'v2') {
+			<div class="preview-content v2">
+				<div class="preview-badge">
+					<fa-icon [icon]="['fas', 'star']"></fa-icon>
+					New Format
+				</div>
+				<div class="preview-description">
+					<h3>Compass 2.0 - Modern Format</h3>
+					<p>This is the new Compass format with enhanced layout, better organization, and improved readability.</p>
+					<ul>
+						<li>✓ Modern card-based design</li>
+						<li>✓ Enhanced visualizations</li>
+						<li>✓ Improved data presentation</li>
+						<li>✓ Better mobile support</li>
+					</ul>
+				</div>
+				<div class="preview-placeholder">
+					<fa-icon [icon]="['fas', 'file-alt']" size="4x"></fa-icon>
+					<p>Document preview will be rendered here</p>
+					<p class="preview-note">Preview shows the document as it will appear when exported</p>
+				</div>
 			</div>
-			<h3>PDF Document</h3>
-			<p>Print-ready document perfect for client meetings</p>
-			<button class="btn btn-danger" (click)="exportPDF()" [disabled]="loading || !pdfAvailable">
-				<fa-icon [icon]="['fas', 'download']"></fa-icon>
-				{{ pdfAvailable ? 'Export to PDF' : 'Coming Soon' }}
-			</button>
-		</div>
+		}
 
-		<!-- Email Export -->
-		<div class="export-card">
-			<div class="export-icon email">
-				<fa-icon [icon]="['fas', 'envelope']" size="3x"></fa-icon>
+		@if(selectedTab === 'v1') {
+			<div class="preview-content v1">
+				<div class="preview-badge validation">
+					<fa-icon [icon]="['fas', 'check-circle']"></fa-icon>
+					Validation Format
+				</div>
+				<div class="preview-description">
+					<h3>Compass 1.0 - Legacy Format</h3>
+					<p>This is the traditional Compass format for comparison and validation purposes.</p>
+					<ul>
+						<li>✓ Traditional table layout</li>
+						<li>✓ Matches original design</li>
+						<li>✓ For validation & comparison</li>
+						<li>✓ Ensures data accuracy</li>
+					</ul>
+				</div>
+				<div class="preview-placeholder legacy">
+					<fa-icon [icon]="['fas', 'file-excel']" size="4x"></fa-icon>
+					<p>Legacy document format preview</p>
+					<p class="preview-note">Use this view to verify all data matches expectations</p>
+				</div>
 			</div>
-			<h3>Email Document</h3>
-			<p>Send the document directly to client or team members</p>
-			<button class="btn btn-primary" (click)="emailDocument()" [disabled]="loading || !emailAvailable">
-				<fa-icon [icon]="['fas', 'paper-plane']"></fa-icon>
-				{{ emailAvailable ? 'Send Email' : 'Coming Soon' }}
-			</button>
+		}
+	</div>
+
+	<!-- Export Options -->
+	<div class="export-options-section">
+		<h3>Export Options</h3>
+		<p class="export-subtitle">Download your Compass document in your preferred format</p>
+
+		<div class="export-cards">
+			<!-- Word Export -->
+			<div class="export-card">
+				<div class="export-icon word">
+					<fa-icon [icon]="['fas', 'file-word']" size="3x"></fa-icon>
+				</div>
+				<h4>Microsoft Word</h4>
+				<p>Professional document perfect for editing and client meetings</p>
+				<button class="btn btn-primary" (click)="exportWord()" [disabled]="loading">
+					<fa-icon [icon]="['fas', 'download']"></fa-icon>
+					Export Word
+				</button>
+			</div>
+
+			<!-- Excel Export -->
+			<div class="export-card">
+				<div class="export-icon excel">
+					<fa-icon [icon]="['fas', 'file-excel']" size="3x"></fa-icon>
+				</div>
+				<h4>Microsoft Excel</h4>
+				<p>Detailed spreadsheet with multiple tabs for analysis</p>
+				<button class="btn btn-success" (click)="exportExcel()" [disabled]="loading">
+					<fa-icon [icon]="['fas', 'download']"></fa-icon>
+					Export Excel
+				</button>
+			</div>
+
+			<!-- Both Formats -->
+			<div class="export-card featured">
+				<div class="featured-badge">
+					<fa-icon [icon]="['fas', 'star']"></fa-icon>
+					Recommended
+				</div>
+				<div class="export-icon both">
+					<fa-icon [icon]="['fas', 'file-archive']" size="3x"></fa-icon>
+				</div>
+				<h4>Both Formats (ZIP)</h4>
+				<p>Get both Word and Excel files in a single download</p>
+				<button class="btn btn-primary" (click)="exportBoth()" [disabled]="loading">
+					<fa-icon [icon]="['fas', 'download']"></fa-icon>
+					Export Both
+				</button>
+			</div>
 		</div>
 	</div>
 
 	<!-- Actions -->
-	<div class="export-actions">
-		<button class="btn btn-outline-primary" (click)="editDocument()">
-			<fa-icon [icon]="['fas', 'edit']"></fa-icon>
-			Edit Document
+	<div class="action-buttons">
+		<button class="btn btn-outline-secondary" (click)="editDocument()">
+			<fa-icon [icon]="['fas', 'arrow-left']"></fa-icon>
+			Back to Edit
 		</button>
-		<button class="btn btn-primary" (click)="finishAndClose()">
+		<button class="btn btn-outline-primary" (click)="finishAndClose()">
 			<fa-icon [icon]="['fas', 'check']"></fa-icon>
 			Finish
 		</button>
 	</div>
 
-	<!-- Loading indicator -->
+	<!-- Loading Overlay -->
 	@if(loading) {
 		<div class="loading-overlay">
 			<div class="spinner-border text-primary" role="status">
