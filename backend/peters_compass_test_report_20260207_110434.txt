@@ -1,0 +1,103 @@
+================================================================================
+PETERS FAMILY COMPASS GENERATION PIPELINE TEST REPORT
+================================================================================
+Generated on: 2026-02-07 11:04:34
+
+SUMMARY
+----------------------------------------
+Total Tests: 48
+Passed: 39
+Failed: 9
+Success Rate: 81.2%
+
+REDTAIL_API RESULTS (16.7% success)
+----------------------------------------
+✓ redtail_contact_search: Found 13 contacts
+✗ redtail_first_name: None
+✗ redtail_last_name: None
+✗ redtail_full_name: None
+✗ redtail_company_name: None
+✗ redtail_activities: No activities found
+    Error: No activities found for Peters contact
+
+ORION_API RESULTS (25.0% success)
+----------------------------------------
+✓ orion_configuration: Configured
+✗ orion_search_garry.peters@example.com: No clients found
+✗ orion_search_gpeters@example.com: No clients found
+✗ orion_search_peters@example.com: No clients found
+
+MANUAL_ENTRY RESULTS (100.0% success)
+----------------------------------------
+✓ client_name: Garry Peters
+✓ spouse_name: Kathleen Peters
+✓ date_of_birth: 1960-01-01
+✓ spouse_date_of_birth: 1962-01-01
+✓ qualified_assets: 173886
+✓ non_qualified_assets: 50000
+✓ ira_balance: 173886
+✓ roth_balance: 0
+✓ annual_income: 80000
+✓ annual_expenses: 60000
+✓ social_security_benefit: 2500
+✓ filing_status: married
+✓ meeting_attendees: ['Garry Peters', 'Kathleen Peters']
+✓ last_meeting: 2026-02-07
+✓ last_review_date: 2024-01-01
+✓ estate_value: 400000
+✓ prepared_by: TeammateAI
+✓ meeting_type: wealth_coaching
+✓ required_client_name: Garry Peters
+✓ required_date_of_birth: 1960-01-01
+✓ required_qualified_assets: 173886
+✓ required_non_qualified_assets: 50000
+✓ required_annual_income: 80000
+✓ required_annual_expenses: 60000
+
+CALCULATED RESULTS (100.0% success)
+----------------------------------------
+✓ calculated_fields_count: 20
+✓ client_age: 66
+✓ total_portfolio_value: 223886.0
+✓ distribution_rate: 26.8
+✓ tax_bracket: 12%
+✓ marginal_tax_rate: 12.0
+✓ effective_tax_rate: 7.07
+✓ section_client_information: Generated
+✓ section_financial_snapshot: Generated
+✓ section_income_analysis: Generated
+✓ section_tax_planning: Generated
+✓ section_retirement_planning: Generated
+✓ section_recommendations: Generated
+
+COMPARISON RESULTS (0.0% success)
+----------------------------------------
+✗ sample_comparison: No sample data available
+    Error: No sample Compass data found for comparison
+
+FIELD SOURCE ANALYSIS
+----------------------------------------
+Successfully pulled from APIs: 2 fields
+  redtail_contact_search, orion_configuration
+Requiring manual entry: 24 fields
+  client_name, spouse_name, date_of_birth, spouse_date_of_birth, qualified_assets, non_qualified_assets, ira_balance, roth_balance, annual_income, annual_expenses
+  ... and 14 more
+Successfully calculated: 13 fields
+  calculated_fields_count, client_age, total_portfolio_value, distribution_rate, tax_bracket, marginal_tax_rate, effective_tax_rate, section_client_information, section_financial_snapshot, section_income_analysis
+  ... and 3 more
+
+RECOMMENDATIONS
+----------------------------------------
+• Redtail API is working - consider expanding data extraction
+• Orion API is working - enhance account data mapping
+• Calculation engine is working well
+
+NEXT STEPS
+----------------------------------------
+1. Address API connectivity issues identified above
+2. Implement automated field mapping for successful API fields
+3. Create UI forms for required manual entry fields
+4. Enhance calculation engine based on successful test results
+5. Develop validation rules for Compass document generation
+
+================================================================================

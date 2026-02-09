@@ -95,4 +95,43 @@
 		}
 	}
 
+	.no-activities {
+		padding: 20px 0;
+		
+		.info-text {
+			color: vars.$text-clear-color;
+			margin-bottom: 15px;
+		}
+		
+		.manual-activity-input {
+			display: flex;
+			gap: 10px;
+			align-items: center;
+			
+			input {
+				flex: 1;
+				padding: 8px 12px;
+				border: 1px solid vars.$surface-border;
+				border-radius: 4px;
+				font-size: 14px;
+				
+				&:focus {
+					outline: none;
+					border-color: vars.$primary-color;
+				}
+			}
+			
+			app-button {
+				flex: 0;
+				min-width: 180px;
+			}
+		}
+		
+		.error-text {
+			color: vars.$error-color;
+			margin-top: 10px;
+			font-size: 0.9rem;
+		}
+	}
+
 }

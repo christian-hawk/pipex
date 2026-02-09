@@ -22,6 +22,9 @@ export class HouseholdCard extends BaseAppComponent implements OnInit, OnChanges
 	public loadingMeetings: boolean = false;
 	public meetings: iActivity[] = [];
 	public defaultActivityId?: string;
+	public manualActivityId: string = '';
+	public loadingManualActivity: boolean = false;
+	public manualActivityError: string = '';
 
 	constructor(
 		private service: HouseholdService,
@@ -57,6 +60,54 @@ export class HouseholdCard extends BaseAppComponent implements OnInit, OnChanges
 	}
 	public createCompassById(activityId: string) {
 		this.createCompass.emit(activityId);
+	}
+
+	public async lookupAndCreateCompass() {
+		if (!this.manualActivityId) return;
+		
+		this.loadingManualActivity = true;
+		this.manualActivityError = '';
+		
+		// Extract ID from URL if user pasted a full URL
+		let activityId = this.manualActivityId.trim();
+		
+		// Check if it's a URL (contains redtailtechnology.com/activities/)
+		const urlPattern = /(?:redtailtechnology\.com\/activities\/|\/activities\/)(\d+)/i;
+		const urlMatch = activityId.match(urlPattern);
+		
+		if (urlMatch) {
+			// Extract the ID from the URL
+			activityId = urlMatch[1];
+		} else if (activityId.includes('http')) {
+			// It looks like a URL but not in the expected format
+			this.manualActivityError = 'Invalid URL format. Please paste a Redtail activity URL or enter the activity ID directly.';
+			this.loadingManualActivity = false;
+			return;
+		}
+		
+		// Validate that we have a numeric ID
+		if (!/^\d+$/.test(activityId)) {
+			this.manualActivityError = 'Invalid activity ID. Please enter a numeric ID or paste a Redtail activity URL.';
+			this.loadingManualActivity = false;
+			return;
+		}
+		
+		try {
+			// First, try to fetch the activity from Redtail to validate it exists
+			const activityExists = await this.service.validateRedtailActivity(activityId).toPromise();
+			
+			if (activityExists) {
+				// If activity is valid, create compass with it
+				this.createCompass.emit(activityId);
+				this.manualActivityId = ''; // Clear input after success
+			} else {
+				this.manualActivityError = 'Activity not found in Redtail. Please check the ID and try again.';
+			}
+		} catch (error: any) {
+			this.manualActivityError = error?.message || 'Failed to lookup activity. Please try again.';
+		} finally {
+			this.loadingManualActivity = false;
+		}
 	}
 
 
