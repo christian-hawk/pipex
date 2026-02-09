@@ -1,1 +1,46 @@
-<p>new-compass-step-4 works!</p>
+<!-- Export Options -->
+	<div class="export-options-section">
+		<h3>Export Options</h3>
+		<p class="export-subtitle">Download your Compass document in your preferred format</p>
+
+		<div class="export-cards">
+			<!-- Word Export -->
+			<div class="export-card">
+				<div class="export-icon word">
+					<fa-icon [icon]="['fas', 'file-word']" size="3x"></fa-icon>
+				</div>
+				<h4>Microsoft Word</h4>
+				<p>Professional document perfect for editing and client meetings</p>
+				<button class="btn btn-primary" (click)="exportWord()" [disabled]="loading">
+					<fa-icon [icon]="['fas', 'download']"></fa-icon>
+					Export Word
+				</button>
+			</div>
+
+			<!-- Excel Export -->
+			<div class="export-card">
+				<div class="export-icon excel">
+					<fa-icon [icon]="['fas', 'file-excel']" size="3x"></fa-icon>
+				</div>
+				<h4>Microsoft Excel</h4>
+				<p>Detailed spreadsheet with multiple tabs for analysis</p>
+				<button class="btn btn-success" (click)="exportExcel()" [disabled]="loading">
+					<fa-icon [icon]="['fas', 'download']"></fa-icon>
+					Export Excel
+				</button>
+			</div>
+
+			<!-- Both Formats -->
+			<div class="export-card featured">
+				<div class="export-icon both">
+					<fa-icon [icon]="['fas', 'file-archive']" size="3x"></fa-icon>
+				</div>
+				<h4>Both Formats (ZIP)</h4>
+				<p>Get both Word and Excel files in a single download</p>
+				<button class="btn btn-primary" (click)="exportBoth()" [disabled]="loading">
+					<fa-icon [icon]="['fas', 'download']"></fa-icon>
+					Export Both
+				</button>
+			</div>
+		</div>
+	</div>
