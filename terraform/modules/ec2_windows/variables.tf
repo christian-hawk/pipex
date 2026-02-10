@@ -32,7 +32,7 @@ variable "public_key" {
 variable "volume_size" {
   description = "Root EBS volume size in GB"
   type        = number
-  default     = 30
+  default     = 50
 }
 
 variable "route53_zone_name" {
