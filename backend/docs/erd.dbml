@@ -141,7 +141,22 @@ Table app.household_planning {
   values_as_of date [note: 'Input validity date']
   income_years int [note: 'Row 9 - User Input']
   withdrawal_rate decimal(5,2) [note: 'Row 11 - User Input']
+  income_need_travel decimal(15,2) [note: 'Row 14 - User Input']
+  other_goals_notes text [note: 'Row 15 - User Input']
   financial_goals text [note: 'Row 18 - User Input']
+  income_explanation text [note: 'Row 42 - User Input']
+  wealth_coach_notes text [note: 'Row 43 - User Input']
+  comfort_spectrum_on_file boolean [note: 'Row 63 - User Input']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table app.household_documents {
+  document_id uuid [pk]
+  household_id uuid [not null, ref: > external_data.households.household_id]
+  name varchar [not null, note: 'Row 41 - Display name']
+  doc_type varchar [note: 'spreadsheet, diagram, pdf']
+  uri varchar [not null]
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null, default: `now()`]
 }

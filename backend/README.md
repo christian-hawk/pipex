@@ -62,6 +62,55 @@ Each env var (`DATABASE_URL`, `DATABASE_USERNAME`, etc.) holds the **key name** 
 
 Required IAM permission: `secretsmanager:GetSecretValue` on the configured ARN.
 
+## Seed Data
+
+The script `scripts/seed.py` populates `auth.users` and `external_data.*` tables with sample data for local development. It simulates the role of the Data Fetcher Step Function (TDD-001), which in production fetches from Orion, Redtail and Schwab.
+
+```bash
+poetry run python scripts/seed.py             # insert sample data
+poetry run python scripts/seed.py --refresh   # simulate external source changes
+poetry run python scripts/seed.py --reset     # remove all seed data
+```
+
+### What gets seeded
+
+| Table | Records | Description |
+|-------|---------|-------------|
+| `auth.users` | 5 | 2 advisors, 1 ops, 1 admin, 1 viewer |
+| `external_data.households` | 3 | Smith, Garcia, Williams |
+| `external_data.persons` | 5 | 2 + 1 + 2 clients per household |
+| `external_data.accounts` | 5 | Brokerage, IRA, 401k, Trust, Roth IRA |
+| `external_data.meetings` | 3 | 1 per household (activities for compass creation) |
+| Junction tables | 14 | household_members, meeting_participants, account_beneficiaries |
+
+### Fixed UUIDs
+
+All IDs are deterministic for easy manual testing:
+
+| Entity | UUID pattern | Example |
+|--------|-------------|---------|
+| Users | `00000000-0000-4000-a000-00000000000{1-5}` | Sarah Johnson: `...a000-000000000001` |
+| Households | `00000000-0000-4000-b000-00000000000{1-3}` | Smith: `...b000-000000000001` |
+| Persons | `00000000-0000-4000-c000-00000000000{1-5}` | John Smith: `...c000-000000000001` |
+| Accounts | `00000000-0000-4000-d000-00000000000{1-5}` | Joint Brokerage: `...d000-000000000001` |
+| Meetings | `00000000-0000-4000-e000-00000000000{1-3}` | Smith meeting: `...e000-000000000001` |
+
+### Demo flow
+
+```bash
+poetry run python scripts/seed.py                          # 1. populate
+curl -X POST localhost:8000/api/v1/compass \
+  -H "Content-Type: application/json" \
+  -d '{"activityId":"00000000-0000-4000-e000-000000000001"}'  # 2. create compass
+curl -X PATCH localhost:8000/api/v1/compass/{id} \
+  -H "Content-Type: application/json" \
+  -d '{"household":{"financialGoals":"Retire at 65"}}'        # 3. advisor edits
+poetry run python scripts/seed.py --refresh                 # 4. simulate external changes
+curl -X POST localhost:8000/api/v1/compass/{id}/refresh     # 5. detect diff
+```
+
+The `--refresh` flag changes: Smith `net_worth` (2.5M → 2.58M), Joint Brokerage `balance` (1.25M → 1.29M), Williams `risk_tolerance` (growth → aggressive), Margaret `vulnerability_flag` (true → false).
+
 ## API
 
 See [`docs/openapi.yml`](docs/openapi.yml) for the full endpoint specification.
