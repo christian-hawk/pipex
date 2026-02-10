@@ -11,7 +11,7 @@ variable "name" {
 variable "instance_type" {
   description = "The instance type to use for the Windows instance"
   type        = string
-  default     = "t3.medium"
+  default     = "t3.small"
 }
 
 variable "subnet_id" {
