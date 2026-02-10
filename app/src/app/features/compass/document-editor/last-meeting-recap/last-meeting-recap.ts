@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, OnInit, OnChanges, Output, EventEmitter } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
 import { BaseAppComponent } from '@app/shared/components/base-app.component';
 import { SharedModule } from '@app/shared/shared.module';
 import { LastMeetingRecapItem, recapItem } from './last-meeting-recap-item.component';
@@ -15,12 +15,16 @@ import { debounceTime } from 'rxjs/operators';
 	styleUrl: './last-meeting-recap.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LastMeetingRecap extends BaseAppComponent implements OnInit, OnChanges {
+export class LastMeetingRecap extends BaseAppComponent implements OnInit {
 	@Input() collapsed: boolean = true;
-	@Input() compass: any;
+	@Input({ required: true }) recap!: {
+		whatTheyDid?: string[];
+		whatEvexiaDid?: string[];
+		documentsRequested?: string[];
+	};
+	public documentsRequested?: string;
 	public theyDid: recapItem[] = [];
 	public weDid: recapItem[] = [];
-	public documentsRequested: string = '';
 
 	@Output() onChange = new EventEmitter<any>();
 	private changeSubject = new Subject<any>();
@@ -29,29 +33,43 @@ export class LastMeetingRecap extends BaseAppComponent implements OnInit, OnChan
 		this.changeSubject.pipe(debounceTime(500)).subscribe(change => {
 			this.onChange.emit(change);
 		});
-		this.initializeFields();
+		this.process();
 	}
 
-	ngOnChanges(): void {
-		this.initializeFields();
-	}
-
-	private initializeFields(): void {
-		if (this.compass) {
-			this.theyDid = this.compass.they_did || [];
-			this.weDid = this.compass.we_did || [];
-			this.documentsRequested = this.compass.documents_requested || '';
-		}
-		
-		// Ensure at least one item in each array
-		if (this.theyDid.length === 0) {
-			this.addThey();
-		}
-		if (this.weDid.length === 0) {
-			this.addWe();
-		}
-		
+	private process() {
+		this.manageThey();
+		this.manageWe();
+		this.documentsRequested = this.recap.documentsRequested?.join(', ') ?? '';
 		this.refresh();
+	}
+
+	private manageThey() {
+		const what = this.recap.whatTheyDid;
+		if (!what || what.length === 0) {
+			this.addThey();
+		} else {
+			this.theyDid = what.map(i => {
+				return {
+					checked: true,
+					date: '',
+					description: i,
+				};
+			});
+		}
+	}
+	private manageWe() {
+		const what = this.recap.whatEvexiaDid;
+		if (!what || what.length === 0) {
+			this.addWe();
+		} else {
+			this.weDid = what.map(i => {
+				return {
+					checked: true,
+					date: '',
+					description: i,
+				};
+			});
+		}
 	}
 
 	public addThey() {
@@ -87,23 +105,11 @@ export class LastMeetingRecap extends BaseAppComponent implements OnInit, OnChan
 	}
 
 	public onFieldChange(field: any, value: any) {
-		// Update local value and map to snake_case for backend
-		switch(field) {
-			case 'theyDid':
-				this.theyDid = value;
-				field = 'they_did';
-				break;
-			case 'weDid':
-				this.weDid = value;
-				field = 'we_did';
-				break;
-			case 'documentsRequested':
-				this.documentsRequested = value;
-				field = 'documents_requested';
-				break;
-		}
-		
 		this.changeSubject.next({ field, value });
+	}
+	public documentsRequestedChange(value: string) {
+		const docs = value.split(',');
+		this.onFieldChange('lastMeetingRecap.documentsRequested', docs);
 	}
 }
 

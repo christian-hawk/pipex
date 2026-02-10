@@ -122,19 +122,9 @@ resource "aws_network_acl" "this" {
     aws_subnet.public_subnets[*].id
   )
 
-  # Rule to block RDP (port 3389) inbound
+  # Rule to permit all traffic
   ingress {
-    rule_no    = 101
-    protocol   = "tcp"
-    action     = "deny"
-    from_port  = 3389
-    to_port    = 3389
-    cidr_block = "0.0.0.0/0"
-  }
-
-  # Rule to permit all traffic (lowest priority)
-  ingress {
-    rule_no    = 32766
+    rule_no    = 100
     protocol   = "-1" # Any protocol
     action     = "allow"
     from_port  = 0

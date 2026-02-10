@@ -45,6 +45,7 @@ export class HouseholdInfo extends BaseAppComponent implements OnInit {
 			this.onChange.emit(change);
 		});
 		this.loadAdvisors();
+		console.log(this.meeting);
 	}
 
 	public async loadAdvisors() {
@@ -52,13 +53,13 @@ export class HouseholdInfo extends BaseAppComponent implements OnInit {
 		this.advisors = advs
 			.map(advisor => {
 				return {
-					label: advisor, value: advisor
+					label: advisor.displayName ?? advisor.userId!, value: advisor.userId!
 				};
 			});
 	}
 
 	public onFieldChange(field: string, value: any) {
-		this.changeSubject.next({ field: "meeting."+field, value });
+		this.changeSubject.next({ field , value });
 	}
 
 	public clientChange(index:number, change: { field: string, value: any }) {

@@ -1,82 +1,4 @@
-<div class="preview-export-container">
-	<!-- Header -->
-	<div class="preview-header">
-		<h2>Preview & Export Compass Document</h2>
-		<p class="subtitle">Review your Compass document and choose export options</p>
-	</div>
-
-	<!-- Tab Navigation -->
-	<div class="tab-navigation">
-		<button
-			class="tab-button"
-			[class.active]="selectedTab === 'v2'"
-			(click)="selectTab('v2')"
-		>
-			<fa-icon [icon]="['fas', 'star']"></fa-icon>
-			Compass 2.0
-		</button>
-		<button
-			class="tab-button"
-			[class.active]="selectedTab === 'v1'"
-			(click)="selectTab('v1')"
-		>
-			<fa-icon [icon]="['fas', 'check-circle']"></fa-icon>
-			Compass 1.0 (Validation)
-		</button>
-	</div>
-
-	<!-- Preview Area -->
-	<div class="preview-area">
-		@if(selectedTab === 'v2') {
-			<div class="preview-content v2">
-				<div class="preview-badge">
-					<fa-icon [icon]="['fas', 'star']"></fa-icon>
-					New Format
-				</div>
-				<div class="preview-description">
-					<h3>Compass 2.0 - Modern Format</h3>
-					<p>This is the new Compass format with enhanced layout, better organization, and improved readability.</p>
-					<ul>
-						<li>✓ Modern card-based design</li>
-						<li>✓ Enhanced visualizations</li>
-						<li>✓ Improved data presentation</li>
-						<li>✓ Better mobile support</li>
-					</ul>
-				</div>
-				<div class="preview-placeholder">
-					<fa-icon [icon]="['fas', 'file-alt']" size="4x"></fa-icon>
-					<p>Document preview will be rendered here</p>
-					<p class="preview-note">Preview shows the document as it will appear when exported</p>
-				</div>
-			</div>
-		}
-
-		@if(selectedTab === 'v1') {
-			<div class="preview-content v1">
-				<div class="preview-badge validation">
-					<fa-icon [icon]="['fas', 'check-circle']"></fa-icon>
-					Validation Format
-				</div>
-				<div class="preview-description">
-					<h3>Compass 1.0 - Legacy Format</h3>
-					<p>This is the traditional Compass format for comparison and validation purposes.</p>
-					<ul>
-						<li>✓ Traditional table layout</li>
-						<li>✓ Matches original design</li>
-						<li>✓ For validation & comparison</li>
-						<li>✓ Ensures data accuracy</li>
-					</ul>
-				</div>
-				<div class="preview-placeholder legacy">
-					<fa-icon [icon]="['fas', 'file-excel']" size="4x"></fa-icon>
-					<p>Legacy document format preview</p>
-					<p class="preview-note">Use this view to verify all data matches expectations</p>
-				</div>
-			</div>
-		}
-	</div>
-
-	<!-- Export Options -->
+<!-- Export Options -->
 	<div class="export-options-section">
 		<h3>Export Options</h3>
 		<p class="export-subtitle">Download your Compass document in your preferred format</p>
@@ -110,10 +32,6 @@
 
 			<!-- Both Formats -->
 			<div class="export-card featured">
-				<div class="featured-badge">
-					<fa-icon [icon]="['fas', 'star']"></fa-icon>
-					Recommended
-				</div>
 				<div class="export-icon both">
 					<fa-icon [icon]="['fas', 'file-archive']" size="3x"></fa-icon>
 				</div>
@@ -126,26 +44,3 @@
 			</div>
 		</div>
 	</div>
-
-	<!-- Actions -->
-	<div class="action-buttons">
-		<button class="btn btn-outline-secondary" (click)="editDocument()">
-			<fa-icon [icon]="['fas', 'arrow-left']"></fa-icon>
-			Back to Edit
-		</button>
-		<button class="btn btn-outline-primary" (click)="finishAndClose()">
-			<fa-icon [icon]="['fas', 'check']"></fa-icon>
-			Finish
-		</button>
-	</div>
-
-	<!-- Loading Overlay -->
-	@if(loading) {
-		<div class="loading-overlay">
-			<div class="spinner-border text-primary" role="status">
-				<span class="sr-only">Processing...</span>
-			</div>
-			<p>Generating document...</p>
-		</div>
-	}
-</div>

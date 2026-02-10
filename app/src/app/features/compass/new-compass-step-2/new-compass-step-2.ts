@@ -72,7 +72,6 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit, OnDestr
 	) { super(); }
 
 	ngOnInit(): void {
-		// this.createCompass();
 		this.load();
 
 		// Subscribe to auto-save status

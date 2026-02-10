@@ -1,9 +1,10 @@
 <div class="advisor-chips type-{{type}}">
+	@if(loading) { <app-loading /> }
 	@for (adv of advisors; track $index) {
 		<p-chip
-			[label]="adv"
+			[label]="adv.displayName"
 			(click)="toggleAdvisor(adv)"
-			[ngClass]="{ 'selected': selected.includes(adv) }"
+			[ngClass]="{ 'selected': adv.selected}"
 		/>
 	}
 </div>

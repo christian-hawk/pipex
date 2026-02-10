@@ -172,6 +172,32 @@ module "security_groups" {
         },
       ]
     },
+    "windows_security_group" = {
+      name        = "${var.environment}-${var.name}-windows-sg"
+      description = "Windows EC2 security group - RDP and SFTP"
+      ingress_rules = [
+        {
+          from_port   = 3389
+          to_port     = 3389
+          protocol    = "tcp"
+          cidr_blocks = ["0.0.0.0/0"] # RDP
+        },
+        {
+          from_port   = 22
+          to_port     = 22
+          protocol    = "tcp"
+          cidr_blocks = ["0.0.0.0/0"] # SFTP/SSH
+        }
+      ]
+      egress_rules = [
+        {
+          from_port   = 0
+          to_port     = 0
+          protocol    = "-1"
+          cidr_blocks = ["0.0.0.0/0"]
+        },
+      ]
+    },
   }
   additional_tags = var.additional_tags
 }
@@ -195,6 +221,23 @@ module "ec2_bastion" {
   authorized_keys = [
     "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC2a2IGeKpouphOLXuyhcxHgZ3q/5ONkaPlXtswAGXP+yqbn9NF3EzwG6pMO4vi34d4OvQATUwTlfa7aRB5s7zfYK7PfONu5PZd0HtaNuSrSLlB0+hvq8B4t96H0NMgOuW4+eKtUkaDy3jYPGFw1tTFmlRYrqFNobD7DroNcnVq5Y0X3jByeuxLDqCjG+H9gy6UxvRqQgplnsmeKI1vEAWe7QFiu5sN4AKXGLXRMSloJuW858U9+Y9SM+fnE2pv2kYNdd0CV5eLhydPm7zu2VbhNrZli3zIkfsT3vSfkvxC+I0acTbge49sk+HHzuOyhaBrVZ2G4E2CELzix2ofUGqD mohamedinjed.mansouri@infor.com",
   ]
+
+  additional_tags = var.additional_tags
+}
+
+module "ec2_windows" {
+  source = "../../modules/ec2_windows"
+
+  environment            = var.environment
+  name                   = var.name
+  subnet_id              = module.vpc.subnet_ids_public[0]
+  vpc_security_group_ids = [module.security_groups.security_group_info["windows_security_group"].id]
+  instance_type          = "t3.small"
+  volume_size            = 200
+  route53_zone_name      = "onteammateai.com"
+  route53_zone_id        = "Z103878220CSPR27K8YKB"
+
+  public_key = local.secrets["WINDOWS_PUBLIC_KEY"]
 
   additional_tags = var.additional_tags
 }
