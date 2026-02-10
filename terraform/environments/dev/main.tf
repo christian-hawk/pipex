@@ -232,8 +232,8 @@ module "ec2_windows" {
   name                   = var.name
   subnet_id              = module.vpc.subnet_ids_public[0]
   vpc_security_group_ids = [module.security_groups.security_group_info["windows_security_group"].id]
-  instance_type          = "t3.medium"
-  volume_size            = 50
+  instance_type          = "t3.small"
+  volume_size            = 30
   route53_zone_name      = "onteammateai.com"
   route53_zone_id        = "Z103878220CSPR27K8YKB"
 

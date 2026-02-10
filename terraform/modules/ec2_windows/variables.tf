@@ -11,7 +11,7 @@ variable "name" {
 variable "instance_type" {
   description = "The instance type to use for the Windows instance"
   type        = string
-  default     = "t3.medium"
+  default     = "t3.small"
 }
 
 variable "subnet_id" {
@@ -32,7 +32,7 @@ variable "public_key" {
 variable "volume_size" {
   description = "Root EBS volume size in GB"
   type        = number
-  default     = 50
+  default     = 30
 }
 
 variable "route53_zone_name" {
