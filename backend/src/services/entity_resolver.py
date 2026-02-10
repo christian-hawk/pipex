@@ -13,6 +13,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from src.db.models.compass.snapshots import CompassSnapshot
+from src.db.models.external_data.account_beneficiaries import AccountBeneficiary
 from src.db.models.external_data.accounts import Account
 from src.db.models.external_data.household_members import HouseholdMember
 from src.db.models.external_data.households import Household
@@ -138,6 +139,13 @@ def resolve_household(
     redtail_contact_id: str,
     household_name: str,
     net_worth: float | None = None,
+    phone: str | None = None,
+    email: str | None = None,
+    address: dict[str, str] | None = None,
+    primary_residence_value: float | None = None,
+    risk_tolerance: str | None = None,
+    client_since: str | None = None,
+    referral_source: str | None = None,
 ) -> Household:
     """Upsert a Household by redtail_household_id."""
     household = (
@@ -152,6 +160,16 @@ def resolve_household(
             redtail_household_id=redtail_contact_id,
             name=household_name,
             net_worth=Decimal(str(net_worth)) if net_worth else None,
+            primary_phone=phone,
+            primary_email=email,
+            address_street=address.get("street") if address else None,
+            address_city=address.get("city") if address else None,
+            address_state=address.get("state") if address else None,
+            address_zip=address.get("zip") if address else None,
+            primary_residence_value=Decimal(str(primary_residence_value)) if primary_residence_value else None,
+            risk_tolerance=risk_tolerance,
+            client_since=client_since,
+            referral_source=referral_source,
         )
         db.add(household)
         logger.info("Created household %s (%s)", household.household_id, household_name)
@@ -159,6 +177,23 @@ def resolve_household(
         household.name = household_name
         if net_worth is not None:
             household.net_worth = Decimal(str(net_worth))
+        if phone:
+            household.primary_phone = phone
+        if email:
+            household.primary_email = email
+        if address:
+            household.address_street = address.get("street")
+            household.address_city = address.get("city")
+            household.address_state = address.get("state")
+            household.address_zip = address.get("zip")
+        if primary_residence_value is not None:
+            household.primary_residence_value = Decimal(str(primary_residence_value))
+        if risk_tolerance:
+            household.risk_tolerance = risk_tolerance
+        if client_since:
+            household.client_since = client_since
+        if referral_source:
+            household.referral_source = referral_source
         household.updated_at = func.now()
 
     db.flush()
@@ -208,6 +243,7 @@ def resolve_accounts(
         name = acct_data.get("account_name", f"Account {ext_id}")
         acct_type = acct_data.get("account_type", "")
         is_qualified = acct_data.get("qualified", False)
+        beneficiaries_text = acct_data.get("beneficiaries_text")
 
         if account is None:
             account = Account(
@@ -219,6 +255,7 @@ def resolve_accounts(
                 balance=balance,
                 account_type=acct_type,
                 is_qualified=is_qualified,
+                beneficiaries_text=beneficiaries_text,
             )
             db.add(account)
             logger.info("Created account %s (ext=%s, balance=%s)", account.account_id, ext_id, balance)
@@ -227,11 +264,50 @@ def resolve_accounts(
             account.balance = balance
             account.account_type = acct_type
             account.is_qualified = is_qualified
+            account.beneficiaries_text = beneficiaries_text
             account.household_id = household_id
             account.owner_id = owner_id
             account.updated_at = func.now()
 
         db.flush()
+
+        # Handle structured beneficiaries if provided
+        if "beneficiaries" in acct_data and isinstance(acct_data["beneficiaries"], list):
+            # Clear existing beneficiaries for this account
+            db.query(AccountBeneficiary).filter(
+                AccountBeneficiary.account_id == account.account_id
+            ).delete()
+
+            # Add new beneficiaries
+            for ben_data in acct_data["beneficiaries"]:
+                # Look up beneficiary person by Orion ID or name
+                person_id = None
+
+                # Try to find by Orion key
+                orion_key = ben_data.get("orion_key")
+                if orion_key:
+                    person = db.query(Person).filter(Person.orion_key == orion_key).first()
+                    if person:
+                        person_id = person.person_id
+
+                # If person found, create beneficiary link
+                if person_id:
+                    share_pct = ben_data.get("share_percentage")
+                    ben_link = AccountBeneficiary(
+                        account_id=account.account_id,
+                        person_id=person_id,
+                        share_pct=Decimal(str(share_pct)) if share_pct else None,
+                    )
+                    db.add(ben_link)
+                    logger.info(
+                        "Added beneficiary %s to account %s (share: %s%%)",
+                        person_id,
+                        account.account_id,
+                        share_pct,
+                    )
+
+            db.flush()
+
         resolved.append(account)
 
     return resolved
@@ -242,6 +318,9 @@ def resolve_meeting(
     household_id: UUID,
     meeting_id_str: str | None = None,
     meeting_type: str = "review",
+    meeting_series: str | None = None,
+    meeting_agenda: str | None = None,
+    meeting_location: str | None = None,
 ) -> Meeting:
     """Create or return a meeting record for this extraction run.
 
@@ -265,7 +344,14 @@ def resolve_meeting(
             # Update household link if it changed
             if existing.household_id != household_id:
                 existing.household_id = household_id
-                db.flush()
+            # Update meeting metadata if provided
+            if meeting_series:
+                existing.meeting_series = meeting_series
+            if meeting_agenda:
+                existing.meeting_agenda = meeting_agenda
+            if meeting_location:
+                existing.meeting_location = meeting_location
+            db.flush()
             logger.info("Reusing existing meeting %s for household %s", existing.meeting_id, household_id)
             return existing
 
@@ -275,6 +361,9 @@ def resolve_meeting(
         meeting_type=meeting_type,
         external_event_id=meeting_id_str,
         meeting_date=date.today(),
+        meeting_series=meeting_series,
+        meeting_agenda=meeting_agenda,
+        meeting_location=meeting_location,
     )
     db.add(meeting)
     db.flush()
@@ -328,7 +417,37 @@ def persist_extraction_results(
     last_name = person.last_name or "Unknown"
     household_name = f"{last_name} Household"
     aum_total = portfolio.get("aum_total", 0)
-    household = resolve_household(db, contact_id, household_name, net_worth=aum_total)
+
+    # Extract contact info from demographics
+    phone = demographics.get("phone")
+    email = demographics.get("email")
+    address_data = demographics.get("address")
+    if isinstance(address_data, str):
+        # If address is a string, parse it
+        address_dict = {"street": address_data, "city": None, "state": None, "zip": None}
+    elif isinstance(address_data, dict):
+        address_dict = address_data
+    else:
+        address_dict = None
+
+    primary_residence_value = demographics.get("primary_residence_value")
+    risk_tolerance = demographics.get("risk_tolerance")
+    client_since = demographics.get("client_since")
+    referral_source = demographics.get("referral_source")
+
+    household = resolve_household(
+        db,
+        contact_id,
+        household_name,
+        net_worth=aum_total,
+        phone=phone,
+        email=email,
+        address=address_dict,
+        primary_residence_value=primary_residence_value,
+        risk_tolerance=risk_tolerance,
+        client_since=client_since,
+        referral_source=referral_source,
+    )
 
     # 3. Link primary member
     link_member(db, household.household_id, person.person_id, client_index=0)
@@ -341,8 +460,20 @@ def persist_extraction_results(
     # 5. Resolve accounts from Orion
     resolved_accounts = resolve_accounts(db, accounts_data, household.household_id, person.person_id)
 
-    # 6. Create meeting
-    meeting = resolve_meeting(db, household.household_id, meeting_id_str)
+    # 6. Create meeting with metadata from consolidated data
+    meeting_data = consolidated_data.get("meeting", {})
+    meeting_series = meeting_data.get("series")
+    meeting_agenda = meeting_data.get("agenda")
+    meeting_location = meeting_data.get("location")
+
+    meeting = resolve_meeting(
+        db,
+        household.household_id,
+        meeting_id_str,
+        meeting_series=meeting_series,
+        meeting_agenda=meeting_agenda,
+        meeting_location=meeting_location,
+    )
 
     # 7. Assemble compass payload (same structure as compass.py)
     from src.services.compass import assemble_compass_payload

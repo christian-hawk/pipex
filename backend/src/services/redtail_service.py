@@ -154,6 +154,10 @@ class RedtailService:
             full_name = detailed_contact.get("full_name") or contact.get("full_name") or f"{first_name} {last_name}".strip()
             company_name = detailed_contact.get("company_name") or contact.get("company_name")
             
+            # Extract contact details
+            phone = self._get_phone_from_contact(detailed_contact)
+            address_data = self._get_address_from_contact(detailed_contact)
+
             # Create household-like structure from contact
             household = {
                 "id": str(contact.get("id", uuid.uuid4())),
@@ -161,6 +165,8 @@ class RedtailService:
                 "client_names": [full_name] if full_name else [],
                 "net_worth": 0,  # Will be fetched from Orion
                 "email": email or self._get_email_from_contact(detailed_contact),
+                "phone": phone,
+                "address": address_data,
                 "advisor": detailed_contact.get("writing_advisor") or contact.get("writing_advisor") or "TeammateAI",
                 "first_name": first_name,
                 "last_name": last_name,
@@ -290,6 +296,40 @@ class RedtailService:
         emails = contact.get("emails", [])
         if emails:
             return emails[0].get("address")
+        return None
+
+    def _get_phone_from_contact(self, contact: Dict) -> Optional[str]:
+        """Extract primary phone from contact"""
+        phones = contact.get("phones", [])
+        if phones:
+            # Look for primary phone first, otherwise return first phone
+            for phone in phones:
+                if phone.get("is_primary"):
+                    return phone.get("number")
+            return phones[0].get("number")
+        return None
+
+    def _get_address_from_contact(self, contact: Dict) -> Optional[Dict[str, str]]:
+        """Extract primary address from contact"""
+        addresses = contact.get("addresses", [])
+        if addresses:
+            # Look for primary address first, otherwise return first address
+            for addr in addresses:
+                if addr.get("is_primary"):
+                    return {
+                        "street": addr.get("address"),
+                        "city": addr.get("city"),
+                        "state": addr.get("state"),
+                        "zip": addr.get("zip")
+                    }
+            # Return first address if no primary
+            addr = addresses[0]
+            return {
+                "street": addr.get("address"),
+                "city": addr.get("city"),
+                "state": addr.get("state"),
+                "zip": addr.get("zip")
+            }
         return None
     
     def get_accounts_from_redtail(self, contact_id: str) -> List[Dict[str, Any]]:

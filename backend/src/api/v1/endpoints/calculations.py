@@ -124,6 +124,56 @@ class InvestmentGrowthResponse(BaseModel):
     year_by_year: List[Dict[str, float]]
     effective_annual_return: float
 
+@router.get("/")
+async def list_calculations():
+    """List all available financial calculations."""
+    return {
+        "calculations": [
+            {
+                "name": "rmd",
+                "endpoint": "/api/v1/calculations/rmd",
+                "method": "POST",
+                "description": "Calculate Required Minimum Distribution for retirement accounts",
+                "inputs": ["client_dob", "spouse_dob", "qualified_balance"],
+                "outputs": ["rmd_amount", "monthly_rmd", "tax_estimates"]
+            },
+            {
+                "name": "tax",
+                "endpoint": "/api/v1/calculations/tax",
+                "method": "POST",
+                "description": "Calculate federal and state tax estimates",
+                "inputs": ["gross_income", "filing_status", "state", "deductions"],
+                "outputs": ["federal_tax", "state_tax", "effective_rate", "after_tax_income"]
+            },
+            {
+                "name": "retirement",
+                "endpoint": "/api/v1/calculations/retirement",
+                "method": "POST",
+                "description": "Calculate retirement projections and savings requirements",
+                "inputs": ["current_age", "retirement_age", "current_savings", "monthly_contribution"],
+                "outputs": ["projected_value", "monthly_income", "savings_gap"]
+            },
+            {
+                "name": "networth",
+                "endpoint": "/api/v1/calculations/networth",
+                "method": "POST",
+                "description": "Calculate net worth and asset allocation",
+                "inputs": ["assets", "liabilities"],
+                "outputs": ["net_worth", "asset_breakdown", "liquid_assets"]
+            },
+            {
+                "name": "investment-growth",
+                "endpoint": "/api/v1/calculations/investment-growth",
+                "method": "POST",
+                "description": "Calculate investment growth projections",
+                "inputs": ["initial_investment", "monthly_contribution", "annual_return", "years"],
+                "outputs": ["final_value", "total_earnings", "year_by_year"]
+            }
+        ],
+        "version": "1.0",
+        "status": "available"
+    }
+
 @router.post("/rmd", response_model=RMDResponse)
 async def calculate_rmd(request: RMDRequest) -> RMDResponse:
     """Calculate Required Minimum Distribution (RMD) for retirement accounts."""

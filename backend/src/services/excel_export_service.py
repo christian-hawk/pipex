@@ -37,7 +37,139 @@ class ExcelExportService:
             'warning': 'FFC000',  # Yellow
             'negative': 'FF0000'  # Red
         }
-    
+
+    def _flatten_compass_data(self, compass_data: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Transform nested compass payload structure into flat structure for Excel export.
+
+        Args:
+            compass_data: Nested compass payload from database
+
+        Returns:
+            Flattened data dictionary
+        """
+        flat_data = {}
+
+        # Extract household data
+        household = compass_data.get('household', {})
+        meeting = compass_data.get('meeting', {})
+
+        # Client information
+        clients = household.get('clients', [])
+        if clients:
+            primary_client = clients[0]
+            flat_data['client_name'] = f"{primary_client.get('firstName', '')} {primary_client.get('lastName', '')}".strip()
+            flat_data['client_first_name'] = primary_client.get('firstName', 'N/A')
+            flat_data['client_last_name'] = primary_client.get('lastName', 'N/A')
+            flat_data['client_dob'] = primary_client.get('dateOfBirth', 'N/A')
+            flat_data['client_age'] = self._calculate_age(primary_client.get('dateOfBirth'))
+            flat_data['client_email'] = primary_client.get('email', 'N/A')
+            flat_data['client_phone'] = primary_client.get('phone', 'N/A')
+            flat_data['date_of_retirement'] = primary_client.get('dateOfRetirement', 'N/A')
+            flat_data['is_vulnerable'] = primary_client.get('isVulnerable', False)
+            flat_data['is_tax_sensitive'] = primary_client.get('isTaxSensitive', False)
+
+            # Spouse information if exists
+            if len(clients) > 1:
+                spouse = clients[1]
+                flat_data['spouse_name'] = f"{spouse.get('firstName', '')} {spouse.get('lastName', '')}".strip()
+                flat_data['spouse_dob'] = spouse.get('dateOfBirth', 'N/A')
+                flat_data['spouse_age'] = self._calculate_age(spouse.get('dateOfBirth'))
+
+        # Contact information
+        contact_info = household.get('contactInfo', {})
+        flat_data['email'] = contact_info.get('email') or flat_data.get('client_email', 'N/A')
+        flat_data['phone'] = contact_info.get('phone') or flat_data.get('client_phone', 'N/A')
+        flat_data['address'] = contact_info.get('address', 'N/A')
+        flat_data['client_since'] = contact_info.get('clientSince', 'N/A')
+
+        # Portfolio information
+        accounts = household.get('accounts', [])
+        flat_data['accounts'] = accounts
+        flat_data['total_accounts'] = len(accounts)
+
+        total_value = sum(float(acc.get('balance', 0)) for acc in accounts)
+        flat_data['total_portfolio_value'] = total_value
+
+        # Separate qualified and non-qualified assets
+        qualified_value = sum(
+            float(acc.get('balance', 0))
+            for acc in accounts
+            if acc.get('accountType', '').upper() in ['IRA', 'ROTH IRA', '401K', '403B', 'SEP IRA']
+        )
+        flat_data['qualified_assets'] = qualified_value
+        flat_data['non_qualified_assets'] = total_value - qualified_value
+
+        # Income planning
+        income_dept = household.get('incomeDepartment', {})
+        flat_data['income_years'] = income_dept.get('desiredIncomeYears', 0)
+        flat_data['current_income_years'] = income_dept.get('currentIncomeYears', 0)
+        flat_data['withdrawal_rate'] = income_dept.get('withdrawalRate10YearPercentage', 0)
+        flat_data['income_need_travel'] = income_dept.get('incomeNeedTravel', 0)
+        flat_data['financial_goals'] = income_dept.get('financialGoals', '')
+        flat_data['other_goals'] = income_dept.get('otherGoalsAndNotes', '')
+        flat_data['income_explanation'] = income_dept.get('explanation', '')
+        flat_data['wealth_coach_notes'] = income_dept.get('wealthCoachNotes', '')
+
+        # Comfort spectrum
+        comfort_spectrum = income_dept.get('comfortSpectrum', {})
+        if comfort_spectrum.get('isInAlignment'):
+            flat_data['comfort_spectrum'] = 'green'
+        elif comfort_spectrum.get('isOnFile'):
+            flat_data['comfort_spectrum'] = 'yellow'
+        else:
+            flat_data['comfort_spectrum'] = 'unknown'
+
+        # Estate planning
+        estate_plan = household.get('estatePlan', {})
+        flat_data['has_estate_plan'] = estate_plan.get('hasPlan', False)
+        flat_data['estate_managed_by_evexia'] = estate_plan.get('isManagedByEvexia', False)
+        flat_data['estate_docs_on_file'] = estate_plan.get('areDocumentsOnFile', False)
+        flat_data['estate_docs_location'] = estate_plan.get('estateDocsLocation', 'N/A')
+
+        # Power of Attorney
+        poa = estate_plan.get('powerOfAttorney', {})
+        flat_data['has_financial_poa'] = poa.get('hasFinancialPOA', False)
+        flat_data['financial_poa_name'] = poa.get('financialPOAName', 'N/A')
+        flat_data['has_healthcare_poa'] = poa.get('hasHealthcarePOA', False)
+        flat_data['healthcare_poa_name'] = poa.get('healthcarePOAName', 'N/A')
+
+        # Net worth and other household data
+        net_worth = household.get('netWorth', {})
+        flat_data['net_worth'] = net_worth.get('amount', 0) if isinstance(net_worth, dict) else net_worth
+        flat_data['net_worth_date'] = net_worth.get('asOfDate', 'N/A') if isinstance(net_worth, dict) else 'N/A'
+
+        flat_data['primary_residence_value'] = household.get('primaryResidenceValue', 0)
+        flat_data['risk_profile'] = household.get('riskProfile', 'N/A')
+
+        # Meeting information
+        flat_data['meeting_date'] = meeting.get('date', datetime.now().strftime("%Y-%m-%d"))
+        flat_data['meeting_id'] = meeting.get('id', 'N/A')
+        flat_data['team_notes'] = meeting.get('teamNotes', '')
+        flat_data['meeting_attendees'] = meeting.get('attendees', [])
+        flat_data['prepared_by'] = meeting.get('preparedBy', [])
+
+        return flat_data
+
+    def _calculate_age(self, dob_str: Optional[str]) -> str:
+        """Calculate age from date of birth string."""
+        if not dob_str or dob_str == 'N/A':
+            return 'N/A'
+
+        try:
+            if isinstance(dob_str, str):
+                dob = datetime.strptime(dob_str, "%Y-%m-%d").date()
+            elif isinstance(dob_str, date):
+                dob = dob_str
+            else:
+                return 'N/A'
+
+            today = date.today()
+            age = today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
+            return str(age)
+        except (ValueError, AttributeError):
+            return 'N/A'
+
     def generate_compass_excel(self, compass_data: Dict[str, Any]) -> bytes:
         """
         Generate an Excel file from compass data.
@@ -49,20 +181,23 @@ class ExcelExportService:
             Bytes of the Excel file
         """
         try:
+            # Flatten the nested compass data structure
+            flat_data = self._flatten_compass_data(compass_data)
+
             # Create workbook
             self.workbook = Workbook()
-            
+
             # Remove default sheet
             default_sheet = self.workbook.active
             self.workbook.remove(default_sheet)
-            
-            # Create sheets
-            self._create_summary_sheet(compass_data)
-            self._create_portfolio_sheet(compass_data)
-            self._create_income_planning_sheet(compass_data)
-            self._create_tax_planning_sheet(compass_data)
-            self._create_estate_planning_sheet(compass_data)
-            self._create_meeting_notes_sheet(compass_data)
+
+            # Create sheets using flattened data
+            self._create_summary_sheet(flat_data)
+            self._create_portfolio_sheet(flat_data)
+            self._create_income_planning_sheet(flat_data)
+            self._create_tax_planning_sheet(flat_data)
+            self._create_estate_planning_sheet(flat_data)
+            self._create_meeting_notes_sheet(flat_data)
             
             # Save to bytes
             output = io.BytesIO()

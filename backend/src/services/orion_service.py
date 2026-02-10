@@ -103,21 +103,67 @@ class OrionService:
     
     def get_client_accounts(self, client_id: str) -> List[Dict[str, Any]]:
         """Get accounts for a specific client"""
-        
+
         if not self.session_token:
             logger.warning("Orion not configured, returning empty list")
             return []
-        
+
         url = f"{self.base_url}/Clients/{client_id}/Accounts"
-        
+
         try:
             response = requests.get(url, headers=self.headers, timeout=30)
             response.raise_for_status()
-            
+
             data = response.json()
             return data if isinstance(data, list) else []
         except Exception as e:
             logger.error(f"Failed to get Orion accounts for client {client_id}: {e}")
+            return []
+
+    def get_account_details(self, account_id: str) -> Optional[Dict[str, Any]]:
+        """Get detailed account information including beneficiaries"""
+
+        if not self.session_token:
+            logger.warning("Orion not configured, returning None")
+            return None
+
+        url = f"{self.base_url}/Accounts/{account_id}"
+
+        try:
+            response = requests.get(url, headers=self.headers, timeout=30)
+            response.raise_for_status()
+
+            return response.json()
+        except Exception as e:
+            logger.error(f"Failed to get Orion account details for {account_id}: {e}")
+            return None
+
+    def get_account_beneficiaries(self, account_id: str) -> List[Dict[str, Any]]:
+        """Get beneficiaries for a specific account"""
+
+        if not self.session_token:
+            logger.warning("Orion not configured, returning empty list")
+            return []
+
+        # Orion may have beneficiaries at the account level or as separate endpoint
+        url = f"{self.base_url}/Accounts/{account_id}/Beneficiaries"
+
+        try:
+            response = requests.get(url, headers=self.headers, timeout=30)
+
+            # If endpoint doesn't exist, try getting from account details
+            if response.status_code == 404:
+                account_details = self.get_account_details(account_id)
+                if account_details:
+                    # Check for beneficiaries in account details
+                    return account_details.get('beneficiaries', [])
+                return []
+
+            response.raise_for_status()
+            data = response.json()
+            return data if isinstance(data, list) else []
+        except Exception as e:
+            logger.error(f"Failed to get beneficiaries for account {account_id}: {e}")
             return []
     
     def get_household_aum(self, household_id: str) -> Decimal:

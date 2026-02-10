@@ -596,22 +596,6 @@
 				}
 			</div>
 
-			<!-- Action Buttons -->
-			<div class="action-buttons">
-				<button type="button" class="btn btn-outline-secondary" (click)="saveDraft()">
-					<fa-icon [icon]="['fas', 'save']"></fa-icon>
-					Save Draft
-				</button>
-				<button
-					type="button"
-					class="btn btn-primary"
-					(click)="continueToEditor()"
-					[disabled]="!canContinue()"
-				>
-					<fa-icon [icon]="['fas', 'arrow-right']"></fa-icon>
-					Continue to Meeting Prep
-				</button>
-			</div>
 		}
 	</div>
 </app-window>

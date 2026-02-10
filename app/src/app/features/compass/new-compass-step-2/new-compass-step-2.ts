@@ -79,6 +79,9 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit, OnDestr
 		this.autoSaveSubscription = this.autoSaveService.status$.subscribe(status => {
 			this.autoSaveStatus = status;
 		});
+
+		// Emit initial ready status
+		this.checkAndEmitReadyStatus();
 	}
 
 	ngOnDestroy(): void {
@@ -91,26 +94,52 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit, OnDestr
 	private async load(): Promise<void> {
 		this.setLoading(true);
 
-		// SIMPLIFIED FOR DEMO: Just initialize with empty structure
-		// Check localStorage first
-		const savedData = localStorage.getItem(`compass_validation_${this.meetingId}`);
-		if (savedData) {
+		// Try to load existing compass from API first
+		if (this.meetingId) {
 			try {
-				this.compassData = JSON.parse(savedData);
-				console.log("Loaded from localStorage:", this.compassData);
-			} catch (e) {
-				console.error("Failed to parse saved data:", e);
+				const existingCompass = await this.checkExistingCompass();
+				if (existingCompass && existingCompass.id && !existingCompass.error) {
+					// Found existing compass in backend
+					this.compassData = existingCompass;
+					this.sessionId = existingCompass.id;
+					console.log("Loaded compass from backend:", this.compassData);
+				} else {
+					// No existing compass, check localStorage
+					const savedData = localStorage.getItem(`compass_validation_${this.meetingId}`);
+					if (savedData) {
+						try {
+							this.compassData = JSON.parse(savedData);
+							console.log("Loaded from localStorage:", this.compassData);
+						} catch (e) {
+							console.error("Failed to parse saved data:", e);
+							this.compassData = this.createEmptyCompassData();
+						}
+					} else {
+						// Initialize with empty structure
+						this.compassData = this.createEmptyCompassData();
+					}
+					this.sessionId = this.meetingId || crypto.randomUUID();
+				}
+			} catch (error) {
+				console.error("Error loading compass:", error);
 				this.compassData = this.createEmptyCompassData();
+				this.sessionId = this.meetingId || crypto.randomUUID();
 			}
 		} else {
-			// Initialize with empty structure
+			// No meeting ID, initialize empty
 			this.compassData = this.createEmptyCompassData();
+			this.sessionId = crypto.randomUUID();
 		}
 
-		this.sessionId = this.meetingId || crypto.randomUUID();
 		this.showValidationForm = true;
 		this.setSync();
 		this.setLoading(false);
+		this.checkAndEmitReadyStatus();
+
+		// Emit compass data to parent so it can be passed to Step 3
+		if (this.compassData) {
+			this.onCompassCreated.emit(this.compassData);
+		}
 	}
 	
 	private checkExistingCompass(): Promise<any> {
@@ -389,6 +418,7 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit, OnDestr
 	public markFieldEdited(fieldName: string): void {
 		this.editedFields.add(fieldName);
 		this.triggerAutoSave();
+		this.checkAndEmitReadyStatus();
 	}
 
 	public isFieldEdited(fieldName: string): boolean {
@@ -397,14 +427,30 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit, OnDestr
 
 	// Auto-save functionality - SIMPLIFIED FOR DEMO: Save to localStorage
 	private triggerAutoSave(): void {
-		if (this.compassData && this.meetingId) {
-			// Save to localStorage instead of API
+		if (this.compassData && this.sessionId) {
+			// Save to localStorage as backup
 			try {
 				localStorage.setItem(`compass_validation_${this.meetingId}`, JSON.stringify(this.compassData));
 				console.log("Saved to localStorage");
 			} catch (e) {
 				console.error("Failed to save to localStorage:", e);
 			}
+
+			// Save to backend API
+			this.compassApi.compassUpdate(this.sessionId, this.compassData).subscribe({
+				next: (response) => {
+					console.log("Auto-saved to backend:", response);
+					// Update compassData with response to ensure we have latest from backend
+					if (response && response.id) {
+						this.compassData = response;
+						// Re-emit to parent to keep it in sync
+						this.onCompassCreated.emit(this.compassData);
+					}
+				},
+				error: (error) => {
+					console.error("Failed to auto-save to backend:", error);
+				}
+			});
 		}
 	}
 
@@ -651,6 +697,11 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit, OnDestr
 
 	public canContinue(): boolean {
 		return this.getMissingRequiredFields().length === 0;
+	}
+
+	private checkAndEmitReadyStatus(): void {
+		const isReady = this.canContinue();
+		this.ready.emit(isReady);
 	}
 
 	public getDataCompleteness(): { section: string; complete: number; total: number; }[] {

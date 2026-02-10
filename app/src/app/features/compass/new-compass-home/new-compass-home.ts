@@ -46,6 +46,7 @@ export class NewCompassHome extends BaseAppComponent implements OnInit {
 	public activityId?: string;
 	public clientEmail?: string;
 	public isLoadingCompass: boolean = false;
+	public step2Ready: boolean = false;
 
 	constructor (
 		public router: Router,
@@ -98,14 +99,24 @@ export class NewCompassHome extends BaseAppComponent implements OnInit {
 		this.nextStep();
 		this.showNext = false;
 	}
+
+	public onStep2Ready(isReady: boolean) {
+		this.step2Ready = isReady;
+		// Update showNext if we're currently on step 2
+		if (this.step === 2) {
+			this.showNext = isReady && (this.compass != null);
+		}
+		this.refresh();
+	}
+
 	public onCompassCreated(c: iCompass) {
 		this.compass = c;
-		this.showNext = (this.compass != null);
-		
+		this.showNext = this.step2Ready && (this.compass != null);
+
 		// Save compass ID to localStorage and update URL
 		if (this.compass && this.compass.id) {
 			localStorage.setItem('currentCompassId', this.compass.id);
-			
+
 			// Update URL with compass ID without triggering navigation
 			const queryParams = {
 				householdId: this.householdId,
@@ -119,7 +130,7 @@ export class NewCompassHome extends BaseAppComponent implements OnInit {
 				replaceUrl: true
 			});
 		}
-		
+
 		this.refresh();
 	}
 
@@ -159,7 +170,7 @@ export class NewCompassHome extends BaseAppComponent implements OnInit {
 				this.showNext = false;
 			} else if (this.step === 2) {
 				this.showBack = true;
-				this.showNext = !!this.compass;
+				this.showNext = this.step2Ready && !!this.compass;
 			} else if (this.step === 3) {
 				this.showBack = true;
 				this.showNext = true;

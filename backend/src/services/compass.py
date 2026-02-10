@@ -10,6 +10,7 @@ from src.db.models.app.client_assumptions import ClientAssumption
 from src.db.models.app.household_documents import HouseholdDocument
 from src.db.models.app.household_planning import HouseholdPlanning
 from src.db.models.compass.snapshots import CompassSnapshot
+from src.db.models.external_data.account_beneficiaries import AccountBeneficiary
 from src.db.models.external_data.accounts import Account
 from src.db.models.external_data.household_members import HouseholdMember
 from src.db.models.external_data.households import Household
@@ -87,6 +88,9 @@ def _assemble_meeting_payload(meeting: Meeting) -> dict:
         "id": str(meeting.meeting_id),
         "date": str(meeting.meeting_date),
         "teamNotes": meeting.team_notes,
+        "meetingSeries": meeting.meeting_series,
+        "agenda": meeting.meeting_agenda,
+        "location": meeting.meeting_location,
     }
 
 
@@ -114,6 +118,8 @@ def _assemble_clients_payload(
             "id": str(person.person_id),
             "firstName": person.first_name,
             "lastName": person.last_name,
+            "email": person.email,
+            "phone": person.phone,
             "dateOfBirth": str(person.dob) if person.dob else None,
             "dateOfRetirement": str(assumption.dor) if assumption and assumption.dor else None,
             "isVulnerable": person.vulnerability_flag,
@@ -127,16 +133,37 @@ def _assemble_accounts_payload(db: Session, household_id: UUID) -> list[dict]:
     rows = db.query(Account).filter(Account.household_id == household_id).all()
     accounts = []
     for acct in rows:
+        # Get beneficiaries for this account
+        beneficiaries_list = []
+        beneficiary_rows = (
+            db.query(AccountBeneficiary, Person)
+            .join(Person, AccountBeneficiary.person_id == Person.person_id)
+            .filter(AccountBeneficiary.account_id == acct.account_id)
+            .all()
+        )
+
+        for ben_link, person in beneficiary_rows:
+            beneficiaries_list.append({
+                "id": str(person.person_id),
+                "name": f"{person.first_name} {person.last_name}",
+                "firstName": person.first_name,
+                "lastName": person.last_name,
+                "sharePercentage": float(ben_link.share_pct) if ben_link.share_pct else None,
+            })
+
         accounts.append({
             "id": str(acct.account_id),
             "name": acct.name,
+            "accountType": acct.account_type,
+            "isQualified": acct.is_qualified if acct.is_qualified is not None else False,
             "balance": float(acct.balance),
             "cumulativeDistributions": (
                 float(acct.cumulative_distributions)
                 if acct.cumulative_distributions
                 else 0
             ),
-            "beneficiaries": [],
+            "beneficiaries": beneficiaries_list,
+            "beneficiariesText": acct.beneficiaries_text,
         })
     return accounts
 
@@ -233,6 +260,26 @@ def assemble_compass_payload(db: Session, meeting: Meeting) -> dict:
             "asOfDate": str(meeting.meeting_date),
         }
 
+    # Build contactInfo from household data
+    contact_info = None
+    if household:
+        contact_info = {
+            "phone": household.primary_phone,
+            "email": household.primary_email,
+            "address": None,
+            "clientSince": str(household.client_since) if household.client_since else None,
+            "referralSource": household.referral_source,
+        }
+        # Build address string if any address fields exist
+        if any([household.address_street, household.address_city, household.address_state, household.address_zip]):
+            address_parts = [
+                household.address_street,
+                household.address_city,
+                household.address_state,
+                household.address_zip
+            ]
+            contact_info["address"] = ", ".join([p for p in address_parts if p])
+
     return {
         "meeting": _assemble_meeting_payload(meeting),
         "household": {
@@ -250,6 +297,7 @@ def assemble_compass_payload(db: Session, meeting: Meeting) -> dict:
                 if household and household.primary_residence_value
                 else None
             ),
+            "contactInfo": contact_info,
         },
     }
 

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, DateTime, Numeric, Index
+from sqlalchemy import Column, String, DateTime, Numeric, Date, Index
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import text
@@ -19,6 +19,19 @@ class Household(Base):
     net_worth = Column(Numeric(15, 2), nullable=True)
     primary_residence_value = Column(Numeric(15, 2), nullable=True)
     risk_tolerance = Column(String, nullable=True)
+
+    # Contact information
+    primary_phone = Column(String, nullable=True)
+    primary_email = Column(String, nullable=True)
+    address_street = Column(String, nullable=True)
+    address_city = Column(String, nullable=True)
+    address_state = Column(String, nullable=True)
+    address_zip = Column(String, nullable=True)
+
+    # Client metadata
+    client_since = Column(Date, nullable=True)
+    referral_source = Column(String, nullable=True)
+
     created_at = Column(DateTime(timezone=True), server_default=text("now()"))
     updated_at = Column(DateTime(timezone=True), server_default=text("now()"))
 
