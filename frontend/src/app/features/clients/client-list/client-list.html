@@ -1,0 +1,28 @@
+<p-card>
+	<p-table [value]="list" [loading]="loading">
+		<ng-template #header>
+			<tr>
+				<th>Client / Household</th>
+				<th>AUM</th>
+				<th>Accounts</th>
+				<th>Last Meeting</th>
+				<th>Advisor</th>
+				<th></th>
+			</tr>
+		</ng-template>
+		<ng-template #body let-client>
+			<tr>
+				<td>{{ client.name }}</td>
+				<td>{{ client.AUM | currency }}</td>
+				<td>{{ client.accounts }}</td>
+				<td>{{ client.last_meeting }}</td>
+				<td>{{ client.advisor }}</td>
+				<td>
+					<app-button type="success" (action)="viewClient(client)">
+						View <fa-icon icon="arrow-right" />
+					</app-button>
+				</td>
+			</tr>
+		</ng-template>
+	</p-table>
+</p-card>

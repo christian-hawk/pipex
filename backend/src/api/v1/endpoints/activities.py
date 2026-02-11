@@ -30,10 +30,10 @@ def list_activities(
     client_email: str | None = Query(
         default=None, description="Filter by client email"
     ),
-    client_id: UUID | None = Query(
+    client_id: str | None = Query(
         default=None, description="Filter by client ID"
     ),
-    household_id: UUID | None = Query(
+    household_id: str | None = Query(
         default=None, description="Filter by household ID"
     ),
 ) -> ActivityListResponse:

@@ -1,0 +1,22 @@
+<app-window
+  title="Wealth Coaching Journey"
+  [icon]="['fas', 'bullseye']"
+  iconColor="green"
+  [collapsable]="true"
+  [hideContent]="collapsed"
+>
+  <div class="form-row panel-content">
+    <div class="half-width">
+      <app-input id="currentStep-input" type="text" label="Current Step" [value]="currentStep" (valueChange)="onFieldChange('currentStep', $event)" />
+    </div>
+    <div class="half-width">
+      <app-input id="nextMeetingType-input" type="text" label="Next Meeting Type" [value]="nextMeetingType" (valueChange)="onFieldChange('nextMeetingType', $event)" />
+    </div>
+    <div class="half-width">
+      <app-input id="totalFocusMeetings-input" type="text" label="Total Focus Meetings" [value]="totalFocusMeetings" (valueChange)="onFieldChange('totalFocusMeetings', $event)" />
+    </div>
+    <div class="half-width">
+      <app-input id="anniversaryDate-input" type="date" label="Anniversary Date" [value]="anniversaryDate" (valueChange)="onFieldChange('anniversaryDate', $event)" />
+    </div>
+  </div>
+</app-window>

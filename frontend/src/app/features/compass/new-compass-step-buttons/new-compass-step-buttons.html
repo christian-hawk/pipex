@@ -1,0 +1,16 @@
+<div class="step-buttons-container">
+	@if(showPrevious) {
+		<app-button
+			type="secondary"
+			(action)="onPrevious()">
+			<fa-icon [icon]="['fas', 'arrow-left']" /> Previous
+		</app-button>
+	}
+	<app-button
+		class="next-button"
+		type="primary"
+		[disabled]="!enableNext"
+		(action)="onNext()">
+		Next <fa-icon [icon]="['fas', 'arrow-right']" />
+	</app-button>
+</div>

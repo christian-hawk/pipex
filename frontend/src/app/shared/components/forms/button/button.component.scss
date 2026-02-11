@@ -1,0 +1,144 @@
+
+@use "../../../../../assets/styles/vars";
+
+$icon-only-size: 30px;
+
+p-button {
+	width: 100%;
+
+	&.icon-only {
+		.p-button { 
+			padding: 4px;
+			border-radius: 50%;
+			width: $icon-only-size; 
+			height: $icon-only-size;
+			span { display: none; }
+		}
+	}
+
+	.p-button {
+		width: 100%;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0.5rem 1rem;
+		font-size: 0.875rem;
+		font-weight: 500;
+		border-radius: 0.5rem;
+		transition: all 0.2s;
+		cursor: pointer;
+		border: 1px solid transparent;
+		
+		&:focus {
+			outline: none;
+			box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.1);
+		}
+		
+		// Primary button styling
+		&.p-button-primary {
+			background-color: var(--primary);
+			color: var(--primary-contrast-color);
+			border-color: var(--primary);
+			
+			&:hover:not(:disabled) {
+				background-color: vars.$primary-color-border;
+			}
+			
+			&:disabled {
+				opacity: 0.5;
+				cursor: not-allowed;
+			}
+		}
+		
+		// Secondary button styling
+		&.p-button-secondary {
+			background-color: var(--secondary);
+			color: var(--secondary-color-contrast);
+			border: 1px solid var(--surface-border);
+			
+			&:hover:not(:disabled) {
+				background-color: var(--background-color);
+			}
+		}
+		
+		// Outlined button
+		&.p-button-outlined {
+			background-color: transparent;
+			border: 1px solid var(--surface-border);
+			color: var(--text-color);
+			
+			&:hover:not(:disabled) {
+				background-color: var(--secondary);
+			}
+		}
+		
+		// Text/Ghost button
+		&.p-button-text {
+			background-color: transparent;
+			border-color: transparent;
+			color: var(--text-secondary);
+			
+			&:hover:not(:disabled) {
+				background-color: var(--secondary);
+				color: var(--text-color);
+			}
+		}
+		
+		// Danger button
+		&.p-button-danger {
+			background-color: var(--error-color);
+			color: white;
+			border-color: var(--error-color);
+			
+			&:hover:not(:disabled) {
+				background-color: #DC2626;
+			}
+		}
+		
+		// Success button
+		&.p-button-success {
+			background-color: var(--success-color);
+			color: white;
+			border-color: var(--success-color);
+			
+			&:hover:not(:disabled) {
+				background-color: #059669;
+			}
+		}
+		
+		// Warning button
+		&.p-button-warning {
+			background-color: var(--warning-color);
+			color: white;
+			border-color: var(--warning-color);
+			
+			&:hover:not(:disabled) {
+				background-color: #D97706;
+			}
+		}
+	}
+	
+	.small {
+		font-size: 0.75rem;
+		padding: 0.375rem 0.75rem;
+	}
+
+	.subcaption {
+		width: 100%;
+		font-size: 0.75rem;
+		font-style: italic;
+		float: left;
+		color: var(--text-muted);
+	}
+
+	span {
+		margin-left: 0.5rem;
+	}
+
+	.loading-component {
+		display: block;
+		float: right;
+		position: relative;
+		margin-right: 1.25rem;
+	}
+}

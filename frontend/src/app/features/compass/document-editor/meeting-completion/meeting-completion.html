@@ -1,0 +1,25 @@
+<app-window
+	title="Meeting Recap Completion"
+	[icon]="['far', 'check-circle']"
+	iconColor="green"
+	[collapsable]="true"
+	[hideContent]="collapsed"
+>
+	<div class="panel-content completion-form">
+		<app-switcher id="recapEmailed-switcher" [checked]="recapEmailed" (checkedChange)="onFieldChange('recapEmailed', $event)">Recap Emailed?</app-switcher>
+		<app-input
+			id="initials-input"
+			label="Initials"
+			placeholder="e.g., jtw"
+			[value]="initials"
+			(valueChange)="onFieldChange('initials', $event)"
+		/>
+		<app-input
+			id="dateCompleted-input"
+			label="Date Completed"
+			type="date"
+			[value]="dateCompleted"
+			(valueChange)="onFieldChange('dateCompleted', $event)"
+		/>
+	</div>
+</app-window>

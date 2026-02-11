@@ -1,0 +1,27 @@
+<app-window
+	title="Last Meeting Recap"
+	[icon]="['far', 'question-circle']"
+	iconColor="purple"
+	[collapsable]="true"
+	[hideContent]="collapsed"
+>
+	<div class="panel-content">
+
+		<div class="form-notes">
+			@for (item of notes; let i = $index; track $index) {
+				<app-qa-note-item (onRemoveClick)="removeNote(i)"/>
+			}
+		</div>
+		<div class="form-row">
+			<div class="button-add">
+				<app-button
+					type="secondary"
+					icon="plus"
+					caption="Add Q&A"
+					(action)="addNote()"
+				/>
+			</div>
+		</div>
+
+	</div>
+</app-window>

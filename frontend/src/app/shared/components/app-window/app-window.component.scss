@@ -1,0 +1,75 @@
+@use "vars";
+
+p-panel {
+	margin-bottom: 20px;
+	display: block;
+	
+	// Make the entire header clickable for collapsible panels
+	&[toggleable="true"] {
+		::ng-deep .p-panel-header {
+			cursor: pointer !important;
+			user-select: none;
+			transition: background-color 0.2s;
+			
+			&:hover {
+				background-color: #F8FAFC;
+			}
+		}
+	}
+	
+	.p-panel-header {
+		gap: 10px;
+		
+		.panel-header-content {
+			display: flex;
+			align-items: center;
+			gap: 0.625rem;
+			flex: 1;
+			
+			.collapse-icon {
+				color: #64748B;
+				transition: transform 0.2s;
+				font-size: 0.875rem;
+			}
+		}
+		
+		fa-icon {
+			&.t-blue { color: rgb(45, 45, 202); }
+			&.t-green { color: rgb(7, 126, 47); }
+			&.t-red { color: rgb(196, 61, 61); }
+			&.t-yellow { color: rgb(224, 210, 1); }
+			&.t-purple { color: rgb(95, 12, 88); }
+			&.t-moss { color: rgb(102, 136, 113); }
+			&.t-orange { color: rgb(187, 139, 36); }
+			&.t-gray { color: rgb(53, 53, 53); }
+		}
+		.title {
+			flex-grow: 1;
+			font-weight: bold;
+			color: var(--primary-color);
+		}
+		app-loading {
+			margin-right: 20px;
+		}
+		.p-panel-icons {
+			fa-icon,
+			p-button button {
+				cursor: pointer;
+				width: 25px; height: 25px;
+				border-radius: 50%;
+				padding: 4px;
+				&:not(:disabled):hover {
+					background-color: vars.$surface-hover;
+					color: vars.$primary-color;
+				}
+			}
+		}
+	}
+}
+
+app-loading {
+	margin-left: 20px;
+	margin-bottom: 25px;
+}
+
+.icon-action { cursor: pointer; }

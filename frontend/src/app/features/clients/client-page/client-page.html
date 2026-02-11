@@ -1,0 +1,9 @@
+<h2>Clients</h2>
+@if(!loading && qtt) {
+	<span class="subtitle">{{ qtt }} households • {{ total_amount | currency}} total AUM</span>
+}
+
+<app-client-list
+	(listLoaded)="onListLoaded($event)"
+	(clientSelected)="onClientSelected($event)"
+/>

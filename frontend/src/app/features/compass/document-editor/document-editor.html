@@ -1,0 +1,43 @@
+<app-window
+	title="Compass 2.0 Document Editor"
+>
+	<div header-action class="header-action">
+		<app-button 
+			type="secondary" 
+			(action)="calculateFields()" 
+			[disabled]="loading">
+			<fa-icon [icon]="['fas', 'calculator']" /> Calculate Fields
+		</app-button>
+		<app-button 
+			type="primary" 
+			(action)="exportExcel()" 
+			[disabled]="loading">
+			<fa-icon [icon]="['fas', 'file-excel']" /> Export to Excel
+		</app-button>
+		@if(loading) {
+			<app-loading />
+		} @else {
+			<div class="r-msg">
+			@if(lastSave) {
+				<span class="last-save">Last save: {{ lastSave | date: 'short' }}</span>
+			} @else {
+				<fa-icon icon="cloud" /> Auto save is on
+			}
+			</div>
+		}
+	</div>
+	<span class="subtitle">Complete all sections. Fields with badges show data source.</span>
+	<app-client-info [collapsed]="false" [compass]="compass" (onChange)="save($event)" />
+	<app-income-department [collapsed]="false" [compass]="compass" (onChange)="save($event)" />
+	<app-estate-info [collapsed]="false" [compass]="compass" (onChange)="save($event)" />
+	<app-vulnerable-status [collapsed]="false" [compass]="compass" (onChange)="save($event)" />
+	<app-tax-info [collapsed]="true" [compass]="compass" (onChange)="save($event)" />
+	<app-last-meeting-recap [collapsed]="true" [compass]="compass" (onChange)="save($event)" />
+	<app-wealth-journey [collapsed]="true" [compass]="compass" (onChange)="save($event)" />
+	<app-operations-housekeeping [collapsed]="true" [compass]="compass" (onChange)="save($event)" />
+	<app-meeting-topics [collapsed]="true" [compass]="compass" (onChange)="save($event)" />
+	<app-qa-notes [collapsed]="true" [compass]="compass" (onChange)="save($event)" />
+	<app-next-meeting [collapsed]="true" [compass]="compass" (onChange)="save($event)" />
+	<app-meeting-completion [collapsed]="true" [compass]="compass" (onChange)="save($event)" />
+
+</app-window>

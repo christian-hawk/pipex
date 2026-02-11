@@ -1,0 +1,25 @@
+<app-window
+  title="Estate & Beneficiaries"
+  [icon]="['fas', 'shield-alt']"
+  iconColor="blue"
+  [collapsable]="true"
+  [hideContent]="collapsed"
+>
+  <div class="form-row panel-content">
+    <div class="half-width">
+      <app-switcher id="estate-plan" [checked]="planInPlace" (checkedChange)="onFieldChange('planInPlace', $event)">Estate Plan in Place? <app-badge type="redtail" /></app-switcher>
+    </div>
+    <div class="half-width">
+      <app-switcher id="estate-doneThroughEvexia" [checked]="doneThroughEvexia" (checkedChange)="onFieldChange('doneThroughEvexia', $event)">Done Through Evexia?</app-switcher>
+    </div>
+    <div class="half-width">
+      <app-switcher id="estate-documentsOnFile" [checked]="documentsOnFile" (checkedChange)="onFieldChange('documentsOnFile', $event)">Documents on File?</app-switcher>
+    </div>
+    <div class="half-width">
+      <app-input id="estate-beneficiaryReviewDate" type="date" label="Beneficiary Review Date" [value]="beneficiaryReviewDate" (valueChange)="onFieldChange('beneficiaryReviewDate', $event)" />
+    </div>
+  </div>
+  <div class="form-row">
+    <app-text id="estate-notes-text" label="Estate Plan Notes" [value]="notes" (valueChange)="onFieldChange('notes', $event)"/>
+  </div>
+</app-window>

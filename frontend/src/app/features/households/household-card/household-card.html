@@ -1,0 +1,94 @@
+<div class="info-card">
+	<div class="info-card-header">
+		<div class="info-title">			
+			<h4><fa-icon [icon]="['far', 'building']" /> {{household?.household_name}}</h4>
+			<span class="subtitle">Household ID: {{household?.household_id}}</span>
+		</div>
+		<app-button type="success" (action)="createDefaultCompass()" >
+			Start Compass
+			<fa-icon [icon]="['fas', 'arrow-right']" />
+		</app-button>
+	</div>
+
+	<div class="house-info">
+		<div class="info-box">
+			<fa-icon icon="dollar" style="color: green;" />
+			<div class="info-data">
+				<span class="info-label">Total AUM</span>
+				<span class="info-value">{{ household?.total_aum | currency }}</span>
+			</div>
+		</div>
+
+		<div class="info-box">
+			<fa-icon [icon]="['far', 'user']" style="color: blue;" />
+			<div class="info-data">
+				<span class="info-label">Advisor</span>
+				<span class="info-value">{{ household?.servicing_advisor }}</span>
+			</div>
+		</div>
+
+		<div class="info-box">
+			<fa-icon [icon]="['fas', 'users']" style="color: purple;" />
+			<div class="info-data">
+				<span class="info-label">Members</span>
+				<span class="info-value">{{ household?.members?.length }}</span>
+			</div>
+		</div>
+	</div>
+
+	<div class="members-info">
+		<h5>Household Members</h5>
+		@for(h of household?.members; track $index) {
+			<div class="member-info">
+				<span class="name">{{ h }}</span>
+				<!-- <span class="role">({{ h.role }})</span> -->
+				<app-badge type="orion" />
+			</div>
+		}
+	</div>
+
+	<div class="meetings-info">
+		<h5><fa-icon icon="calendar" /> Meetings & Activities</h5>
+		@if(loadingMeetings) {
+			<app-loading />
+		}
+		@if(!loadingMeetings && meetings.length === 0) {
+			<div class="no-activities">
+				<p class="info-text">No activities found. Enter an activity ID or URL from Redtail:</p>
+				<div class="manual-activity-input">
+					<input 
+						type="text" 
+						[(ngModel)]="manualActivityId" 
+						placeholder="Enter ID (e.g., 104842) or paste URL"
+						class="form-control"
+					/>
+					<app-button
+						type="primary"
+						caption="Lookup & Create Compass"
+						[disabled]="!manualActivityId || loadingManualActivity"
+						(action)="lookupAndCreateCompass()"
+					/>
+				</div>
+				@if(manualActivityError) {
+					<p class="error-text">{{ manualActivityError }}</p>
+				}
+			</div>
+		}
+		@for(m of meetings; track $index) {
+			<div class="meeting">
+				<div class="meeting-info">
+					<span class="name">{{ m.meetingType }}</span>
+					<span class="date">{{ m.meetingDate | date: 'longDate' }}</span>
+				</div>
+				<div class="meeting-action">
+					<app-button
+						type="primary"
+						caption="Create Compass"
+						(action)="createCompassById(m.id)"
+					/>
+				</div>
+			</div>
+		}
+	</div>
+
+</div>

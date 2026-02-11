@@ -1,0 +1,69 @@
+<app-window
+	title="Next Meeting Planning"
+	[icon]="['far', 'calendar-plus']"
+	iconColor="green"
+	[collapsable]="true"
+	[hideContent]="collapsed"
+>
+	<div class="panel-content">
+		<div class="action-list">
+			@for (item of actions; let i = $index; track $index) {
+				<app-next-meeting-action
+					[actionIndex]="i"
+					(onRemoveClick)="removeAction(i)"
+				/>
+			}
+		</div>
+		<div class="form-row">
+			<div class="button-add">
+				<app-button
+					type="secondary"
+					icon="plus"
+					caption="Add Item"
+					(action)="addAction()"
+				/>
+			</div>
+		</div>
+		<div class="form-row">
+			<div class="half-width">
+				<app-switcher id="strategist" [checked]="showStrategist" (checkedChange)="onFieldChange('showStrategist', $event)">Strategist at Next Meeting?</app-switcher>
+			</div>
+			<div class="half-width strategist">
+				@if(showStrategist) {
+					   <app-input
+						   id="nextMeeting-strategistName"
+						   label="Strategist Name"
+						   [value]="strategistName"
+						   (valueChange)="onFieldChange('strategistName', $event)"
+					   />
+				}
+			</div>
+			<div class="half-width">
+				   <app-input
+					   id="nextMeeting-dateTime"
+					   label="Next Meeting Date/Time"
+					   type="datetime-local"
+					   [value]="nextMeetingDateTime"
+					   (valueChange)="onFieldChange('nextMeetingDateTime', $event)"
+				   />
+			</div>
+			<div class="half-width">
+				   <app-input
+					   id="nextMeeting-type"
+					   label="Meeting Type"
+					   [value]="meetingType"
+					   (valueChange)="onFieldChange('meetingType', $event)"
+				   />
+			</div>
+			<div class="half-width">
+				   <app-input
+					   id="nextMeeting-location"
+					   label="Location"
+					   placeholder="e.g., Zoom"
+					   [value]="location"
+					   (valueChange)="onFieldChange('location', $event)"
+				   />
+			</div>
+		</div>
+	</div>
+</app-window>

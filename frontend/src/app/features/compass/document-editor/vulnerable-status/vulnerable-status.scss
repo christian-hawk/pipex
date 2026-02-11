@@ -1,0 +1,23 @@
+@use "vars";
+@use "sass:color";
+
+.highlight-panel {
+	background-color: vars.$background-color;
+	border-radius: 10px;
+	padding: 5px 25px 5px 15px;
+	span {
+		font-weight: bold;
+		margin-right: 10px;
+		&.age-warning {
+			color: rgb(212, 166, 14);
+		}
+	}
+}
+
+.form-contact {
+	margin-bottom: 10px;
+}
+
+h3 {
+	font-size: 16px;
+}

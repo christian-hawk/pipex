@@ -1,0 +1,9 @@
+.completion-form {
+	display: flex;
+	flex-direction: row;
+	justify-content: space-around;
+	gap: 10px;
+}
+.completion-form > * {
+	flex: 1;
+}

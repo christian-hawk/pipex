@@ -29,6 +29,12 @@ class Meeting(Base):
     organizer_email = Column(String, nullable=True)
     meeting_date = Column(Date, nullable=False)
     team_notes = Column(Text, nullable=True)
+
+    # Meeting metadata
+    meeting_series = Column(String, nullable=True)  # For recurring meetings
+    meeting_agenda = Column(Text, nullable=True)
+    meeting_location = Column(String, nullable=True)
+
     created_at = Column(DateTime(timezone=True), server_default=text("now()"))
     updated_at = Column(DateTime(timezone=True), server_default=text("now()"))
 

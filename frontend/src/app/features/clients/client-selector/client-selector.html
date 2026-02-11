@@ -1,0 +1,11 @@
+<app-window
+	title="Select Client"
+	[icon]="['far', 'user']"
+	iconColor="blue"
+>
+	<div class="clients-container">
+		@for(client of list; track client.id) {
+			<app-client-row [client]="client" (click)="onClientClick(client)" />
+		}
+	</div>
+</app-window>

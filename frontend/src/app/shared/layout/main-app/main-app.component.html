@@ -1,0 +1,16 @@
+<div class="main-component">
+	<p-toast key="app-toast-top" position="top-center"></p-toast>
+	<p-toast key="app-toast" position="bottom-right"></p-toast>
+	<p-confirmdialog />
+	<div class="layout">
+		<!-- Sidebar fixed on the left -->
+		<app-sidebar />
+		<!-- Right section: topbar and content -->
+		<div class="main-right menu-{{menuMode}}">
+			<app-topbar [title]="title" />
+			<div class="content">
+				<router-outlet></router-outlet>
+			</div>
+		</div>
+	</div>
+</div>
