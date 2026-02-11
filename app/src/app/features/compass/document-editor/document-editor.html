@@ -32,7 +32,7 @@
 	<app-estate-info [collapsed]="false" [compass]="compass" (onChange)="save($event)" />
 	<app-vulnerable-status [collapsed]="false" [compass]="compass" (onChange)="save($event)" />
 	<app-tax-info [collapsed]="true" [compass]="compass" (onChange)="save($event)" />
-	<app-last-meeting-recap [collapsed]="true" [compass]="compass" (onChange)="save($event)" />
+	<app-last-meeting-recap [collapsed]="true" [recap]="compass.lastMeetingRecap ?? {}" (onChange)="save($event)" />
 	<app-wealth-journey [collapsed]="true" [compass]="compass" (onChange)="save($event)" />
 	<app-operations-housekeeping [collapsed]="true" [compass]="compass" (onChange)="save($event)" />
 	<app-meeting-topics [collapsed]="true" [compass]="compass" (onChange)="save($event)" />

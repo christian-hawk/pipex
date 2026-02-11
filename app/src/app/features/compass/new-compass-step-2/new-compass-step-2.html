@@ -64,7 +64,7 @@
 			</div>
 
 			<!-- Validation Form -->
-			@if(hasValidClients()) {
+			@if(isDataReady && hasValidClients()) {
 			<form #validationForm="ngForm" class="validation-form">
 
 				<!-- Section 1: Basic Information -->
@@ -138,7 +138,7 @@
 									<div class="field-input-group">
 										<input
 											type="date"
-											class="form-control" pInputText
+											class="form-control"
 											[(ngModel)]="compassData.household!.clients![0].dateOfBirth"
 											name="clientDOB"
 											required
@@ -154,7 +154,7 @@
 									<div class="field-input-group">
 										<input
 											type="date"
-											class="form-control" pInputText
+											class="form-control"
 											[(ngModel)]="compassData.household!.clients![1]!.dateOfBirth"
 											name="spouseDOB"
 											(ngModelChange)="markFieldEdited('spouseDOB')"
@@ -171,7 +171,7 @@
 									<div class="field-input-group">
 										<input
 											type="tel"
-											class="form-control" pInputText
+											class="form-control"
 											[(ngModel)]="compassData.household!.contactInfo!.phone"
 											name="phone"
 											placeholder="(555) 123-4567"
@@ -190,7 +190,7 @@
 									<div class="field-input-group">
 										<input
 											type="email"
-											class="form-control" pInputText
+											class="form-control"
 											[(ngModel)]="compassData.household!.clients![0].email"
 											name="email"
 											placeholder="client@email.com"
@@ -226,12 +226,124 @@
 									<div class="field-input-group">
 										<input
 											type="date"
-											class="form-control" pInputText
+											class="form-control"
 											[(ngModel)]="compassData.household!.contactInfo!.clientSince"
 											name="clientSince"
 											(ngModelChange)="markFieldEdited('clientSince')"
 										/>
 										<!-- <span class="data-source">From Redtail</span> -->
+									</div>
+								</div>
+							</div>
+						</div>
+					}
+				</div>
+
+				<!-- Section 1.5: Demographics & Advisors (Phase 2) -->
+				<div class="validation-section">
+					<div class="section-header collapsible" (click)="toggleSection('demographics')">
+						<fa-icon [icon]="isSectionExpanded('demographics') ? ['fas', 'chevron-down'] : ['fas', 'chevron-right']"></fa-icon>
+						<h3>Demographics & Advisors</h3>
+						<span class="section-badge optional">Optional</span>
+					</div>
+
+					@if(isSectionExpanded('demographics')) {
+						<div class="section-content">
+							<div class="field-grid">
+								<!-- Marital Status -->
+								<div class="field-row">
+									<label class="field-label">
+										Marital Status
+									</label>
+									<div class="field-input-group">
+										<select
+											class="form-control"
+											[(ngModel)]="compassData.household!.maritalStatus"
+											name="maritalStatus"
+											(ngModelChange)="markFieldEdited('maritalStatus')"
+										>
+											<option value="">Select...</option>
+											<option value="Single">Single</option>
+											<option value="Married">Married</option>
+											<option value="Divorced">Divorced</option>
+											<option value="Widowed">Widowed</option>
+											<option value="Separated">Separated</option>
+											<option value="Domestic Partnership">Domestic Partnership</option>
+										</select>
+									</div>
+								</div>
+
+								<!-- Gender -->
+								<div class="field-row">
+									<label class="field-label">
+										Gender
+									</label>
+									<div class="field-input-group">
+										<select
+											class="form-control"
+											[(ngModel)]="compassData.household!.gender"
+											name="gender"
+											(ngModelChange)="markFieldEdited('gender')"
+										>
+											<option value="">Select...</option>
+											<option value="Male">Male</option>
+											<option value="Female">Female</option>
+											<option value="Non-binary">Non-binary</option>
+											<option value="Prefer not to say">Prefer not to say</option>
+										</select>
+									</div>
+								</div>
+
+								<!-- Referred By -->
+								<div class="field-row full-width">
+									<label class="field-label">
+										Referred By
+									</label>
+									<div class="field-input-group">
+										<input
+											type="text"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.referredBy"
+											name="referredBy"
+											placeholder="Enter referral source"
+											(ngModelChange)="markFieldEdited('referredBy')"
+										/>
+									</div>
+								</div>
+
+								<!-- Servicing Advisor -->
+								<div class="field-row">
+									<label class="field-label">
+										<fa-icon [icon]="['fas', 'user-tie']"></fa-icon>
+										Servicing Advisor
+									</label>
+									<div class="field-input-group">
+										<input
+											type="text"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.servicingAdvisor"
+											name="servicingAdvisor"
+											placeholder="Enter advisor name"
+											(ngModelChange)="markFieldEdited('servicingAdvisor')"
+										/>
+									</div>
+								</div>
+
+								<!-- Writing Advisor -->
+								<div class="field-row">
+									<label class="field-label">
+										<fa-icon [icon]="['fas', 'user-edit']"></fa-icon>
+										Writing Advisor
+									</label>
+									<div class="field-input-group">
+										<input
+											type="text"
+											class="form-control" pInputText
+											[(ngModel)]="compassData.household!.writingAdvisor"
+											name="writingAdvisor"
+											placeholder="Enter advisor name"
+											(ngModelChange)="markFieldEdited('writingAdvisor')"
+										/>
 									</div>
 								</div>
 							</div>
@@ -443,7 +555,7 @@
 									<div class="field-input-group">
 										<input
 											type="date"
-											class="form-control" pInputText
+											class="form-control"
 											[(ngModel)]="compassData.household!.servicing!.lastReviewDate"
 											name="lastReviewDate"
 											(ngModelChange)="markFieldEdited('lastReviewDate')"
@@ -458,7 +570,7 @@
 									<div class="field-input-group">
 										<input
 											type="date"
-											class="form-control" pInputText
+											class="form-control"
 											[(ngModel)]="compassData.household!.servicing!.nextReviewDate"
 											name="nextReviewDate"
 											(ngModelChange)="markFieldEdited('nextReviewDate')"
@@ -518,7 +630,7 @@
 									<label class="field-label">Category</label>
 									<div class="field-input-group">
 										<select
-											class="form-control" pInputText
+											class="form-control"
 											[(ngModel)]="compassData.household!.category"
 											name="category"
 											(ngModelChange)="markFieldEdited('category')"

@@ -22,6 +22,12 @@ export class CompassService {
 	 *   => { "meeting.household.clients[0].lastName": "Smither" }
 	 */
 	public fieldValueToObject(input: { field: string; value: any }): Record<string, any> {
+		// Handle case where field is undefined or not provided
+		if (!input || !input.field) {
+			console.warn('fieldValueToObject called with invalid input:', input);
+			return {};
+		}
+
 		const path = input.field
 			.replace(/\[(\d+)\]/g, '.$1') // convert [0] to .0
 			.split('.');
@@ -77,6 +83,17 @@ export class CompassService {
 			this.api.getAdvisors()
 				.pipe(map((rs: any) => rs["data"]))
 			);
+	}
+
+	public executeStepFunctions(params: {
+		client_email?: string;
+		client_id?: string;
+		orion_key?: string;
+		meeting_id?: string;
+		skip_orion?: boolean;
+		trigger_type?: string;
+	}): Promise<any> {
+		return firstValueFrom(this.api.executeStepFunctions(params));
 	}
 
 }

@@ -242,36 +242,67 @@ def update_compass_fields(
     data: dict,
     db: Session = Depends(get_db),
 ) -> dict:
-    """Update individual fields in a compass document."""
+    """Update individual fields in a compass document by report_id or activity_id."""
+    from src.db.models.external_data.meetings import Meeting
+
+    snapshot = None
+
     try:
-        # Try to find compass by report_id
+        # Try to parse as UUID first (report_id)
         report_id = UUID(session_id)
         snapshot = db.query(CompassSnapshot).filter(
             CompassSnapshot.report_id == report_id
         ).first()
-        
+
         if snapshot:
+            logger.info(f"Found compass by report_id: {session_id}")
+    except ValueError:
+        # Not a UUID - try to look up by activity ID (external_event_id)
+        logger.info(f"session_id {session_id} is not a UUID, trying activity ID lookup")
+
+        # Try as meeting_id first (if it happens to be a UUID string)
+        try:
+            meeting_id = UUID(session_id)
+            snapshot = db.query(CompassSnapshot).filter(
+                CompassSnapshot.meeting_id == meeting_id
+            ).first()
+            if snapshot:
+                logger.info(f"Found compass by meeting_id: {session_id}")
+        except ValueError:
+            pass
+
+        # Fall back to external_event_id lookup
+        if not snapshot:
+            meeting = db.query(Meeting).filter(
+                Meeting.external_event_id == session_id
+            ).order_by(Meeting.meeting_date.desc()).first()
+
+            if meeting:
+                snapshot = db.query(CompassSnapshot).filter(
+                    CompassSnapshot.meeting_id == meeting.meeting_id
+                ).first()
+                if snapshot:
+                    logger.info(f"Found compass via external_event_id: {session_id}")
+
+    if snapshot:
+        try:
             # Update payload with new data
             # For JSONB columns, we need to create a new dict to trigger change detection
             updated_payload = dict(snapshot.payload) if snapshot.payload else {}
             updated_payload.update(data)
             snapshot.payload = updated_payload
-            
+
             snapshot.updated_at = datetime.now()
             db.commit()
-            
+
             logger.info(f"Updated compass {session_id} with {len(data)} fields")
             return {"success": True, "updated_fields": len(data)}
-        
-        return {"error": "Compass not found", "session_id": session_id}
-        
-    except ValueError:
-        # Not a valid UUID, return error
-        return {"error": "Invalid session ID format", "session_id": session_id}
-    except Exception as e:
-        db.rollback()
-        logger.error(f"Error updating compass fields: {str(e)}")
-        return {"error": str(e)}
+        except Exception as e:
+            db.rollback()
+            logger.error(f"Error updating compass fields: {str(e)}")
+            return {"error": str(e)}
+
+    return {"error": "Compass not found", "session_id": session_id}
 
 
 @router.patch("/compass/{session_id}")
@@ -280,41 +311,72 @@ def update_compass(
     data: dict,
     db: Session = Depends(get_db),
 ) -> dict:
-    """Update a compass document."""
+    """Update a compass document by report_id or activity_id."""
+    from src.db.models.external_data.meetings import Meeting
+
+    snapshot = None
+
     try:
-        # Try to find compass by report_id
+        # Try to parse as UUID first (report_id)
         report_id = UUID(session_id)
         snapshot = db.query(CompassSnapshot).filter(
             CompassSnapshot.report_id == report_id
         ).first()
-        
+
         if snapshot:
+            logger.info(f"Found compass by report_id: {session_id}")
+    except ValueError:
+        # Not a UUID - try to look up by activity ID (external_event_id)
+        logger.info(f"session_id {session_id} is not a UUID, trying activity ID lookup")
+
+        # Try as meeting_id first (if it happens to be a UUID string)
+        try:
+            meeting_id = UUID(session_id)
+            snapshot = db.query(CompassSnapshot).filter(
+                CompassSnapshot.meeting_id == meeting_id
+            ).first()
+            if snapshot:
+                logger.info(f"Found compass by meeting_id: {session_id}")
+        except ValueError:
+            pass
+
+        # Fall back to external_event_id lookup
+        if not snapshot:
+            meeting = db.query(Meeting).filter(
+                Meeting.external_event_id == session_id
+            ).order_by(Meeting.meeting_date.desc()).first()
+
+            if meeting:
+                snapshot = db.query(CompassSnapshot).filter(
+                    CompassSnapshot.meeting_id == meeting.meeting_id
+                ).first()
+                if snapshot:
+                    logger.info(f"Found compass via external_event_id: {session_id}")
+
+    if snapshot:
+        try:
             # Update payload with new data
             # For JSONB columns, we need to create a new dict to trigger change detection
             updated_payload = dict(snapshot.payload) if snapshot.payload else {}
             updated_payload.update(data)
             snapshot.payload = updated_payload
-            
+
             snapshot.updated_at = datetime.now()
             db.commit()
-            
+
             # Log some specific fields for debugging
             for field in ["client_name", "last_meeting", "date_of_birth", "meeting_attendees", "prepared_by"]:
                 if field in data:
                     logger.info(f"Updated {field}: {data[field]}")
-            
+
             logger.info(f"Updated compass {session_id} with {len(data)} fields")
             return {"success": True, "updated_fields": len(data)}
-        
-        return {"error": "Compass not found", "session_id": session_id}
-        
-    except ValueError:
-        # Not a valid UUID, return error
-        return {"error": "Invalid session ID format", "session_id": session_id}
-    except Exception as e:
-        db.rollback()
-        logger.error(f"Error updating compass: {str(e)}")
-        return {"error": str(e)}
+        except Exception as e:
+            db.rollback()
+            logger.error(f"Error updating compass: {str(e)}")
+            return {"error": str(e)}
+
+    return {"error": "Compass not found", "session_id": session_id}
 
 
 @router.get("/compass/{session_id}/export/excel")

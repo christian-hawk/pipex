@@ -44,16 +44,6 @@ export class CompassApi extends BaseApi {
 		return this.get(url);
 	}
 
-	public exportExcel(session_id: string): Observable<any> {
-		return this.download(this.url("compass/:session_id/export/excel").params({ session_id }));
-	}
-	public exportWord(session_id: string): Observable<any> {
-		return this.download(this.url("compass/:session_id/export/word").params({ session_id }));
-	}
-	public exportBoth(session_id: string): Observable<any> {
-		return this.download(this.url("compass/:session_id/export/both").params({ session_id }));
-	}
-
 	// Step Functions execution endpoints
 	public executeStepFunctions(params: {
 		client_email?: string;

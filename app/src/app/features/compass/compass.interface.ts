@@ -157,6 +157,13 @@ export interface iCompass extends IObjectKeys {
 		};
 		tags?: string[];
 		category?: string;
+
+		// Phase 2: Advisor and demographic fields
+		maritalStatus?: string;
+		gender?: string;
+		referredBy?: string;
+		servicingAdvisor?: string;
+		writingAdvisor?: string;
 	};
 	status?: string;
 	lastMeetingRecap?: {

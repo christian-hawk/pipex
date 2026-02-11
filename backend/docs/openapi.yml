@@ -912,6 +912,15 @@ components:
           type: string
           description: Client last name
           example: Smith
+        email:
+          type: string
+          format: email
+          description: Client email address
+          example: john.smith@example.com
+        phone:
+          type: string
+          description: Client phone number
+          example: "+1-555-0123"
         dateOfBirth:
           type: string
           format: date
@@ -1380,6 +1389,54 @@ components:
         taxAndAccountingNotes:
           type: string
           example: Coordinate with CPA on RMD strategy
+        contactInfo:
+          type: object
+          description: Contact and client onboarding information
+          properties:
+            phone:
+              type: string
+              description: Primary household phone number
+              example: "+1-555-0123"
+            email:
+              type: string
+              format: email
+              description: Primary household email address
+              example: household@example.com
+            address:
+              type: string
+              description: Primary household address
+              example: "123 Main St, City, ST 12345"
+            clientSince:
+              type: string
+              format: date
+              description: Date client relationship began
+              example: "2020-01-15"
+            referralSource:
+              type: string
+              description: How the client was referred to Evexia
+              example: "Existing client referral"
+        maritalStatus:
+          type: string
+          enum: [Single, Married, Divorced, Widowed, Separated, Domestic Partnership]
+          description: Client marital status (Phase 2 field)
+          example: Married
+        gender:
+          type: string
+          enum: [Male, Female, Non-binary, Prefer not to say]
+          description: Client gender (Phase 2 field)
+          example: Male
+        referredBy:
+          type: string
+          description: Name of person who referred this client (Phase 2 field)
+          example: John Smith
+        servicingAdvisor:
+          type: string
+          description: Primary servicing advisor name (Phase 2 field)
+          example: Sarah Johnson
+        writingAdvisor:
+          type: string
+          description: Primary writing advisor name (Phase 2 field)
+          example: Mike Chen
 
     LastMeetingRecap:
       type: object
@@ -1594,6 +1651,33 @@ components:
           type: string
           format: date
         taxAndAccountingNotes:
+          type: string
+        contactInfo:
+          type: object
+          properties:
+            phone:
+              type: string
+            email:
+              type: string
+              format: email
+            address:
+              type: string
+            clientSince:
+              type: string
+              format: date
+            referralSource:
+              type: string
+        maritalStatus:
+          type: string
+          enum: [Single, Married, Divorced, Widowed, Separated, Domestic Partnership]
+        gender:
+          type: string
+          enum: [Male, Female, Non-binary, Prefer not to say]
+        referredBy:
+          type: string
+        servicingAdvisor:
+          type: string
+        writingAdvisor:
           type: string
 
     MeetingUpdate:

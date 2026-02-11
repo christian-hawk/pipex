@@ -8,7 +8,7 @@ import { SharedModule } from '@app/shared/shared.module';
 import { CompassService } from '../../compass.service';
 import { CompassApi } from '../../compass.api';
 import { iSelectOption } from '@app/shared/components/forms/select/select.component';
-import { iCompassClient } from '../../compass.interface';
+import { iCompassClient, iCompassAdvisor } from '../../compass.interface';
 import { AdvisorsChips } from '../advisors-chips/advisors-chips';
 
 @Component({
@@ -34,8 +34,8 @@ export class ClientInfo extends BaseAppComponent implements OnInit, OnChanges {
 	public clientName: string = '';
 	public lastMeeting: string = '';
 	public dateOfBirth: string = '';
-	public meetingAttendees: string[] = [];
-	public preparedBy: string[] = [];
+	public meetingAttendees: iCompassAdvisor[] = [];
+	public preparedBy: iCompassAdvisor[] = [];
 
 	@Output() onChange: EventEmitter<any> = new EventEmitter<any>();
 	private changeSubject: Subject<any> = new Subject<any>();
@@ -105,7 +105,8 @@ export class ClientInfo extends BaseAppComponent implements OnInit, OnChanges {
 		this.advisors = advs
 			.map(advisor => {
 				return {
-					label: advisor, value: advisor
+					label: advisor.displayName || '',
+					value: advisor.userId || ''
 				};
 			});
 	}

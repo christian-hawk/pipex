@@ -26,6 +26,8 @@ class ClientResponse(BaseModel):
     id: UUID
     first_name: str = Field(..., alias="firstName")
     last_name: str = Field(..., alias="lastName")
+    email: str | None = None
+    phone: str | None = None
     date_of_birth: date = Field(..., alias="dateOfBirth")
     date_of_retirement: date | None = Field(None, alias="dateOfRetirement")
     is_vulnerable: bool = Field(False, alias="isVulnerable")
@@ -125,6 +127,16 @@ class HouseholdResponse(BaseModel):
     primary_residence_value: float | None = Field(
         None, alias="primaryResidenceValue"
     )
+
+    # Contact information
+    contact_info: dict | None = Field(None, alias="contactInfo")
+
+    # Phase 2: Advisor and demographic fields
+    marital_status: str | None = Field(None, alias="maritalStatus")
+    gender: str | None = None
+    referred_by: str | None = Field(None, alias="referredBy")
+    servicing_advisor: str | None = Field(None, alias="servicingAdvisor")
+    writing_advisor: str | None = Field(None, alias="writingAdvisor")
 
 
 class LastMeetingRecapResponse(BaseModel):

@@ -41,8 +41,9 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit, OnDestr
 	// Data validation state
 	public compassData: iCompass | null = null;
 	public showValidationForm = false;
+	public isDataReady = false; // Prevents template rendering until data is fully initialized
 	public editedFields: Set<string> = new Set();
-	public expandedSections: Set<string> = new Set(['basic', 'contacts']); // Default expanded
+	public expandedSections: Set<string> = new Set(['basic', 'demographics', 'contacts']); // Default expanded
 
 	// Auto-save state
 	public autoSaveStatus: AutoSaveStatus = { status: 'idle', message: '' };
@@ -99,7 +100,7 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit, OnDestr
 				const existingCompass = await this.checkExistingCompass();
 				if (existingCompass && existingCompass.id && !existingCompass.error) {
 					// Found existing compass in backend
-					this.compassData = existingCompass;
+					this.compassData = this.ensureNestedStructures(existingCompass);
 					this.sessionId = existingCompass.id;
 					console.log("Loaded compass from backend:", this.compassData);
 				} else {
@@ -107,7 +108,8 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit, OnDestr
 					const savedData = localStorage.getItem(`compass_validation_${this.meetingId}`);
 					if (savedData) {
 						try {
-							this.compassData = JSON.parse(savedData);
+							const parsed = JSON.parse(savedData);
+							this.compassData = this.ensureNestedStructures(parsed);
 							console.log("Loaded from localStorage:", this.compassData);
 						} catch (e) {
 							console.error("Failed to parse saved data:", e);
@@ -130,6 +132,7 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit, OnDestr
 			this.sessionId = crypto.randomUUID();
 		}
 
+		this.isDataReady = true;
 		this.showValidationForm = true;
 		this.setSync();
 		this.setLoading(false);
@@ -213,7 +216,7 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit, OnDestr
 			const mergedCompass = { ...compass, ...compassData };
 
 			// Store data for validation instead of immediately emitting
-			this.compassData = mergedCompass;
+			this.compassData = this.ensureNestedStructures(mergedCompass);
 			this.sessionId = compass.id || this.meetingId!;
 			this.showValidationForm = true;
 			this.setSync();
@@ -443,7 +446,7 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit, OnDestr
 					if (response && response.id) {
 						this.compassData = response;
 						// Re-emit to parent to keep it in sync
-						this.onCompassCreated.emit(this.compassData);
+						this.onCompassCreated.emit(response);
 					}
 				},
 				error: (error) => {
@@ -566,13 +569,16 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit, OnDestr
 			compass.household.clients = [];
 		}
 
-		// Ensure at least one client exists
-		if (compass.household.clients.length === 0) {
+		// Ensure at least 2 clients exist (primary + spouse)
+		while (compass.household.clients.length < 2) {
 			compass.household.clients.push({
-				id: '1',
+				id: crypto.randomUUID(),
 				firstName: '',
 				lastName: '',
-				email: ''
+				email: '',
+				phone: '',
+				dateOfBirth: undefined,
+				age: undefined
 			});
 		}
 
@@ -610,9 +616,18 @@ export class NewCompassStep2 extends BaseAppComponent implements OnInit, OnDestr
 			};
 		}
 
-		// Ensure trustedContacts exists
+		// Ensure trustedContacts exists and has at least one element
 		if (!compass.household.estatePlan.trustedContacts) {
 			compass.household.estatePlan.trustedContacts = [];
+		}
+		// Ensure at least one trusted contact entry exists
+		if (compass.household.estatePlan.trustedContacts.length === 0) {
+			compass.household.estatePlan.trustedContacts.push({
+				personId: '1',
+				name: '',
+				relationship: '',
+				phone: ''
+			});
 		}
 
 		// Ensure professionalTeam exists

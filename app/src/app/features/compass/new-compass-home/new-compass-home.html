@@ -21,10 +21,14 @@
 				<app-new-compass-step-2 [meetingId]="meetingId" (onCompassCreated)="onCompassCreated($event)" />
 			}
 			@case(3) {
-				<app-new-compass-step-3 [compass]="compass!" />
+				@if (compass) {
+					<app-new-compass-step-3 [compass]="compass" />
+				}
 			}
 			@case(4) {
-				<app-new-compass-step-4 [compassId]="compass?.id!" />
+				@if (compass && compass.id) {
+					<app-new-compass-step-4 [compassId]="compass.id" />
+				}
 			}
 		}
 	</div>

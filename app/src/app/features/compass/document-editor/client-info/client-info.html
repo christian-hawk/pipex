@@ -19,10 +19,10 @@
 		<div class="form-row">
 			<div class="advisors">
 				<h3>Meeting Attendees</h3>
-				<app-advisors-chips 
+				<app-advisors-chips
 					fieldName="meeting_attendees"
-					[value]="meetingAttendees"
-					(onChange)="onFieldChange('meeting_attendees', $event)" />
+					[selected]="meetingAttendees"
+					(selectedChange)="onFieldChange('meeting_attendees', $event)" />
 			</div>
 		</div>
 		<div class="form-row">
@@ -31,8 +31,8 @@
 				<app-advisors-chips
 					type="preparation"
 					fieldName="prepared_by"
-					[value]="preparedBy"
-					(onChange)="onFieldChange('prepared_by', $event)"
+					[selected]="preparedBy"
+					(selectedChange)="onFieldChange('prepared_by', $event)"
 				/>
 			</div>
 			<div class="reviewers">
