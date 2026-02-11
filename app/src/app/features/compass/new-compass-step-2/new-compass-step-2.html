@@ -138,7 +138,7 @@
 									<div class="field-input-group">
 										<input
 											type="date"
-											class="form-control"
+											class="form-control" pInputText
 											[(ngModel)]="compassData.household!.clients![0].dateOfBirth"
 											name="clientDOB"
 											required
@@ -154,7 +154,7 @@
 									<div class="field-input-group">
 										<input
 											type="date"
-											class="form-control"
+											class="form-control" pInputText
 											[(ngModel)]="compassData.household!.clients![1]!.dateOfBirth"
 											name="spouseDOB"
 											(ngModelChange)="markFieldEdited('spouseDOB')"
@@ -171,7 +171,7 @@
 									<div class="field-input-group">
 										<input
 											type="tel"
-											class="form-control"
+											class="form-control" pInputText
 											[(ngModel)]="compassData.household!.contactInfo!.phone"
 											name="phone"
 											placeholder="(555) 123-4567"
@@ -190,7 +190,7 @@
 									<div class="field-input-group">
 										<input
 											type="email"
-											class="form-control"
+											class="form-control" pInputText
 											[(ngModel)]="compassData.household!.clients![0].email"
 											name="email"
 											placeholder="client@email.com"
@@ -226,7 +226,7 @@
 									<div class="field-input-group">
 										<input
 											type="date"
-											class="form-control"
+											class="form-control" pInputText
 											[(ngModel)]="compassData.household!.contactInfo!.clientSince"
 											name="clientSince"
 											(ngModelChange)="markFieldEdited('clientSince')"
@@ -555,7 +555,7 @@
 									<div class="field-input-group">
 										<input
 											type="date"
-											class="form-control"
+											class="form-control" pInputText
 											[(ngModel)]="compassData.household!.servicing!.lastReviewDate"
 											name="lastReviewDate"
 											(ngModelChange)="markFieldEdited('lastReviewDate')"
@@ -570,7 +570,7 @@
 									<div class="field-input-group">
 										<input
 											type="date"
-											class="form-control"
+											class="form-control" pInputText
 											[(ngModel)]="compassData.household!.servicing!.nextReviewDate"
 											name="nextReviewDate"
 											(ngModelChange)="markFieldEdited('nextReviewDate')"

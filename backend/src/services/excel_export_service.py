@@ -149,6 +149,83 @@ class ExcelExportService:
         flat_data['meeting_attendees'] = meeting.get('attendees', [])
         flat_data['prepared_by'] = meeting.get('preparedBy', [])
 
+        # Income Planning - Add calculated fields
+        withdrawal_rate = income_dept.get('withdrawalRate10YearPercentage', 0)
+        if withdrawal_rate and total_value:
+            annual_distribution = (withdrawal_rate / 100) * total_value
+            flat_data['annual_distribution'] = annual_distribution
+            flat_data['monthly_distribution'] = annual_distribution / 12
+            flat_data['distribution_rate'] = withdrawal_rate
+        else:
+            flat_data['annual_distribution'] = 0
+            flat_data['monthly_distribution'] = 0
+            flat_data['distribution_rate'] = 0
+
+        flat_data['social_security_income'] = 0  # Stub for future implementation
+        flat_data['other_income'] = 0  # Stub for future implementation
+
+        # Estate Planning - Map to expected field names
+        flat_data['estate_plan_in_place'] = estate_plan.get('hasPlan', False)
+        flat_data['estate_done_through_evexia'] = estate_plan.get('isManagedByEvexia', False)
+        flat_data['estate_documents_on_file'] = estate_plan.get('areDocumentsOnFile', False)
+        flat_data['beneficiary_review_date'] = estate_plan.get('lastBeneficiaryReviewDate', 'N/A')
+        flat_data['estate_notes'] = estate_plan.get('beneficiariesText', '')
+
+        # POA Status
+        poa = estate_plan.get('powerOfAttorney', {})
+        poa_status_parts = []
+        if poa.get('hasFinancialPOA'):
+            poa_status_parts.append(f"Financial POA: {poa.get('financialPOAName', 'Yes')}")
+        if poa.get('hasHealthcarePOA'):
+            poa_status_parts.append(f"Healthcare POA: {poa.get('healthcarePOAName', 'Yes')}")
+        flat_data['poa_status'] = ', '.join(poa_status_parts) if poa_status_parts else 'N/A'
+        flat_data['trust_documents_status'] = poa.get('status', 'N/A')
+
+        # Tax Planning - Add age-based RMD calculations
+        client_age = flat_data.get('client_age', 'N/A')
+        if isinstance(client_age, str) and client_age != 'N/A':
+            try:
+                client_age = int(client_age)
+            except:
+                client_age = 0
+
+        if isinstance(client_age, int) and client_age >= 73:
+            # RMD Age is 73 for those born in 1951 or later
+            # Simplified RMD calculation using IRS Uniform Lifetime Table
+            rmd_factor = {73: 26.5, 74: 25.5, 75: 24.6, 76: 23.7, 77: 22.9, 78: 22.0,
+                         79: 21.1, 80: 20.2, 81: 19.4, 82: 18.5, 83: 17.7, 84: 16.8,
+                         85: 16.0, 86: 15.2, 87: 14.4, 88: 13.7, 89: 12.9, 90: 12.2}.get(client_age, 12.0)
+
+            if qualified_value > 0:
+                current_year_rmd = qualified_value / rmd_factor
+                next_year_rmd = qualified_value / max(rmd_factor - 1, 1)
+                flat_data['current_year_rmd'] = current_year_rmd
+                flat_data['next_year_rmd'] = next_year_rmd
+                flat_data['monthly_rmd'] = current_year_rmd / 12
+            else:
+                flat_data['current_year_rmd'] = 0
+                flat_data['next_year_rmd'] = 0
+                flat_data['monthly_rmd'] = 0
+        else:
+            flat_data['current_year_rmd'] = 0
+            flat_data['next_year_rmd'] = 0
+            flat_data['monthly_rmd'] = 0
+
+        # Tax stubs for future implementation
+        flat_data['tax_bracket'] = '22%' if flat_data.get('is_tax_sensitive') else 'N/A'
+        flat_data['effective_tax_rate'] = 0
+        flat_data['ss_taxable_amount'] = 0
+        flat_data['medicare_irmaa_bracket'] = 'Standard'
+        flat_data['qcd_eligible_amount'] = qualified_value if isinstance(client_age, int) and client_age >= 70 else 0
+
+        # Meeting Notes - Map from lastMeetingRecap and meeting data
+        last_meeting_recap = compass_data.get('lastMeetingRecap', {})
+        flat_data['meeting_summary'] = meeting.get('agenda', '') or meeting.get('teamNotes', '')
+        flat_data['notes'] = meeting.get('teamNotes', '')
+        flat_data['we_did'] = last_meeting_recap.get('whatEvexiaDid', [])
+        flat_data['they_did'] = last_meeting_recap.get('whatTheyDid', [])
+        flat_data['next_meeting_actions'] = last_meeting_recap.get('documentsRequested', [])
+
         return flat_data
 
     def _calculate_age(self, dob_str: Optional[str]) -> str:
@@ -307,29 +384,49 @@ class ExcelExportService:
             cell.fill = PatternFill(start_color=self.colors['header'], end_color=self.colors['header'], fill_type='solid')
             cell.alignment = Alignment(horizontal='center')
         
-        # Add account data
+        # Add account data from accounts array
         row += 1
-        accounts = [
-            ('IRA', data.get('ira_balance', 0)),
-            ('Roth IRA', data.get('roth_balance', 0)),
-            ('Trust', data.get('trust_balance', 0)),
-            ('Joint', data.get('joint_balance', 0))
-        ]
-        
-        total = sum(balance for _, balance in accounts if balance)
-        
-        for account_type, balance in accounts:
-            if balance:
-                ws.cell(row=row, column=1, value=account_type)
+        accounts = data.get('accounts', [])
+        total = data.get('total_portfolio_value', 0)
+
+        if not accounts:
+            # No accounts to display
+            ws.cell(row=row, column=1, value="No accounts available")
+            ws.merge_cells(f'A{row}:E{row}')
+        else:
+            for account in accounts:
+                account_name = account.get('name', 'Unknown Account')
+                balance = float(account.get('balance', 0))
+                account_type = account.get('accountType', 'N/A')
+                is_qualified = account.get('isQualified', False)
+
+                # Account name (includes type if different from name)
+                display_name = f"{account_name}" if account_type in account_name else f"{account_name} ({account_type})"
+                ws.cell(row=row, column=1, value=display_name)
+
+                # Balance
                 ws.cell(row=row, column=2, value=f"${balance:,.2f}")
+
+                # Percentage
                 if total > 0:
                     ws.cell(row=row, column=3, value=f"{(balance/total)*100:.1f}%")
-                ws.cell(row=row, column=4, value="Active")
+                else:
+                    ws.cell(row=row, column=3, value="0.0%")
+
+                # Status (Qualified/Non-Qualified)
+                ws.cell(row=row, column=4, value="Qualified" if is_qualified else "Non-Qualified")
+
+                # Notes (beneficiaries if available)
+                beneficiaries = account.get('beneficiariesText', '')
+                ws.cell(row=row, column=5, value=beneficiaries if beneficiaries else '')
+
                 row += 1
-        
+
         # Total row
-        ws.cell(row=row, column=1, value="TOTAL").font = Font(bold=True)
-        ws.cell(row=row, column=2, value=f"${total:,.2f}").font = Font(bold=True)
+        if accounts:
+            ws.cell(row=row, column=1, value="TOTAL").font = Font(bold=True)
+            ws.cell(row=row, column=2, value=f"${total:,.2f}").font = Font(bold=True, color=self.colors['positive'])
+            ws.cell(row=row, column=3, value="100.0%").font = Font(bold=True)
         
         self._format_sheet(ws)
     

@@ -1,10 +1,9 @@
-import { Component, Input, OnInit, ViewEncapsulation, Output, EventEmitter } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, Output, EventEmitter, ViewEncapsulation } from '@angular/core';
 import { BaseAppComponent } from '@app/shared/components/base-app.component';
 import { CompassService } from '../../compass.service';
 import { SharedModule } from '@app/shared/shared.module';
 import { ChipModule } from 'primeng/chip';
 import { CompassApi } from '../../compass.api';
-import { iCompassAdvisor } from '../../compass.interface';
 
 @Component({
 	selector: 'app-advisors-chips',
@@ -19,11 +18,14 @@ import { iCompassAdvisor } from '../../compass.interface';
 	styleUrl: './advisors-chips.scss',
 	encapsulation: ViewEncapsulation.None,
 })
-export class AdvisorsChips extends BaseAppComponent implements OnInit {
+export class AdvisorsChips extends BaseAppComponent implements OnInit, OnChanges {
 	@Input() type: "preparation" | "reviewers" = "reviewers";
-	@Input() selected: iCompassAdvisor[] = [];
-	@Output() selectedChange = new EventEmitter<iCompassAdvisor[]>();
-	public advisors: iCompassAdvisor[] = [];
+	@Input() fieldName: string = 'advisors';
+	@Input() value: string[] = [];
+	@Output() onChange = new EventEmitter<any>();
+
+	public advisors: string[] = [];
+	public selected: string[] = [];
 
 	constructor (
 		private compassService: CompassService,
@@ -31,36 +33,37 @@ export class AdvisorsChips extends BaseAppComponent implements OnInit {
 
 	ngOnInit(): void {
 		this.loadAdvisors();
+		// Initialize selected from input value
+		if (this.value && this.value.length > 0) {
+			this.selected = [...this.value];
+		}
+	}
+
+	ngOnChanges(): void {
+		// Update selected when value changes
+		if (this.value && this.value.length > 0) {
+			this.selected = [...this.value];
+		}
 	}
 
 	public async loadAdvisors() {
-		this.setLoading(true);
 		this.advisors = await this.compassService.getAdvisors();
-		this.checkSelected();
-		this.setLoading(false);
 	}
 
-	public toggleAdvisor(advisor: iCompassAdvisor) {
-		const idx = this.selected.findIndex(a => a.userId === advisor.userId);
-		let newSelected: iCompassAdvisor[];
+	public toggleAdvisor(advisor: string) {
+		const idx = this.selected.indexOf(advisor);
 		if (idx > -1) {
-			newSelected = this.selected.filter(a => a.userId !== advisor.userId);
+			this.selected.splice(idx, 1);
 		} else {
-			newSelected = [...this.selected, advisor];
+			this.selected.push(advisor);
 		}
-		this.selected = newSelected;
-		this.selectedChange.emit(newSelected);
-		this.checkSelected();
-	}
-
-	private checkSelected() {
-		this.advisors.forEach(adv => adv.selected = false);
-		this.selected.forEach(advisor => {
-			const idx = this.advisors.findIndex(a => a.userId === advisor.userId);
-			if (idx > -1) this.advisors[idx].selected = true;
-		});
 		this.refresh();
-	}
 
+		// Emit the change
+		this.onChange.emit({
+			field: this.fieldName,
+			value: this.selected
+		});
+	}
 
 }

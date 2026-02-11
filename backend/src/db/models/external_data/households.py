@@ -32,6 +32,13 @@ class Household(Base):
     client_since = Column(Date, nullable=True)
     referral_source = Column(String, nullable=True)
 
+    # Phase 2: Advisor and demographic fields
+    marital_status = Column(String, nullable=True)
+    gender = Column(String, nullable=True)
+    referred_by = Column(String, nullable=True)
+    servicing_advisor = Column(String, nullable=True)
+    writing_advisor = Column(String, nullable=True)
+
     created_at = Column(DateTime(timezone=True), server_default=text("now()"))
     updated_at = Column(DateTime(timezone=True), server_default=text("now()"))
 

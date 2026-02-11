@@ -298,6 +298,12 @@ def assemble_compass_payload(db: Session, meeting: Meeting) -> dict:
                 else None
             ),
             "contactInfo": contact_info,
+            # Phase 2: Advisor and demographic fields
+            "maritalStatus": household.marital_status if household else None,
+            "gender": household.gender if household else None,
+            "referredBy": household.referred_by if household else None,
+            "servicingAdvisor": household.servicing_advisor if household else None,
+            "writingAdvisor": household.writing_advisor if household else None,
         },
     }
 
