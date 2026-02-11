@@ -1,0 +1,20 @@
+<div class="step-1">
+	<!-- <app-client-selector
+		(clientSelected)="selectedClient($event)"
+	/>
+	<app-client-details
+		[client]="client"
+	/> -->
+	<app-search-box
+		(searchClick)="search($event)"
+	/>
+	@if(household) {
+		<app-household-card
+			[household]="household"
+			(createCompass)="onCompassCreate($event)"
+		/>
+	}
+	@if(loading) {
+		<app-loading />
+	}
+</div>

@@ -1,0 +1,21 @@
+-- Cloud SQL Database Setup for tai-evexia
+-- Run Alembic migrations from the deployment
+--
+-- This file documents the manual setup approach (NOT recommended)
+-- Instead, run: alembic upgrade head
+--
+-- The schemas are created by migrations in order:
+-- 1. a67ada37734d_create_schemas.py - Creates compass, auth schemas
+-- 2. b98af9f3edb4_add_external_data_and_app_schemas.py - Creates external_data, app schemas
+-- 3. 5088a3720060_core_compass_data_model.py - Creates auth.users, compass.snapshots, compass.export_history
+-- 4. 840f604eb58b_unified_model_dbml_v2.py - Creates all external_data tables (households, persons, accounts, meetings, etc.)
+-- 5. d4e5f6a7b890_add_external_ids_to_models.py - Adds redtail_id, orion_key columns
+-- 6. c3f8a1b2d456_add_password_hash_to_users.py - Adds password_hash to users
+-- 7. f8a9b0c1d234_add_phase2_advisor_fields.py - Adds advisor fields to households
+-- 8. 0756195b210a_add_client_metadata_fields.py - Adds metadata fields
+
+-- To run migrations on Cloud SQL:
+-- 1. Build backend Docker image with migrations
+-- 2. Run migration container connected to Cloud SQL
+-- 3. Container executes: alembic upgrade head
+-- 4. Then import Bodien test data from bodien_data_cloud.sql

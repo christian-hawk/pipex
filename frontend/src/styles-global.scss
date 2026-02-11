@@ -1,0 +1,217 @@
+/* Global Reset and Evexia Design System */
+/* This file ensures PrimeNG Material Design is completely overridden */
+
+// Import our theme variables first
+@use "./assets/styles/vars";
+
+// Global reset to match evexia-demo exactly
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+// Remove ALL Material Design shadows globally
+*,
+*::before,
+*::after {
+  --p-shadow-1: none !important;
+  --p-shadow-2: none !important;
+  --p-shadow-3: none !important;
+  --p-shadow-4: none !important;
+  --p-shadow-5: none !important;
+  --p-shadow-6: none !important;
+  --p-shadow-sm: none !important;
+  --p-shadow-md: none !important;
+  --p-shadow-lg: none !important;
+  --p-shadow-xl: none !important;
+  --p-shadow-2xl: none !important;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background-color: #F8FAFC;
+  color: #0F172A;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+// Override all PrimeNG component shadows
+.p-component {
+  box-shadow: none !important;
+  
+  &:focus,
+  &:focus-visible {
+    outline: none !important;
+    box-shadow: 0 0 0 2px rgba(8, 145, 178, 0.2) !important;
+  }
+}
+
+// Ensure buttons have no elevation
+.p-button,
+button {
+  box-shadow: none !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  
+  &:hover {
+    box-shadow: none !important;
+  }
+  
+  &:focus {
+    box-shadow: 0 0 0 2px rgba(8, 145, 178, 0.2) !important;
+  }
+  
+  &:active {
+    box-shadow: none !important;
+  }
+}
+
+// Flat cards like evexia-demo
+.p-card,
+.card,
+app-card {
+  box-shadow: none !important;
+  border: 1px solid #E2E8F0 !important;
+  
+  &:hover {
+    box-shadow: none !important;
+  }
+}
+
+// Flat panels
+.p-panel,
+.panel {
+  box-shadow: none !important;
+  border: 1px solid #E2E8F0 !important;
+}
+
+// Input fields should be flat
+input,
+textarea,
+select,
+.p-inputtext,
+.p-dropdown,
+.p-multiselect,
+.p-calendar,
+.p-inputnumber,
+.p-inputmask {
+  box-shadow: none !important;
+  
+  &:focus {
+    box-shadow: 0 0 0 2px rgba(8, 145, 178, 0.2) !important;
+  }
+}
+
+// Dialogs should have minimal shadow
+.p-dialog,
+.p-overlaypanel,
+.p-sidebar {
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1) !important;
+}
+
+// Dropdown panels
+.p-dropdown-panel,
+.p-multiselect-panel,
+.p-calendar-panel {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+}
+
+// Menu components
+.p-menu,
+.p-menubar,
+.p-contextmenu,
+.p-megamenu,
+.p-panelmenu,
+.p-slidemenu,
+.p-tieredmenu {
+  box-shadow: none !important;
+  
+  &.p-menu-overlay {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+  }
+}
+
+// DataTable
+.p-datatable {
+  box-shadow: none !important;
+  
+  .p-datatable-wrapper {
+    box-shadow: none !important;
+  }
+}
+
+// Ensure consistent typography
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 0.5em;
+  color: #0F172A;
+}
+
+h1 { font-size: 2.25rem; }
+h2 { font-size: 1.875rem; }
+h3 { font-size: 1.5rem; }
+h4 { font-size: 1.25rem; }
+h5 { font-size: 1.125rem; }
+h6 { font-size: 1rem; }
+
+p {
+  margin-bottom: 1em;
+  color: #64748B;
+}
+
+a {
+  color: #0891B2;
+  text-decoration: none;
+  transition: color 0.2s;
+  
+  &:hover {
+    color: #0E7490;
+  }
+}
+
+// Ensure our custom classes take precedence
+.card {
+  background: white !important;
+  border-radius: 0.75rem !important;
+  box-shadow: none !important;
+  border: 1px solid #E2E8F0 !important;
+  margin-bottom: 1rem;
+}
+
+.btn-primary {
+  background-color: #0891B2 !important;
+  border-color: #0891B2 !important;
+  color: white !important;
+  box-shadow: none !important;
+  
+  &:hover {
+    background-color: #0E7490 !important;
+    border-color: #0E7490 !important;
+    box-shadow: none !important;
+  }
+}
+
+.btn-secondary {
+  background-color: transparent !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #475569 !important;
+  box-shadow: none !important;
+  
+  &:hover {
+    background-color: #F8FAFC !important;
+    box-shadow: none !important;
+  }
+}
+
+// Override any inline styles that might be added by PrimeNG
+[style*="box-shadow"] {
+  box-shadow: none !important;
+}

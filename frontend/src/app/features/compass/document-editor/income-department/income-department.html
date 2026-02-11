@@ -1,0 +1,36 @@
+<app-window
+  title="Income Department"
+  icon="dollar-sign"
+  iconColor="green"
+  [collapsable]="true"
+  [hideContent]="collapsed"
+>
+  <div class="panel-content">
+    <div class="form-row">
+      <app-input label="Last Discussed" type="date" 
+        [value]="lastDiscussed"
+        (valueChange)="onFieldChange('lastDiscussed', $event)"/>
+      <app-input label="Current Income Years" type="number" 
+        [value]="currentIncomeYears"
+        (valueChange)="onFieldChange('currentIncomeYears', $event)"/>
+      <app-input label="Desired Income Years" type="number" 
+        [value]="desiredIncomeYears"
+        (valueChange)="onFieldChange('desiredIncomeYears', $event)"/>
+    </div>
+    <div class="form-row">
+      <app-comfort-spectrum-level 
+        [currentLevel]="comfortSpectrum"
+        (onChange)="onFieldChange('comfort_spectrum', $event)" />
+    </div>
+    <div class="form-row">
+      <app-text label="Income Department Explanation" 
+        [value]="explanation"
+        (valueChange)="onFieldChange('explanation', $event)"/>
+    </div>
+    <div class="form-row">
+      <app-text label="Notes to Wealth Coach" 
+        [value]="notes"
+        (valueChange)="onFieldChange('notes', $event)"/>
+    </div>
+  </div>
+</app-window>

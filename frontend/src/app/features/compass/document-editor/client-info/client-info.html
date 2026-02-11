@@ -1,0 +1,49 @@
+<p-panel
+	[toggleable]="false"
+	[collapsed]="collapsed || hideContent"
+	class="w-full client-info"
+>
+
+		<div class="form-row">
+			<app-input label="Client Name"
+				[required]="true"
+				[value]="clientName"
+				(valueChange)="onFieldChange('client_name', $event)" />
+			<app-input label="Last Meeting" type="date"
+				[value]="lastMeeting"
+				(valueChange)="onFieldChange('last_meeting', $event)" />
+			<app-input label="Date of Birth" type="date"
+				[value]="dateOfBirth"
+				(valueChange)="onFieldChange('date_of_birth', $event)" />
+		</div>
+		<div class="form-row">
+			<div class="advisors">
+				<h3>Meeting Attendees</h3>
+				<app-advisors-chips 
+					fieldName="meeting_attendees"
+					[value]="meetingAttendees"
+					(onChange)="onFieldChange('meeting_attendees', $event)" />
+			</div>
+		</div>
+		<div class="form-row">
+			<div class="preparation">
+				<h3>Prepared By</h3>
+				<app-advisors-chips
+					type="preparation"
+					fieldName="prepared_by"
+					[value]="preparedBy"
+					(onChange)="onFieldChange('prepared_by', $event)"
+				/>
+			</div>
+			<div class="reviewers">
+				<app-select
+					label="Reviewed By"
+					[options]="advisors"
+				/>
+			</div>
+		</div>
+
+	<div class="form-row">
+	</div>
+
+</p-panel>

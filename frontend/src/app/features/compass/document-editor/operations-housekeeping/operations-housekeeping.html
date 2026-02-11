@@ -1,0 +1,16 @@
+<app-window
+	title="Operations Housekeeping"
+	[icon]="['fas', 'cog']"
+	iconColor="purple"
+	[collapsable]="true"
+	[hideContent]="collapsed"
+>
+	<div class="form-row panel-content">
+		<app-text
+			id="adminNotes-text"
+			label="Administrative items to address"
+			[value]="adminNotes"
+			(valueChange)="onFieldChange('adminNotes', $event)"
+		/>
+	</div>
+</app-window>

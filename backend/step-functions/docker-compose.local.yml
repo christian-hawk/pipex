@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  # Step Functions Local
+  stepfunctions-local:
+    image: amazon/aws-stepfunctions-local
+    container_name: stepfunctions-local
+    ports:
+      - "8083:8083"
+    environment:
+      - AWS_ACCOUNT_ID=123456789012
+      - AWS_DEFAULT_REGION=us-east-1
+      - LAMBDA_ENDPOINT=http://host.docker.internal:3001
+    volumes:
+      - ./statemachine:/home/stepfunctions
+    networks:
+      - compass-network
+
+  # LocalStack for AWS services (S3, Secrets Manager, etc.)
+  localstack:
+    image: localstack/localstack:latest
+    container_name: localstack
+    ports:
+      - "4566:4566"
+      - "4571:4571"
+    environment:
+      - SERVICES=s3,secretsmanager,iam,sts
+      - DEBUG=1
+      - DATA_DIR=/tmp/localstack/data
+      - LAMBDA_EXECUTOR=docker
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    volumes:
+      - "${TMPDIR:-/tmp}/localstack:/tmp/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    networks:
+      - compass-network
+
+networks:
+  compass-network:
+    driver: bridge

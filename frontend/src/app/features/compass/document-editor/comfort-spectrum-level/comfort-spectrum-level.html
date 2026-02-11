@@ -1,0 +1,26 @@
+<div class="card flex justify-content-center">
+	<p-floatlabel class="w-full form-group" variant="on">
+		<p-select
+			[options]="levels"
+			[ngModel]="selectedLevel"
+			(ngModelChange)="onChange.emit($event)"
+			optionLabel="name"
+			optionValue="code"
+			id="comfort-level-select"
+		>
+			<ng-template pTemplate="item" let-option>
+				<div class="comfort-options">
+					<div class="level-ball" [style.background-color]="option.color"></div>
+					<div>{{ option.name }}</div>
+				</div>
+			</ng-template>
+			<ng-template #selectedItem let-selectedOption>
+				<div class="comfort-options">
+					<div class="level-ball" [style.background-color]="selectedOption.color"></div>
+					<div>{{ selectedOption.name }}</div>
+				</div>
+			</ng-template>
+		</p-select>
+		<label for="comfort-level-select">Comfort Spectrum Level</label>
+	</p-floatlabel>
+</div>

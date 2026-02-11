@@ -1,0 +1,20 @@
+<p-button
+	pRipple
+	mat-raised-button
+	class="btn transition w-100"
+	[ngClass]='btclass'
+	[disabled]="loading || disabled"
+	(click)="doAction()"
+	[loading]="loading"
+	[severity]="severity"
+	[raised]="true"
+	[type]="htmlType"
+	>
+		@if (icon) { 
+			@if(!loading) {
+				<fa-icon [icon]="['fas', icon]" />
+			}
+		}
+		@if (caption) { <span>{{ caption }}</span> }
+		<ng-content></ng-content>
+</p-button>

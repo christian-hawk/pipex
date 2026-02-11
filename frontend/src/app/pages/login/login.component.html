@@ -1,0 +1,35 @@
+<p-toast key="login-toast" position="top-center"></p-toast>
+
+<div class="login-bg">
+	<div class="login-box">
+		@if(loading) {
+			<div>
+				<app-loading extraClass="large"></app-loading>
+			</div>
+		}
+		<form [formGroup]="form!" (ngSubmit)="login()">
+			<div class="login-title">
+				EVEXIA
+			</div>
+			<div class="login-form">
+				<app-input
+					formControlName="email"
+					label="Email:"
+				/>
+				<app-input
+					formControlName="password"
+					type="password"
+					label="Password:"
+					autocomplete="current-password"
+				/>
+				<app-button
+					caption="Sign In"
+					icon="sign-in"
+					type="primary"
+					htmlType="submit"
+					[loading]="loading"
+				/>
+			</div>
+		</form>
+	</div>
+</div>

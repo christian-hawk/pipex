@@ -1,31 +1,38 @@
+# Backend Dockerfile for GCP Cloud Run
 FROM python:3.13-slim
 
 WORKDIR /app
 
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends nginx openssl \
-  && rm -rf /var/lib/apt/lists/*
+# Install system dependencies
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        gcc \
+        libpq-dev \
+        curl && \
+    rm -rf /var/lib/apt/lists/*
 
-RUN pip install --no-cache-dir poetry \
-  && poetry config virtualenvs.create false
+# Copy requirements and install Python dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-COPY backend/pyproject.toml backend/poetry.lock ./
-RUN poetry install --only main --no-interaction --no-ansi --no-root
+# Copy application code
+COPY . .
 
-COPY backend/ .
-
-RUN mkdir -p /etc/nginx/certs \
-  && openssl req -x509 -nodes -newkey rsa:2048 -days 365 \
-    -subj "/C=US/ST=NA/L=NA/O=SelfSigned/OU=Dev/CN=localhost" \
-    -keyout /etc/nginx/certs/selfsigned.key \
-    -out /etc/nginx/certs/selfsigned.crt
-
-COPY backend/nginx/default.conf /etc/nginx/conf.d/default.conf
-COPY backend/entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
-
+# Set environment variables
 ENV PYTHONPATH=/app
+ENV PYTHONUNBUFFERED=1
 
-EXPOSE 443
+# Cloud Run provides PORT env variable
+ENV PORT=8080
 
-ENTRYPOINT ["/entrypoint.sh"]
+# Expose port
+EXPOSE 8080
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+  CMD curl -f http://localhost:${PORT}/api/v1/health || exit 1
+
+# Start application
+# Use exec form for proper signal handling
+# Cloud Run handles scaling, so use single worker
+CMD exec uvicorn src.main:app --host 0.0.0.0 --port ${PORT} --workers 1

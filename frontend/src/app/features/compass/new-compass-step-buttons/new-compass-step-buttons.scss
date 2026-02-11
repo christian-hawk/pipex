@@ -1,0 +1,5 @@
+@use '../compass-styles';
+
+.step-buttons-container {
+  @extend .compass-navigation;
+}

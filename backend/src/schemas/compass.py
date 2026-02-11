@@ -10,7 +10,7 @@ from src.schemas.common import PaginationMeta
 
 
 class CreateCompassRequest(BaseModel):
-    activity_id: UUID = Field(..., alias="activityId")
+    activity_id: str = Field(..., alias="activityId")
 
 
 class DataFetchResult(BaseModel):

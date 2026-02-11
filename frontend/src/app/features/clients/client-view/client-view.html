@@ -1,0 +1,28 @@
+@if(client) {
+	<h2>{{client.name}}</h2>
+	<div class="client-contact">
+		@if(client.email) { <span class="email"><fa-icon [icon]="['far', 'envelope']" /> {{client.email}}</span> }
+		@if(client.phone) { <span class="phone"><fa-icon icon="phone" /> {{client.phone}}</span> }
+		@if(client.advisor) { <span class="advisor"><fa-icon [icon]="['far', 'user']" /> {{client.advisor}}</span> }
+	</div>
+
+	<div class="client-info">
+		<div class="info-card">
+			<span class="info-title">Total AUM</span>
+			<span class="info-value">{{ client.AUM | currency }}</span>
+		</div>
+		<div class="info-card">
+			<span class="info-title">Accounts</span>
+			<span class="info-value">{{ client.accounts }}</span>
+		</div>
+		<div class="info-card">
+			<span class="info-title">Last Meeting</span>
+			<span class="info-value">{{ client.last_meeting | date: "longDate" }}</span>
+		</div>
+
+	</div>
+}
+@if (loading) {
+	<app-loading />
+}
+

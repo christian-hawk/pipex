@@ -1,0 +1,9 @@
+.form-row {
+	app-input {
+		flex: 1;
+	}
+	app-button {
+		flex: 0;
+		min-width: 200px;
+	}
+}

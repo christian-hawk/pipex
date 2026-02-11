@@ -1,0 +1,137 @@
+@use "vars";
+
+.info-card-header {
+	display: flex;
+	flex-direction: row;
+	justify-content: space-around;
+	.info-title {
+		flex: 1;
+		h4 {
+			color: vars.$text-color;
+			font-size: 1.4rem;
+			margin: 0;
+		}
+	}
+	app-button {
+		flex: 0;
+		min-width: 20%;
+		button {
+			color: #FFF !important;
+		}
+	}
+}
+
+.house-info {
+	display: flex;
+	flex-direction: row;
+	justify-content: space-around;
+	margin-top: 20px;
+	padding: 20px 0;
+	.info-box {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		fa-icon {
+			font-size: 1.5rem;
+			flex: 0;
+			width: 50px;
+		}
+		.info-data {
+			margin-left: 10px;
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+		}
+	}
+}
+
+.members-info, .meetings-info {
+	border-top: 1px solid vars.$surface-border;
+	padding: 30px 0;
+	app-loading {
+		display: block;
+		position: relative;
+		min-height: 50px;
+		margin: 20px;
+	}
+	h5 {
+		font-size: 1rem;
+		margin: 0;
+		margin-bottom: 10px;
+	}
+	
+	.member-info {
+		font-weight: bold;
+		height: 30px;
+		padding-left: 5px;
+		.name {
+			font-weight: bold;
+		}
+		.role {
+			margin-left: 10px;
+			font-weight: 200;
+			color: vars.$text-clear-color;
+		}
+		app-badge {
+			float: right;
+		}
+	}
+
+	.meeting {
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		.meeting-info {
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+			.name {
+				font-weight: bold;
+			}
+		}
+		.meeting-action {
+			flex: 0;
+			min-width: 200px;
+		}
+	}
+
+	.no-activities {
+		padding: 20px 0;
+		
+		.info-text {
+			color: vars.$text-clear-color;
+			margin-bottom: 15px;
+		}
+		
+		.manual-activity-input {
+			display: flex;
+			gap: 10px;
+			align-items: center;
+			
+			input {
+				flex: 1;
+				padding: 8px 12px;
+				border: 1px solid vars.$surface-border;
+				border-radius: 4px;
+				font-size: 14px;
+				
+				&:focus {
+					outline: none;
+					border-color: vars.$primary-color;
+				}
+			}
+			
+			app-button {
+				flex: 0;
+				min-width: 180px;
+			}
+		}
+		
+		.error-text {
+			color: vars.$error-color;
+			margin-top: 10px;
+			font-size: 0.9rem;
+		}
+	}
+
+}

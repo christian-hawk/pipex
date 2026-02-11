@@ -11,6 +11,7 @@ class User(Base):
 
     user_id = Column(UUID(as_uuid=True), primary_key=True)
     email = Column(String, nullable=False, unique=True)
+    password_hash = Column(String, nullable=True)
     role = Column(String, nullable=True)
     display_name = Column(String, nullable=True)
     person_id = Column(

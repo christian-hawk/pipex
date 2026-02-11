@@ -1,0 +1,28 @@
+@if(!hidden) {
+	<p-panel
+		[toggleable]="collapsable"
+		[collapsed]="hideContent"
+		(collapsedChange)="onCollapsedChange($event)"
+	>
+		<ng-template pTemplate="header">
+			<div class="panel-header-content" (click)="togglePanel()">
+				@if(collapsable) {
+					<fa-icon [icon]="hideContent ? ['fas', 'chevron-right'] : ['fas', 'chevron-down']" class="collapse-icon" />
+				}
+				@if(icon) {
+					<fa-icon [icon]="icon" class="t-{{iconColor}}" />
+				}
+				<span class="title">{{ title }}</span>
+				@if (loading) {
+					<app-loading extraClass="inline small"></app-loading>
+				}
+				<ng-content select="[header-action]"></ng-content>
+			</div>
+		</ng-template>
+		<ng-template pTemplate="icons">
+			@if (showRefresh) { <fa-icon [icon]="['fas', 'refresh']" (click)="onRefresh.emit(); $event.stopPropagation()"/> }
+			@if (showClose) { <fa-icon [icon]="['fas', 'times']" (click)="close(); $event.stopPropagation()"/> }
+		</ng-template>
+		<ng-content></ng-content>
+	</p-panel>
+}
